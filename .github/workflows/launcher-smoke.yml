@@ -94,9 +94,10 @@ jobs:
           Stop-Process -Id (Owners).OwningProcess -Force
           Wait-Until "Fremdes Programm beendet" 15 { @(Owners).Count -eq 0 }
 
-          $window = Start-Process conhost.exe "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$PWD\start-windows.ps1`" -NoBrowser" -PassThru
+          # Hartes Ende des Startprogramms, wie beim Schliessen des Fensters.
+          $window = Start-Process powershell.exe "-NoProfile -ExecutionPolicy Bypass -File `"$PWD\start-windows.ps1`" -NoBrowser" -PassThru
           Wait-Until "CareerOS läuft im Fenster" 240 { @(Owners).Count -eq 2 }
           Start-Sleep 5
-          taskkill /PID $window.Id
-          Wait-Until "Fenster zu, Dienste beendet" 30 { @(Owners).Count -eq 0 }
+          Stop-Process -Id $window.Id -Force
+          Wait-Until "Startprogramm zu, Dienste beendet" 30 { @(Owners).Count -eq 0 }
           exit 0

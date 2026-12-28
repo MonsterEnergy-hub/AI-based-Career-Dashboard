@@ -60,6 +60,45 @@ function Clear-CareerOSPorts {
     throw "Das laufende CareerOS liess sich nicht beenden. Starte den Computer neu und versuche es nochmals."
 }
 
+# Windows beendet alles in dieser Gruppe, sobald das Startprogramm endet, auch beim Schliessen des Fensters.
+function New-ProcessGroup {
+    try {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class CareerOSGroup {
+    [StructLayout(LayoutKind.Sequential)]
+    struct Limits {
+        public long PerProcessTime, PerJobTime;
+        public uint Flags;
+        public UIntPtr MinWorkingSet, MaxWorkingSet;
+        public uint ActiveProcesses;
+        public UIntPtr Affinity;
+        public uint Priority, Scheduling;
+        public ulong Io1, Io2, Io3, Io4, Io5, Io6;
+        public UIntPtr ProcessMemory, JobMemory, PeakProcessMemory, PeakJobMemory;
+    }
+    [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr CreateJobObject(IntPtr security, IntPtr name);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool SetInformationJobObject(IntPtr job, int kind, ref Limits limits, int size);
+    [DllImport("kernel32.dll", SetLastError = true)] static extern bool AssignProcessToJobObject(IntPtr job, IntPtr process);
+    [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+    static IntPtr job;
+    // 0x2000: mit dem letzten Zugriff alles beenden. 0x1000: neu gestartete Programme gehoeren nicht dazu.
+    public static bool Set(bool includeNew) {
+        Limits limits = new Limits();
+        limits.Flags = includeNew ? 0x2000u : 0x3000u;
+        return SetInformationJobObject(job, 9, ref limits, Marshal.SizeOf(typeof(Limits)));
+    }
+    public static bool Start() {
+        job = CreateJobObject(IntPtr.Zero, IntPtr.Zero);
+        return job != IntPtr.Zero && Set(true) && AssignProcessToJobObject(job, GetCurrentProcess());
+    }
+}
+'@
+        return [CareerOSGroup]::Start()
+    } catch { return $false }
+}
+
 $BackendProcess = $null
 $FrontendProcess = $null
 try {
@@ -127,7 +166,8 @@ try {
     @($BackendLog, $BackendError, $FrontendLog, $FrontendError) | ForEach-Object { if (Test-Path $_) { Remove-Item $_ -Force } }
     # Während der Installation kann etwas Neues gestartet sein.
     Clear-CareerOSPorts
-    # Ohne eigenes verstecktes Fenster: Schliesst jemand dieses Fenster, beendet Windows beide Dienste mit.
+    $Grouped = New-ProcessGroup
+    if (-not $Grouped) { Write-Host "Hinweis: Bitte beende CareerOS mit Ctrl+C, nicht über das Schliessen des Fensters." -ForegroundColor Yellow }
     $BackendProcess = Start-Process -FilePath $VenvPython -ArgumentList @("-m","uvicorn","app.main:app","--host","127.0.0.1","--port","8000") -WorkingDirectory (Join-Path $Root "backend") -PassThru -NoNewWindow -RedirectStandardOutput $BackendLog -RedirectStandardError $BackendError
 
     $ApiReady = $false
@@ -145,7 +185,13 @@ try {
     }
     if (-not $UiReady) { throw "Das Dashboard wurde nicht rechtzeitig erreichbar. Details: $FrontendError" }
 
-    if (-not $SmokeTest -and -not $NoBrowser) { Start-Process "http://127.0.0.1:3000" }
+    if (-not $SmokeTest -and -not $NoBrowser) {
+        # Der Browser soll offen bleiben, wenn CareerOS endet.
+        if ($Grouped) { [CareerOSGroup]::Set($false) | Out-Null }
+        Start-Process "http://127.0.0.1:3000"
+        Start-Sleep -Seconds 3
+        if ($Grouped) { [CareerOSGroup]::Set($true) | Out-Null }
+    }
     Write-Host ""
     Write-Host "CareerOS läuft unter http://127.0.0.1:3000" -ForegroundColor Green
     if ($SmokeTest) { Write-Host "Smoke-Test erfolgreich."; exit 0 }

@@ -62,7 +62,7 @@ Ziel ist eine signierte, plattformspezifische Anwendung für macOS und Windows, 
 
 ### Windows-Startskript und laufende Versionen (28.12.2026)
 - `start-windows.ps1` prüft vor der Installation und nochmals vor dem Start, wer auf 3000 und 8000 lauscht. Beendet wird ein Prozess nur, wenn Befehlszeile und Antwort auf dem Port beide zu CareerOS passen. Ein fremdes Programm wird mit Namen genannt und bleibt unberührt.
-- Beide Dienste teilen sich das Konsolenfenster des Startskripts. Wird es geschlossen, beendet Windows sie mit. Früher liefen sie versteckt weiter und blockierten die Ports.
+- Startskript und Dienste liegen in einer Windows-Prozessgruppe (Job Object mit «kill on close»). Endet das Startskript, auch durch Schliessen des Fensters, beendet Windows die Dienste mit. Der Browser gehört nicht dazu. Früher liefen sie versteckt weiter und blockierten die Ports.
 
 ### Fertiges Windows-Programm (28.12.2026)
 - `scripts/build_desktop.py` exportiert die Oberfläche als reine Dateien (`CAREEROS_EXPORT=1`, API unter `/api`) und packt sie mit PyInstaller samt Python in einen Ordner. Next.js braucht keine Serverfunktionen; neue Seiten müssen exportierbar bleiben.
