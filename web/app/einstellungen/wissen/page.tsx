@@ -99,7 +99,8 @@ export default function MasterKnowledgePage() {
       const item = await apiRequest<KnowledgeItem>("/master-knowledge/items", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title, source_type: sourceType, content,
+          // Ohne eigene Bezeichnung zählen Art und Datum, statt den Knopf ohne Erklärung zu sperren.
+          title: title.trim() || `${t(SOURCE_TYPES[sourceType])} ${new Date().toLocaleDateString(locale)}`, source_type: sourceType, content,
           private_values: privateValues.trim() ? { private: privateValues.split("\n").map((v) => v.trim()).filter(Boolean) } : {},
         }),
       });
@@ -214,7 +215,7 @@ export default function MasterKnowledgePage() {
     </section>
     <section className="provider-setting-card">
       <div className="profile-intro"><span className="eyebrow">01 / WISSEN HINZUFÜGEN</span><h2>Lebenslauf, Arbeitszeugnisse und weitere Belege</h2><p>Importiere PDF-, DOCX- oder TXT-Dateien oder füge Text ein. CareerOS erkennt darin deine Stationen und schlägt sie dir fürs Profil vor. Originale bleiben lokal. Für die KI wird eine getrennte, bereinigte Fassung erstellt.</p></div>
-      <label className="provider-key-label">Bezeichnung<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Arbeitszeugnis Firma ABC 2021–2024"/></label>
+      <label className="provider-key-label">Bezeichnung (freiwillig)<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Arbeitszeugnis Firma ABC 2021–2024"/></label>
       <label className="provider-key-label">Art der Quelle<select value={sourceType} onChange={(e) => setSourceType(e.target.value)}><option value="employment_reference">Arbeitszeugnis</option><option value="cv">Lebenslauf</option><option value="certificate">Zertifikat / Weiterbildung</option><option value="project">Projekt / Leistung</option><option value="ikigai">Ikigai / Motivation</option><option value="manual">Eigene Notiz</option></select></label>
       <label className="provider-key-label">Weitere private Angaben, die lokal entfernt werden sollen <span className="field-hint">Eine Angabe pro Zeile, z. B. eine private E-Mail oder eine zusätzliche Namensvariante. Diese Werte werden nicht an KI-Anbieter gesendet.</span><textarea rows={3} value={privateValues} onChange={(e) => setPrivateValues(e.target.value)} placeholder={"private.email@example.com\nPersönliche Adresse"}/></label>
       <label className="provider-key-label">Dokument auswählen<input id="master-knowledge-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(e: ChangeEvent<HTMLInputElement>) => { const next = e.target.files?.[0] ?? null; setFile(next); const type = next && guessType(next.name); if (type) setSourceType(type); }}/></label>
@@ -225,7 +226,7 @@ export default function MasterKnowledgePage() {
       <section className="paste-workspace">
         <div className="paste-workspace-heading"><div><span className="eyebrow">TEXT DIREKT EINFÜGEN</span><h3>Deinen Text hier einfügen</h3><p>Füge Inhalte aus deinem Lebenslauf, einem Arbeitszeugnis oder einer eigenen Notiz ein. Du kannst den Text vor dem Speichern prüfen und bearbeiten.</p></div><ClipboardPaste size={22}/></div>
         <label className="provider-key-label">Textinhalt<textarea className="paste-editor" rows={10} value={content} onChange={(e) => { setContent(e.target.value); setPasteMessage(""); }} placeholder="Hier klicken und mit Strg+V (Windows) oder ⌘+V (Mac) einfügen …"/></label>
-        <div className="paste-workspace-footer"><span>{content.length.toLocaleString(locale)} Zeichen · nur lokal bearbeitet</span><div className="provider-actions"><button type="button" className="secondary-button" onClick={() => void pasteFromClipboard()}><ClipboardPaste size={14}/> Aus Zwischenablage einfügen</button><button type="button" className="primary-button" disabled={!title.trim() || !content.trim() || Boolean(busy)} onClick={() => void addText()}><FileUp size={15}/>{busy === "add" ? "Speichere…" : "Text zum Master-Wissen hinzufügen"}</button></div></div>
+        <div className="paste-workspace-footer"><span>{content.length.toLocaleString(locale)} Zeichen · nur lokal bearbeitet</span><div className="provider-actions"><button type="button" className="secondary-button" onClick={() => void pasteFromClipboard()}><ClipboardPaste size={14}/> Aus Zwischenablage einfügen</button><button type="button" className="primary-button" disabled={!content.trim() || Boolean(busy)} onClick={() => void addText()}><FileUp size={15}/>{busy === "add" ? "Speichere…" : "Text zum Master-Wissen hinzufügen"}</button></div></div>
         {pasteMessage && <p className="provider-storage" role="status">{pasteMessage}</p>}
       </section>
       <p className="provider-storage"><ShieldCheck size={14}/> Die Originaldatei und der Originaltext bleiben auf deinem Gerät. Die KI erhält später ausschliesslich freigegebene, bereinigte Inhalte.</p>
