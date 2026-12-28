@@ -141,3 +141,7 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 ## Suche mit Grundlage und gelesene Inserate
 - Automatisch: `backend/tests/test_search_basis.py` prüft Freigabe im Chat, die drei Grundlagen, gelesene und geschlossene Inserate, Links im Chat, Zeitlimit und Abbrechen.
 - Von Hand mit echtem Konto unter Windows: je eine Suche mit «Ikigai und Lebenslauf», «Nur Ikigai» und «Ohne Profil», einmal abbrechen (läuft im Task-Manager kein `claude` weiter?), eine Karriereseite in den Chat kopieren. Stimmen Score und Begründung mit dem Inserat überein?
+
+## Seiten, die erst im Browser entstehen
+- Automatisch: `backend/tests/test_page_renderer.py` startet den echten Browser des Testrechners (Edge unter Windows) und prüft, dass Seitenskripte den eigenen Computer nicht erreichen.
+- Von Hand: Link zu einer Seite eingeben, die ohne JavaScript leer ist. Erscheint nach einigen Sekunden der Vorschlag? Bleibt kein Browserprozess zurück?

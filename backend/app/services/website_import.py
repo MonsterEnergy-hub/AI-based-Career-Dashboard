@@ -11,6 +11,8 @@ from urllib.parse import urljoin, urlsplit
 
 import httpx
 
+from app.services import page_renderer
+
 MAX_BYTES, MAX_REDIRECTS, MAX_SECONDS, MAX_TEXT = 5_000_000, 3, 25, 60_000
 TIMEOUT = httpx.Timeout(12.0, connect=6.0)
 USER_AGENT = "CareerOS/0.1 (local career research)"
@@ -122,7 +124,9 @@ def html_to_text(source: str) -> str:
     for line in lines:
         if line and (not result or result[-1] != line):
             result.append(line)
-    return "\n".join(result)
+    # Animierte Titel zerlegen Wörter in einzelne Buchstaben, je einer pro Zeile.
+    joined = re.sub(r"(?m)^(?:\w\n){3,}\w$", lambda run: re.sub(r"(?<=[a-zäöüéèà])(?=[A-ZÄÖÜ])", " ", run[0].replace("\n", "")), "\n".join(result))
+    return joined
 
 
 def load(url: str, transport: httpx.BaseTransport | None = None) -> tuple[str, str, str | bytes]:
@@ -158,12 +162,21 @@ def load(url: str, transport: httpx.BaseTransport | None = None) -> tuple[str, s
     raise ValueError(UNREACHABLE)
 
 
+def readable_text(url: str, source: str) -> str:
+    """Text einer Seite. Baut sie ihn erst per JavaScript auf, öffnet sie der vorhandene Browser unsichtbar."""
+    text = html_to_text(source)
+    if len(text) < 200 and "<script" in source.lower():
+        rendered = html_to_text(page_renderer.render(url))
+        return rendered if len(rendered) > len(text) else text
+    return text
+
+
 def fetch(url: str, transport: httpx.BaseTransport | None = None) -> tuple[str, str, bytes]:
     """Eine Seite als Unterlage lesen: (Adresse, «pdf» oder «text», Inhalt)."""
     url, kind, content = load(url, transport)
     if kind == "pdf":
         return url, kind, content
-    text = content if kind == "text" else html_to_text(content)
+    text = content if kind == "text" else readable_text(url, content)
     if len(text) < 80:
         raise ValueError("Auf der Seite steht kein lesbarer Text. Kopiere ihn dort und füge ihn hier ein.")
     if len(text) > MAX_TEXT:

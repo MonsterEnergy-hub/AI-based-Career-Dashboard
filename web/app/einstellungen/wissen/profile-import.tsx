@@ -80,7 +80,7 @@ export default function ProfileImport({ itemId, title, onClose, onApplied }: { i
       const result = await apiRequest<{ changed: boolean }>(`/profile-import/${itemId}/apply`, post({
         full_name: name.trim(), work_history: pick("work_history"), education: pick("education"), skills: words(skills), languages: words(languages),
       }));
-      setDone(result.changed ? "Ins Karriereprofil übernommen. Prüfe das Profil oben auf dieser Seite und gib es wieder für die KI frei. Erst dann nutzt die Stellensuche die neuen Angaben."
+      setDone(result.changed ? "Ins Karriereprofil übernommen. Klicke im KI-Chat noch auf «Geprüft, mitsenden», dann nutzt die Stellensuche die neuen Angaben."
         : "Alles davon steht schon in deinem Karriereprofil.");
       onApplied();
     } catch (reason) { setError(errorText(reason, "Übernehmen fehlgeschlagen.")); }

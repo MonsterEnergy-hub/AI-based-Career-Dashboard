@@ -2,7 +2,7 @@
 
 import { ChangeEvent, ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ClipboardPaste, FileUp, Globe, Save, ShieldCheck, Trash2, Upload, UserCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ClipboardPaste, FileUp, Globe, Save, ShieldCheck, Trash2, UserCheck } from "lucide-react";
 import { apiRequest } from "../../../lib/api";
 import { locale, t } from "../../../lib/i18n";
 import ProfileImport from "./profile-import";
@@ -48,7 +48,6 @@ export default function MasterKnowledgePage() {
   const [importing, setImporting] = useState<{ id: string; title: string; run: number } | null>(null);
   const [content, setContent] = useState("");
   const [privateValues, setPrivateValues] = useState("");
-  const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -111,19 +110,16 @@ export default function MasterKnowledgePage() {
     finally { setBusy(""); }
   }
 
-  async function uploadFile() {
-    if (!file) return;
+  async function uploadFile(file: File) {
     setBusy("upload"); setError(""); setMessage("");
     try {
       const form = new FormData();
       form.append("title", title || file.name.replace(/\.[^.]+$/, ""));
-      form.append("source_type", sourceType);
+      form.append("source_type", guessType(file.name) ?? sourceType);
       form.append("private_values", JSON.stringify(privateValues.trim() ? { private: privateValues.split("\n").map((v) => v.trim()).filter(Boolean) } : {}));
       form.append("file", file);
       const item = await apiRequest<KnowledgeItem>("/master-knowledge/items/upload", { method: "POST", body: form }, { timeoutMs: 60_000 });
-      setTitle(""); setPrivateValues(""); setFile(null);
-      const input = document.getElementById("master-knowledge-file") as HTMLInputElement | null;
-      if (input) input.value = "";
+      setTitle(""); setPrivateValues("");
       await refresh(); setMessage("Dokument lokal importiert. Bitte prüfe die markierten Stellen und die KI-Fassung.");
       if (WITH_STATIONS.includes(item.source_type)) startImport(item);
     } catch (e) { setError(e instanceof Error ? e.message : "Dokumentimport fehlgeschlagen."); }
@@ -135,7 +131,7 @@ export default function MasterKnowledgePage() {
     try {
       const item = await apiRequest<KnowledgeItem>("/profile-import/link", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: link.trim() }),
-      }, { timeoutMs: 40_000 });
+      }, { timeoutMs: 80_000 });
       setLink(""); await refresh(); setMessage("Seite gelesen und lokal gespeichert."); startImport(item);
     } catch (e) { setError(e instanceof Error ? e.message : "Die Seite konnte nicht gelesen werden."); }
     finally { setBusy(""); }
@@ -215,13 +211,15 @@ export default function MasterKnowledgePage() {
     </section>
     <section className="provider-setting-card">
       <div className="profile-intro"><span className="eyebrow">01 / WISSEN HINZUFÜGEN</span><h2>Lebenslauf, Arbeitszeugnisse und weitere Belege</h2><p>Importiere PDF-, DOCX- oder TXT-Dateien oder füge Text ein. CareerOS erkennt darin deine Stationen und schlägt sie dir fürs Profil vor. Originale bleiben lokal. Für die KI wird eine getrennte, bereinigte Fassung erstellt.</p></div>
-      <label className="provider-key-label">Bezeichnung (freiwillig)<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Arbeitszeugnis Firma ABC 2021–2024"/></label>
+      <label className="provider-key-label">Datei auswählen <span className="field-hint">PDF, Word oder TXT. CareerOS liest sie sofort und zeigt dir unten, was es erkannt hat.</span><input id="master-knowledge-file" type="file" disabled={Boolean(busy)} accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(e: ChangeEvent<HTMLInputElement>) => { const next = e.target.files?.[0]; e.target.value = ""; if (next) void uploadFile(next); }}/></label>
+      {busy === "upload" && <p className="provider-storage" role="status">Datei wird gelesen …</p>}
+      <label className="provider-key-label" htmlFor="import-link">Eigene Website oder LinkedIn <span className="field-hint">CareerOS öffnet die Seite einmal, wenn du auf «Seite lesen» klickst, und zeigt dir unten, was es erkannt hat. Bei LinkedIn geht das nicht direkt: Öffne dort dein Profil, wähle «Mehr» und «Als PDF speichern» und lade die Datei oben als Lebenslauf hoch.</span></label>
+      <div className="import-link"><input id="import-link" type="url" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && link.trim().length > 3 && !busy) void openLink(); }} placeholder="https://meine-seite.ch/lebenslauf"/><button type="button" className="secondary-button" disabled={link.trim().length < 4 || Boolean(busy)} onClick={() => void openLink()}><Globe size={14}/> {busy === "link" ? "Lese …" : "Seite lesen"}</button></div>
+      <details className="import-options"><summary>Bezeichnung, Art und private Angaben (freiwillig)</summary>
+      <label className="provider-key-label">Bezeichnung<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Arbeitszeugnis Firma ABC 2021–2024"/></label>
       <label className="provider-key-label">Art der Quelle<select value={sourceType} onChange={(e) => setSourceType(e.target.value)}><option value="employment_reference">Arbeitszeugnis</option><option value="cv">Lebenslauf</option><option value="certificate">Zertifikat / Weiterbildung</option><option value="project">Projekt / Leistung</option><option value="ikigai">Ikigai / Motivation</option><option value="manual">Eigene Notiz</option></select></label>
       <label className="provider-key-label">Weitere private Angaben, die lokal entfernt werden sollen <span className="field-hint">Eine Angabe pro Zeile, z. B. eine private E-Mail oder eine zusätzliche Namensvariante. Diese Werte werden nicht an KI-Anbieter gesendet.</span><textarea rows={3} value={privateValues} onChange={(e) => setPrivateValues(e.target.value)} placeholder={"private.email@example.com\nPersönliche Adresse"}/></label>
-      <label className="provider-key-label">Dokument auswählen<input id="master-knowledge-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(e: ChangeEvent<HTMLInputElement>) => { const next = e.target.files?.[0] ?? null; setFile(next); const type = next && guessType(next.name); if (type) setSourceType(type); }}/></label>
-      <div className="provider-actions"><button className="primary-button" disabled={!file || Boolean(busy)} onClick={() => void uploadFile()}><Upload size={15}/>{busy === "upload" ? "Importiere…" : "Dokument lokal importieren"}</button></div>
-      <label className="provider-key-label" htmlFor="import-link">Eigene Website oder LinkedIn <span className="field-hint">CareerOS öffnet die Seite einmal, wenn du auf «Seite lesen» klickst. Bei LinkedIn geht das nicht direkt: Öffne dort dein Profil, wähle «Mehr» und «Als PDF speichern» und lade die Datei oben als Lebenslauf hoch.</span></label>
-      <div className="import-link"><input id="import-link" type="url" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && link.trim().length > 3 && !busy) void openLink(); }} placeholder="https://meine-seite.ch/lebenslauf"/><button type="button" className="secondary-button" disabled={link.trim().length < 4 || Boolean(busy)} onClick={() => void openLink()}><Globe size={14}/> {busy === "link" ? "Lese …" : "Seite lesen"}</button></div>
+      </details>
       {error && <p className="status-error" role="alert">{error}</p>}
       <section className="paste-workspace">
         <div className="paste-workspace-heading"><div><span className="eyebrow">TEXT DIREKT EINFÜGEN</span><h3>Deinen Text hier einfügen</h3><p>Füge Inhalte aus deinem Lebenslauf, einem Arbeitszeugnis oder einer eigenen Notiz ein. Du kannst den Text vor dem Speichern prüfen und bearbeiten.</p></div><ClipboardPaste size={22}/></div>

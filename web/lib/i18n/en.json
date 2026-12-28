@@ -1620,5 +1620,11 @@
  "Wird abgebrochen …": "Cancelling …",
  "Gib zuerst dein Profil frei oder suche ohne Profil.": "First approve your profile or search without it.",
  "Abgebrochen.": "Cancelled.",
- "Bezeichnung (freiwillig)": "Name (optional)"
+ "Bezeichnung (freiwillig)": "Name (optional)",
+ "Datei auswählen": "Choose a file",
+ "PDF, Word oder TXT. CareerOS liest sie sofort und zeigt dir unten, was es erkannt hat.": "PDF, Word or TXT. CareerOS reads it right away and shows you below what it recognised.",
+ "Datei wird gelesen …": "Reading the file …",
+ "CareerOS öffnet die Seite einmal, wenn du auf «Seite lesen» klickst, und zeigt dir unten, was es erkannt hat. Bei LinkedIn geht das nicht direkt: Öffne dort dein Profil, wähle «Mehr» und «Als PDF speichern» und lade die Datei oben als Lebenslauf hoch.": "CareerOS opens the page once when you click “Read page” and shows you below what it recognised. This does not work directly for LinkedIn: open your profile there, choose “More” and “Save to PDF”, and upload the file above as your CV.",
+ "Bezeichnung, Art und private Angaben (freiwillig)": "Name, type and private details (optional)",
+ "Ins Karriereprofil übernommen. Klicke im KI-Chat noch auf «Geprüft, mitsenden», dann nutzt die Stellensuche die neuen Angaben.": "Added to your career profile. Now click “Checked, send it” in the AI chat, then the job search uses the new details."
 }

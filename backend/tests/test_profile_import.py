@@ -270,3 +270,63 @@ def test_blocked_and_empty_pages_are_explained(monkeypatch):
     assert "kein lesbarer Text" in client.post("/api/profile-import/link", json={"url": "https://example.com"}).json()["detail"]
     web(monkeypatch, lambda request: httpx.Response(200, headers={"content-type": "application/pdf"}, content=b"kein pdf"))
     assert client.post("/api/profile-import/link", json={"url": "https://example.com"}).status_code == 422
+
+
+def test_portfolio_page_with_period_above_employer_and_role():
+    page = """Portfolio_Erika_Muster
+Willkommen
+Erika Muster
+Erfahrung
+Apr 2025 – Apr 2026
+Verbinden
+0Gesellschaften, die ich betreute
+Beispiel Schweiz AG, Zürich
+Assistentin Personal, 60 %
+Beispiel ist ein Beratungskonzern. Ich arbeitete im Team.
+Hard Skills
+Workday
+Mein Fazit: Gute Unterlagen sparen allen im Team viel Zeit und manche Rückfrage.
+Feb – Jul 2024
+Verbinden
+Autohaus Beispielwil
+Rezeptionistin
+seit 2021
+Verbinden
+Muster GmbH
+Kursleiterin
+Ausbildung
+Was ich studiere
+Sep 2020 – Jul 2023
+BSc Psychologie, Hochschule Luzern
+Vertiefung in Arbeitspsychologie.
+2018 – 2019
+Wirtschaft, Universität Zürich
+Sprachen
+Deutsch, Muttersprache
+Ich lese gern, am liebsten draussen.
+Kochen"""
+    found = profile_import.detect(page, "website")
+    assert [(row["title"], row["employer"], row["period"]) for row in found["work_history"]] == [
+        ("Assistentin Personal, 60 %", "Beispiel Schweiz AG", "04.2025–04.2026"),
+        ("Rezeptionistin", "Autohaus Beispielwil", "02.2024–07.2024"), ("Kursleiterin", "Muster GmbH", "seit 2021")]
+    assert [(row["title"], row["employer"]) for row in found["education"]] == [("BSc Psychologie", "Hochschule Luzern"), ("Wirtschaft", "Universität Zürich")]
+    assert found["full_name"] == "Erika Muster" and found["languages"] == ["Deutsch"] and found["skills"] == ["Workday"]
+
+
+def test_animated_title_is_joined():
+    assert website_import.html_to_text("<div>E</div><div>r</div><div>i</div><div>k</div><div>a</div><div>M</div><div>u</div><p>Hallo</p>") == "Erika Mu\nHallo"
+
+
+def test_linkedin_location_below_the_period_is_not_an_employer():
+    page = """Experience
+Muster
+Projektleiterin
+2020 - 2023
+Zürich, Kanton Zürich, Schweiz
+Leitung von Projekten.
+Beispiel
+Kursleiterin
+2018 - 2020
+Bern, Kanton Bern, Schweiz"""
+    found = profile_import.detect(page, "cv")["work_history"]
+    assert [(row["title"], row["employer"]) for row in found] == [("Projektleiterin", "Muster"), ("Kursleiterin", "Beispiel")]

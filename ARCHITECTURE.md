@@ -143,3 +143,8 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Fremder Seitentext und Websuche gehen nie im selben Aufruf mit: Eine präparierte Seite könnte sonst Profilangaben in eine Suchanfrage schleusen. Enthält eine Chatnachricht einen lesbaren Link, fällt die Websuche für diese Antwort weg.
 - `app/services/cli_process.py` ersetzt `subprocess.run`. Unter Windows beendete das Zeitlimit nur `claude.cmd`, der eigentliche Prozess hielt die Ausgabe offen, und die Anfrage hing weiter. Jetzt endet der ganze Prozessbaum, auch beim Abbrechen.
 - `app/services/progress.py` hält den Fortschritt laufender Anfragen nur im Arbeitsspeicher. Claude Code läuft dafür bei Websuchen mit `stream-json`.
+
+## Seiten, die erst im Browser entstehen (28.12.2026)
+- `app/services/page_renderer.py` öffnet eine Seite nur dann im installierten Edge oder Chrome, wenn der Nutzer den Link selbst angegeben hat und der Quelltext fast leer ist, aber Skripte enthält. Von der KI gefundene Inserate laufen nie im Browser. Kein neues Paket, kein eigener Browser im Download.
+- Der Browser läuft unsichtbar mit leerem Wegwerf-Profil, also ohne Anmeldungen und Cookies des Nutzers. Alle Verbindungen gehen über einen Vermittler auf `127.0.0.1`, der nur `CONNECT` zu öffentlichen Adressen auf Port 443 erlaubt. Seitenskripte erreichen dadurch weder CareerOS noch das Heimnetz. Gesperrte Seiten (401, 403, 429) werden nicht im Browser wiederholt.
+- Eine gewählte Datei wird sofort gelesen. Bezeichnung, Art und private Angaben sind freiwillig. Ins Profil kommt weiterhin nur, was der Nutzer prüft und übernimmt.

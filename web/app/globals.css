@@ -485,3 +485,4 @@ div.ai-connect .ai-connect-choices button:hover{border-color:var(--accent)}div.a
   .import-row>input:not([type="checkbox"]),.import-row small{grid-column:2}
   .import-link{flex-direction:column}
 }
+.import-options{margin:14px 0}.import-options summary{cursor:pointer;font-weight:600}

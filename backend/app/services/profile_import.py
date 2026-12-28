@@ -20,7 +20,7 @@ _MONTH = "(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")\b\.?"
 _DATE = rf"(?:(?:\d{{1,2}}\.?\s+)?{_MONTH}\s+(?:19|20)\d{{2}}|(?:\d{{1,2}}[./])?\d{{1,2}}[./](?:19|20)\d{{2}}|(?:19|20)\d{{2}})"
 _NOW = r"(?:heute|aktuell|gegenwart|jetzt|laufend|dato|present|now|today|current)\b"
 _RANGE = re.compile(
-    rf"(?<![\w.])(?:(?:vom|von|from)\s+)?(?P<start>{_DATE})\s*(?:[-–—]+|bis(?:\s+(?:zum|am))?|to|until)\s*(?P<end>{_DATE}|{_NOW})(?!\d)"
+    rf"(?<![\w.])(?:(?:vom|von|from)\s+)?(?P<start>{_DATE}|{_MONTH}(?=\s*[-–—]\s*{_MONTH}\s+(?:19|20)\d{{2}}))\s*(?:[-–—]+|bis(?:\s+(?:zum|am))?|to|until)\s*(?P<end>{_DATE}|{_NOW})(?!\d)"
     rf"|\b(?:seit|since)\s+(?:dem\s+)?(?P<since>{_DATE})(?!\d)", re.IGNORECASE)
 # Abschlüsse nennen oft nur ein Jahr: «2018 CAS Leadership» oder «CAS Leadership, 2018».
 _SINGLE = re.compile(rf"(?:^\s*|(?<=[\s(,]))(?P<single>{_DATE})(?=\s*[:|)]?\s*$)|^\s*(?P<first>{_DATE})(?=[\s:|,])", re.IGNORECASE)
@@ -63,6 +63,8 @@ def _period(match: re.Match) -> str:
         return f"seit {_month_year(match['since'])}"
     if not re.search(r"\d", match["end"]):
         return f"seit {_month_year(match['start'])}"
+    if not re.search(r"\d{4}", match["start"]):  # «Feb – Jul 2024»
+        return f"{_month_year(match['start'] + ' ' + match['end'][-4:])}–{_month_year(match['end'])}"
     return f"{_month_year(match['start'])}–{_month_year(match['end'])}"
 
 
@@ -105,6 +107,32 @@ def _split_header(header: str, following: list[str]) -> tuple[str, str]:
     return title, parts[company]
 
 
+def _below(lines: list[str], hits: list, alone: list[bool]) -> list[tuple[str, str]] | None:
+    """Portfolio-Seiten: erst der Zeitraum, darunter Firma und Rolle. None, wenn die Unterlage nicht so aufgebaut ist."""
+    if not all(alone) or len(hits) < 2:
+        return None
+    # Steht die Firma schon über dem ersten Zeitraum, ist die Unterlage andersherum aufgebaut.
+    if any(_COMPANY.search(line) for line in lines[max(0, hits[0][0] - 2):hits[0][0]]):
+        return None
+    blocks = []
+    for position, (index, _) in enumerate(hits):
+        stop = hits[position + 1][0] if position + 1 < len(hits) else len(lines)
+        # Wiederkehrende Schlagworte und Zähler wie «0Gäste an Events» sind weder Firma noch Rolle.
+        blocks.append([line.strip() for line in lines[index + 1:stop] if line.strip() and lines.count(line) < 3 and not re.match(r"\d+[A-Za-zÄÖÜ]", line)][:3])
+    # «Zürich, Kanton Zürich, Schweiz» ist im LinkedIn-PDF ein Ort, keine Firma.
+    named = [bool(block and _COMPANY.search(block[0]) and not re.search(r"(?:,\s*(?:Schweiz|Switzerland|Deutschland|Germany|Österreich|Austria)|Umgebung|Area)$", block[0]))
+             for block in blocks]
+    if sum(named) * 2 < len(hits):
+        return None
+    first = [_clean(_SEPARATOR.split(block[0])[0]) if block else "" for block in blocks]
+    employer_first = any(_COMPANY.search(part) for part in first)
+    result = []
+    for block, part in zip(blocks, first):
+        second = block[1] if len(block) > 1 and len(block[1]) <= 90 and not block[1].endswith(".") else ""
+        result.append((second, part) if employer_first and part else _split_header(block[0], []) if block else ("", ""))
+    return result
+
+
 def _entries(lines: list[str], *, single_years: bool = False) -> list[dict]:
     lines = [line for line in lines if not _NOISE.fullmatch(line)]
     # Ein Zeitraum mitten in einem Aufzählungspunkt gehört zur Beschreibung, nicht zu einer neuen Station.
@@ -117,9 +145,12 @@ def _entries(lines: list[str], *, single_years: bool = False) -> list[dict]:
     leading = any(line.strip() for line in lines[:hits[0][0]])
     before = alone[0] and leading
     found = []
+    below = _below(lines, hits, alone)
     for position, (index, match) in enumerate(hits):
         stop = hits[position + 1][0] if position + 1 < len(hits) else len(lines)
-        if not alone[position]:
+        if below:
+            title, employer = below[position]
+        elif not alone[position]:
             # Mehrfache Leerzeichen und Trennzeichen erst nach dem Entfernen des Zeitraums auswerten.
             header = lines[index][:match.start()].rstrip(" (,|–-") + "  " + lines[index][match.end():].lstrip(" ),|:–-")
             title, employer = _split_header(header, lines[index + 1:stop])
@@ -178,6 +209,36 @@ def _name(lines: list[str]) -> str:
     return first if named and not _COMPANY.search(first) and not any(rule.fullmatch(first) for rule in _HEADINGS.values()) else ""
 
 
+def _portfolio_name(lines: list[str]) -> str:
+    """Auf einer eigenen Website steht der Name im Seitentitel und nochmals gross im Kopf."""
+    head = [line for line in lines if line.strip()][:8]
+    return next((name for line in head[1:] if (name := _name([line])) and all(word in head[0] for word in name.split())), "")
+
+
+def _skill_blocks(lines: list[str]) -> list[str]:
+    """Kurze Listen unter «Hard Skills» und «Soft Skills», auch mitten in einer Station."""
+    found: list[str] = []
+    taking = False
+    for line in lines:
+        if re.fullmatch(r"\s*(?:hard|soft)[ -]?skills\s*:?\s*", line, re.IGNORECASE):
+            taking = True
+        elif taking and line.strip() and len(line) <= 60 and not line.rstrip().endswith(".") and not _RANGE.search(line):
+            found.append(line)
+        else:
+            taking = False
+    return found
+
+
+_LANGUAGE = re.compile(r"\b(?:(?:schweizer)?deutsch|german|englisch|english|französisch|french|italienisch|italian|spanisch|spanish|portugiesisch|portuguese|"
+                       r"rätoromanisch|romansh|niederländisch|dutch|polnisch|polish|russisch|russian|ukrainisch|ukrainian|türkisch|turkish|kurdisch|kurdish|"
+                       r"albanisch|albanian|serbisch|serbian|kroatisch|croatian|bosnisch|bosnian|mazedonisch|macedonian|slowenisch|slovenian|slowakisch|slovak|"
+                       r"tschechisch|czech|ungarisch|hungarian|rumänisch|romanian|bulgarisch|bulgarian|griechisch|greek|arabisch|arabic|hebräisch|hebrew|persisch|farsi|"
+                       r"persian|dari|paschtu|pashto|urdu|hindi|punjabi|bengali|tamilisch|tamil|tigrinya|amharisch|amharic|somali|suaheli|swahili|chinesisch|chinese|"
+                       r"mandarin|kantonesisch|cantonese|japanisch|japanese|koreanisch|korean|thai|thailändisch|vietnamesisch|vietnamese|indonesisch|indonesian|tagalog|"
+                       r"schwedisch|swedish|norwegisch|norwegian|dänisch|danish|finnisch|finnish|estnisch|estonian|lettisch|latvian|litauisch|lithuanian|isländisch|"
+                       r"icelandic|irisch|irish|katalanisch|catalan|baskisch|basque|latein|latin|gebärdensprache|sign language)\b", re.IGNORECASE)
+
+
 def empty() -> dict:
     return {"full_name": "", "work_history": [], "education": [], "skills": [], "languages": []}
 
@@ -200,10 +261,15 @@ def detect(text: str, source_type: str) -> dict:
             sections.setdefault(current, []).append(line)
     result["work_history"] = _entries(sections.get("work_history", []))
     result["education"] = _entries(sections.get("education", []), single_years=True)
-    result["skills"] = _words(sections.get("skills", []), MAX_SKILLS)
-    result["languages"] = _words(sections.get("languages", []), MAX_LANGUAGES, labels=True)
+    result["skills"] = _words(sections.get("skills", []) + _skill_blocks(lines), MAX_SKILLS)
+    words = _words(sections.get("languages", []), 200, labels=True)
+    if source_type == "website":  # Dort endet der Abschnitt oft ohne erkennbare Überschrift.
+        words = [word for word in words if _LANGUAGE.search(word)]
+    result["languages"] = words[:MAX_LANGUAGES]
     if source_type == "cv":
         result["full_name"] = _name(lines)
+    elif source_type == "website":
+        result["full_name"] = _portfolio_name(lines)
     return result
 
 

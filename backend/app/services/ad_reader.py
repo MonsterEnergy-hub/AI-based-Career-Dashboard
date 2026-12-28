@@ -5,6 +5,7 @@ Ein manipuliertes Inserat kann sie so nicht dazu bringen, Angaben aus dem Profil
 """
 from __future__ import annotations
 
+import io
 import json
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -93,6 +94,14 @@ def read_ads(jobs: list[dict]) -> list[tuple[str, str]]:
         return list(pool.map(lambda job: read_ad(job["url"], job["title"]), jobs))
 
 
+def _pdf_text(content: bytes) -> str:
+    from pypdf import PdfReader
+    try:
+        return "\n".join(page.extract_text() or "" for page in PdfReader(io.BytesIO(content)).pages[:20])
+    except Exception:  # Beschädigt, verschlüsselt oder gescannt.
+        return ""
+
+
 def _open_jobs(link: str) -> str:
     """Karriereseiten auf bekannten Bewerbersystemen erscheinen oft erst per Skript; ihre Stellenliste ist öffentlich."""
     try:
@@ -114,11 +123,13 @@ def read_links(message: str) -> list[dict]:
             return {"seite": link[:300], "fehler": "LinkedIn verlangt eine Anmeldung. Der Nutzer kann den Text dort kopieren und hier einfügen."}
         text, problem = "", "Auf der Seite steht kein lesbarer Text."
         try:
-            _, kind, source = website_import.load(link)
+            address, kind, source = website_import.load(link)
             if kind == "text":
                 text = source
+            elif kind == "pdf":
+                text = _pdf_text(source)
             elif kind == "html":
-                text = website_import.html_to_text(source)
+                text = website_import.readable_text(address, source)
                 posting = _posting(source)
                 if posting and len(text) < 600:
                     text = f"{posting.get('title') or ''}\n" + website_import.html_to_text(website_import.unescape(str(posting.get("description") or "")))
