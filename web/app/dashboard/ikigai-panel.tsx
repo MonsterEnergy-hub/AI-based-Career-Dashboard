@@ -87,7 +87,7 @@ export default function IkigaiPanel({ profile, ready, terms, location }: { profi
     </div>
     <dialog ref={intro} className="dash-dialog" aria-labelledby="ikigai-intro-title">
       <h3 id="ikigai-intro-title">Denk daran: Ikigai ist eine Philosophie, kein wissenschaftlicher Fragebogen.</h3>
-      <p>Die Fragen helfen dir beim Nachdenken. Es gibt keine richtigen oder falschen Antworten, und du kannst später weitermachen.</p>
+      <p>Die Fragen helfen dir beim Nachdenken. Länger zu überlegen ist völlig in Ordnung. Es gibt keine richtigen oder falschen Antworten, und du kannst später weitermachen.</p>
       <div className="intro-forms">
         <div><strong>Langform</strong><span>50 offene Fragen</span><Link href="/ikigai-interview" className="dash-primary">Beginnen <ArrowRight size={16}/></Link></div>
         <div className="soon"><strong>Kurzform</strong><span>Kommt bald</span><button type="button" disabled>Noch nicht verfügbar</button></div>

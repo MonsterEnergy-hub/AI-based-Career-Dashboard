@@ -265,8 +265,8 @@ async def assistant_chat(data: ChatInput, db: Session = Depends(get_db)):
         "klar, konstruktiv und konkret. Hilf bei beruflicher Orientierung, Stellensuche, "
         "Bewerbungsstrategie und Entscheidungsfindung. Erfinde keine persönlichen Fakten oder "
         "Marktdaten. Stelle gezielte Rückfragen, wenn wichtige Angaben fehlen. Weise darauf hin, "
-        "wenn eine Aussage eine Hypothese statt einer belegten Tatsache ist. Verwende ausschliesslich "
-        "den nachfolgenden Chatverlauf und, falls vorhanden, die freigegebene Profil-Kurzfassung."
+        "wenn eine Aussage eine Hypothese statt einer belegten Tatsache ist. Persönliche Angaben nimmst du "
+        "ausschliesslich aus dem nachfolgenden Chatverlauf und, falls vorhanden, der freigegebenen Profil-Kurzfassung."
     ) + master_instructions(db)
     # Nur die Abo-Verbindungen haben im Chat eine Websuche.
     web = ("WebSearch",) if data.provider in ("claude_code", "codex") else ()

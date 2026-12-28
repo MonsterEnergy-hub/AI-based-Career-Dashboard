@@ -79,6 +79,15 @@ export default function IkigaiInterviewPage() {
   const [synthesis, setSynthesis] = useState<SynthesisResult | null>(null);
   const [synthesisBusy, setSynthesisBusy] = useState(false);
   const [synthesisError, setSynthesisError] = useState("");
+  const [pausing, setPausing] = useState(false);
+
+  // Nach 45 Sekunden ohne Eingabe kurz Mut machen, statt zu drängen.
+  useEffect(() => {
+    setPausing(false);
+    if (step < 0) return;
+    const timer = setTimeout(() => setPausing(true), 45_000);
+    return () => clearTimeout(timer);
+  }, [step, answers]);
 
   useEffect(() => {
     apiRequest<Profile | null>("/profile").then((data) => {
@@ -223,7 +232,8 @@ export default function IkigaiInterviewPage() {
           <h2>{current.title}</h2>
           <p>{current.prompt}</p>
           <textarea autoFocus rows={7} value={answers["q" + String(step + 1).padStart(2, "0")]} onChange={(e) => setAnswer(e.target.value)} placeholder={current.hint ?? "Schreib frei heraus. Stichworte oder ausführliche Gedanken – beides ist willkommen."}/>
-          <span className="ikigai-hint">Es gibt keine richtigen oder falschen Antworten. Konkrete Beispiele helfen später, Muster zu erkennen.</span>
+          <span className="ikigai-hint">Länger zu überlegen ist völlig in Ordnung. Es gibt keine richtigen oder falschen Antworten, und mit «Entwurf speichern» kannst du später weitermachen.</span>
+          <span className="ikigai-hint" role="status">{pausing ? "Du überlegst noch? Gut so. Nimm dir die Zeit, die Frage läuft dir nicht davon." : ""}</span>
         </div>}
         <div className="ikigai-actions">
           <button className="ikigai-secondary" type="button" onClick={() => setStep((s) => Math.max(-1, s - 1))} disabled={step === -1 || saving}><ArrowLeft size={16}/> Zurück</button>
