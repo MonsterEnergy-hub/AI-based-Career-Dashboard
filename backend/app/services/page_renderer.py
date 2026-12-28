@@ -21,12 +21,12 @@ from urllib.parse import urlsplit
 
 from app.services import cli_process
 
-MAX_SECONDS, MAX_TRAFFIC, MAX_DOM = 35, 60_000_000, 8_000_000
+MAX_SECONDS, MAX_TRAFFIC, MAX_DOM = 50, 60_000_000, 8_000_000
 EXTRA_ARGUMENTS: tuple[str, ...] = ()  # Nur für Tests.
 _one_at_a_time = threading.Semaphore(1)
 
 
-def browser() -> str | None:
+def browsers() -> list[str]:
     if sys.platform == "win32":
         roots = [os.environ.get(name) for name in ("PROGRAMFILES(X86)", "PROGRAMFILES", "LOCALAPPDATA")]
         paths = [Path(root) / tail for tail in ("Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe") for root in roots if root]
@@ -34,7 +34,7 @@ def browser() -> str | None:
         paths = [Path(f"/Applications/{name}.app/Contents/MacOS/{name}") for name in ("Google Chrome", "Microsoft Edge")]
     else:
         paths = [Path(found) for name in ("google-chrome", "chromium", "chromium-browser", "microsoft-edge") if (found := shutil.which(name))]
-    return next((str(path) for path in paths if path.is_file()), None)
+    return [str(path) for path in paths if path.is_file()]
 
 
 def _open(host: str, port: int) -> socket.socket:
@@ -80,11 +80,34 @@ class _Server(socketserver.ThreadingTCPServer):
         pass  # Abgebrochene Verbindungen sind beim Schliessen des Browsers normal.
 
 
+class Failed(ValueError):
+    """Der Browser konnte die Seite nicht liefern; der Text sagt dem Nutzer, warum."""
+
+
+NO_BROWSER = "Diese Seite baut ihren Text erst im Browser auf, und CareerOS hat weder Edge noch Chrome gefunden. Kopiere den Text dort und füge ihn hier ein."
+TOO_SLOW = "Diese Seite baut ihren Text erst im Browser auf, und der Browser wurde nicht rechtzeitig fertig. Versuche es nochmals oder kopiere den Text."
+NOT_STARTED = "Diese Seite baut ihren Text erst im Browser auf, und der Browser liess sich nicht unsichtbar starten. Kopiere den Text dort und füge ihn hier ein."
+
+
 def render(url: str) -> str:
-    """HTML der fertig aufgebauten Seite, oder "" wenn das hier nicht geht."""
-    program = browser()
-    if not program or urlsplit(url).scheme != "https":
-        return ""
+    """HTML der fertig aufgebauten Seite. Klappt es mit Edge nicht, folgt Chrome."""
+    programs = browsers()
+    if not programs:
+        raise Failed(NO_BROWSER)
+    reason = NOT_STARTED
+    if urlsplit(url).scheme == "https":
+        for program in programs[:2]:
+            try:
+                if found := _render(program, url):
+                    return found
+            except subprocess.TimeoutExpired:
+                reason = TOO_SLOW
+            except OSError:
+                continue
+    raise Failed(reason)
+
+
+def _render(program: str, url: str) -> str:
     with _one_at_a_time, _Server(("127.0.0.1", 0), _Gate) as gate, \
             tempfile.TemporaryDirectory(prefix="careeros-", ignore_cleanup_errors=True) as folder:
         gate.deadline = monotonic() + MAX_SECONDS
@@ -100,8 +123,6 @@ def render(url: str) -> str:
         ]
         try:
             result = cli_process.run(arguments, input="", timeout=MAX_SECONDS, cwd=folder, env=dict(os.environ))
-        except (OSError, subprocess.TimeoutExpired):
-            return ""
         finally:
             gate.shutdown()
-    return result.stdout if len(result.stdout) <= MAX_DOM else ""
+    return result.stdout if "<" in result.stdout and len(result.stdout) <= MAX_DOM else ""

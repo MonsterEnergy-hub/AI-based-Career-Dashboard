@@ -31,12 +31,12 @@ def test_empty_page_is_rendered_and_a_complete_one_is_not(monkeypatch):
 
 
 def test_missing_browser_keeps_the_clear_message(monkeypatch):
-    monkeypatch.setattr(page_renderer, "browser", lambda: None)
+    monkeypatch.setattr(page_renderer, "browsers", list)
     monkeypatch.setattr(website_import, "load", lambda url, transport=None: (url, "html", "<script></script>"))
-    assert "kein lesbarer Text" in client.post("/api/profile-import/link", json={"url": "https://a.ch"}).json()["detail"]
+    assert "weder Edge noch Chrome" in client.post("/api/profile-import/link", json={"url": "https://a.ch"}).json()["detail"]
 
 
-@pytest.mark.skipif(not page_renderer.browser(), reason="kein Browser installiert")
+@pytest.mark.skipif(not page_renderer.browsers(), reason="kein Browser installiert")
 def test_real_browser_builds_the_text_and_cannot_reach_this_computer(monkeypatch, tmp_path):
     hits = []
 

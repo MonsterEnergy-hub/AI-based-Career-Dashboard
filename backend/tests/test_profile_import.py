@@ -330,3 +330,40 @@ Kursleiterin
 Bern, Kanton Bern, Schweiz"""
     found = profile_import.detect(page, "cv")["work_history"]
     assert [(row["title"], row["employer"]) for row in found] == [("Projektleiterin", "Muster"), ("Kursleiterin", "Beispiel")]
+
+
+def test_website_saved_as_pdf_with_spaced_headings_and_counters():
+    page = """Kachel antippen
+0 2 E R FA H R U N G
+A P R  2 0 2 4  –  A P R  2 0 2 5
+Verbinden
+0
+Betreute Gesellschaften
+Beispiel AG, Zürich
+Assistentin
+Ein Beratungskonzern.
+F E B  –  J U L  2 0 2 3
+Verbinden
+Autohaus Beispielwil
+Rezeptionistin
+Sie empfing die Kundschaft.
+2 0 2 1  –  2 0 2 2
+Verbinden
+Muster GmbH
+Kursleiterin
+0 3 P R O J E K T E
+Ein Projekt.
+S E P  2 0 1 8  –  J U L  2 0 2 1
+0 5 A U S B I L D U N G
+Was ich studierte
+06
+0708
+BSc Psychologie, Hochschule Luzern
+Vertiefung in Arbeitspsychologie.
+2 0 1 7  –  2 0 1 8
+Wirtschaft, Universität Zürich"""
+    found = profile_import.detect(page, "cv")
+    assert [(row["title"], row["employer"], row["period"]) for row in found["work_history"]] == [
+        ("Assistentin", "Beispiel AG", "04.2024–04.2025"), ("Rezeptionistin", "Autohaus Beispielwil", "02.2023–07.2023"), ("Kursleiterin", "Muster GmbH", "2021–2022")]
+    assert [(row["title"], row["employer"], row["period"]) for row in found["education"]] == [
+        ("BSc Psychologie", "Hochschule Luzern", "09.2018–07.2021"), ("Wirtschaft", "Universität Zürich", "2017–2018")]

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 
 from app.models.profile import CareerProfile
 
@@ -114,16 +115,31 @@ def _below(lines: list[str], hits: list, alone: list[bool]) -> list[tuple[str, s
     # Steht die Firma schon über dem ersten Zeitraum, ist die Unterlage andersherum aufgebaut.
     if any(_COMPANY.search(line) for line in lines[max(0, hits[0][0] - 2):hits[0][0]]):
         return None
+    def number(line: str) -> bool:
+        return bool(re.fullmatch(r"\s*(?!(?:19|20)\d{2}\s*$)\d[\d\s]*", line))
+
+    # Im PDF steht ein Zähler auf eigener Zeile, seine Beschriftung darunter. Mehrere Zahlen untereinander sind Seitennavigation.
+    lines = ["" if number(line) or (index > 1 and number(lines[index - 1]) and lines[index - 2].strip() and not number(lines[index - 2])) else line
+             for index, line in enumerate(lines)]
+
+    def employer(line: str) -> bool:
+        # «Zürich, Kanton Zürich, Schweiz» ist im LinkedIn-PDF ein Ort, keine Firma.
+        return bool(_COMPANY.search(line)) and len(line) <= 90 and not line.endswith(".") and not re.search(
+            r"(?:,\s*(?:Schweiz|Switzerland|Deutschland|Germany|Österreich|Austria)|Umgebung|Area)$", line)
+
+    def usable(line: str) -> bool:
+        """Wiederkehrende Schlagworte, Seitenköpfe und Zähler wie «0Gäste an Events» sind weder Firma noch Rolle."""
+        repeated = lines.count(line) >= (2 if len(line.split()) == 1 else 3)
+        return bool(line.strip()) and not re.match(r"\s*\d+[A-Za-zÄÖÜ]", line) and (employer(line.strip()) or not repeated)
+
     blocks = []
     for position, (index, _) in enumerate(hits):
         stop = hits[position + 1][0] if position + 1 < len(hits) else len(lines)
-        # Wiederkehrende Schlagworte und Zähler wie «0Gäste an Events» sind weder Firma noch Rolle.
-        blocks.append([line.strip() for line in lines[index + 1:stop] if line.strip() and lines.count(line) < 3 and not re.match(r"\d+[A-Za-zÄÖÜ]", line)][:3])
-    # «Zürich, Kanton Zürich, Schweiz» ist im LinkedIn-PDF ein Ort, keine Firma.
-    named = [bool(block and _COMPANY.search(block[0]) and not re.search(r"(?:,\s*(?:Schweiz|Switzerland|Deutschland|Germany|Österreich|Austria)|Umgebung|Area)$", block[0]))
-             for block in blocks]
-    if sum(named) * 2 < len(hits):
+        blocks.append([line.strip() for line in lines[index + 1:stop] if usable(line)][:3])
+    places = [next((at for at, line in enumerate(block[:2]) if employer(line)), None) for block in blocks]
+    if 0 not in places or sum(place is not None for place in places) * 2 < len(hits):
         return None
+    blocks = [block[place or 0:] for block, place in zip(blocks, places)]
     first = [_clean(_SEPARATOR.split(block[0])[0]) if block else "" for block in blocks]
     employer_first = any(_COMPANY.search(part) for part in first)
     result = []
@@ -209,6 +225,14 @@ def _name(lines: list[str]) -> str:
     return first if named and not _COMPANY.search(first) and not any(rule.fullmatch(first) for rule in _HEADINGS.values()) else ""
 
 
+def _unspaced(line: str) -> str:
+    """Gesperrt gesetzte Titel im PDF: «0 2  E R F A H R U N G» wird zu «02 ERFAHRUNG»."""
+    tokens = line.split()
+    if len(tokens) < 4 or sum(len(token) == 1 for token in tokens) * 3 < len(tokens) * 2:
+        return line
+    return " ".join(word.replace(" ", "") for word in re.split(r"\s{2,}", line.strip()))
+
+
 def _portfolio_name(lines: list[str]) -> str:
     """Auf einer eigenen Website steht der Name im Seitentitel und nochmals gross im Kopf."""
     head = [line for line in lines if line.strip()][:8]
@@ -250,12 +274,20 @@ def detect(text: str, source_type: str) -> dict:
         result["work_history"] = _reference(text)
         return result
     sections: dict[str, list[str]] = {}
-    lines = text.splitlines()
+    lines = [_unspaced(line) for line in text.splitlines()]
+    # Kopf- und Navigationszeilen, die sich auf jeder Seite eines PDF wiederholen.
+    counts = Counter(line.strip() for line in lines)
+    lines = [line for line in lines if counts[line.strip()] < 5 or len(line.split()) < 2 or _RANGE.search(line) or _COMPANY.search(line)
+             or re.search(r"skills", line, re.IGNORECASE)]
     current = "other"
     for line in lines:
         label = re.sub(r"^[\d.\s]+|\s*\|\s*$", "", line).strip()
         heading = next((key for key, rule in _HEADINGS.items() if rule.fullmatch(label)), None) if label else None
         if heading:
+            # Am Seitenanfang eines PDF rutscht der Zeitraum manchmal über die Überschrift, zu der er gehört.
+            above = sections.get(current, [])
+            if current == "other" and above and (match := _RANGE.search(above[-1])) and not _clean(above[-1].replace(match.group(), " ")):
+                sections.setdefault(heading, []).append(above.pop())
             current = heading
         else:
             sections.setdefault(current, []).append(line)
@@ -263,7 +295,7 @@ def detect(text: str, source_type: str) -> dict:
     result["education"] = _entries(sections.get("education", []), single_years=True)
     result["skills"] = _words(sections.get("skills", []) + _skill_blocks(lines), MAX_SKILLS)
     words = _words(sections.get("languages", []), 200, labels=True)
-    if source_type == "website":  # Dort endet der Abschnitt oft ohne erkennbare Überschrift.
+    if source_type == "website" or len(words) > MAX_LANGUAGES:  # Dort endet der Abschnitt oft ohne erkennbare Überschrift.
         words = [word for word in words if _LANGUAGE.search(word)]
     result["languages"] = words[:MAX_LANGUAGES]
     if source_type == "cv":

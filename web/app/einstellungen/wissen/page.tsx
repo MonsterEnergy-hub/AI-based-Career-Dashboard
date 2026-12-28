@@ -131,7 +131,7 @@ export default function MasterKnowledgePage() {
     try {
       const item = await apiRequest<KnowledgeItem>("/profile-import/link", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: link.trim() }),
-      }, { timeoutMs: 80_000 });
+      }, { timeoutMs: 140_000 });
       setLink(""); await refresh(); setMessage("Seite gelesen und lokal gespeichert."); startImport(item);
     } catch (e) { setError(e instanceof Error ? e.message : "Die Seite konnte nicht gelesen werden."); }
     finally { setBusy(""); }

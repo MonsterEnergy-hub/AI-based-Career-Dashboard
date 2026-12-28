@@ -17,7 +17,7 @@ from app.services.master_knowledge import build_master_context, ensure_defaults
 from app.services.privacy import redact_personal_data, require_reviewed_redacted_text
 
 router = APIRouter(prefix="/master-knowledge", tags=["Master-Wissen und KI-Gremium"])
-MAX_DOCUMENT_BYTES = 15 * 1024 * 1024
+MAX_DOCUMENT_BYTES = 40 * 1024 * 1024
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
 
 
@@ -206,7 +206,7 @@ async def upload_knowledge_document(
     content = await file.read(MAX_DOCUMENT_BYTES + 1)
     await file.close()
     if len(content) > MAX_DOCUMENT_BYTES:
-        raise HTTPException(status_code=413, detail="Dokumente dürfen maximal 15 MB gross sein.")
+        raise HTTPException(status_code=413, detail="Dokumente dürfen maximal 40 MB gross sein.")
     try:
         supplied = json.loads(private_values)
         if not isinstance(supplied, dict) or any(not isinstance(v, list) for v in supplied.values()):
