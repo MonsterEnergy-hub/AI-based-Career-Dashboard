@@ -101,6 +101,7 @@ Die neun Effizienzpunkte werden mit folgenden Schutzmechanismen umgesetzt und ge
 ### G. CareerOS UX-Redesign, Karrierepfad und Einstellungen
 - [ ] Geführten Karrierepfad mit neuen und bereits vorhandenen Profildaten öffnen; vorhandene Daten müssen vorausgefüllt bleiben.
 - [ ] Alle fünf Schritte vor- und zurückgehen; Eingaben dürfen beim Wechsel nicht verloren gehen.
+- [ ] Ikigai: Kurzform abschliessen, zur Langform wechseln und zurück. Die Antworten beider Formen und eine vorhandene Auswertung bleiben erhalten.
 - [ ] Vier Ikigai-Felder ausfüllen und speichern; sie müssen im Profil unter `ikigai` lokal erhalten bleiben.
 - [ ] Prüfen, dass Ikigai-Fragen als Reflexion und nicht als Diagnose/Eignungstest beschrieben werden.
 - [ ] Nach erfolgreichem Abschluss direkt auf der KI-Onboarding-Seite landen.

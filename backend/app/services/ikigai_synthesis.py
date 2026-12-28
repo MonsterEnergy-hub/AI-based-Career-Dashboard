@@ -34,6 +34,9 @@ def synthesize_ikigai_prompt() -> str:
         "fit_signals, gaps_and_uncertainties, 30_day_experiment), work_environment (array of strings), "
         "non_negotiables (array of strings), next_steps (array of strings), confidence (low|medium|high). "
         "Jede evidence muss auf konkrete Interviewantworten verweisen, keine Zitate erfinden. "
+        "ikigai_interview_answers stammt aus der Langform mit offenen Antworten, ikigai_kurzform aus einem Fragebogen "
+        "zum Ankreuzen; eine davon kann leer sein. Gibt es nur die Kurzform, sind die Angaben grob: Benenne das und "
+        "setze confidence höchstens auf medium. Widersprechen sich beide, gilt die ausführlichere Langform. "
         "Wenn Antworten fehlen oder widersprüchlich sind, benenne dies transparent."
     )
 

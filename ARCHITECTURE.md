@@ -97,3 +97,9 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 ## Chat mit Suchregeln und gezeigten Inseraten (28.12.2026)
 - Suchregeln (ohne Schwerpunktwechsel) und die letzten 25 gezeigten Inserate gehen nur mit, wenn das Profil freigegeben ist, das Gespräch von Stellen handelt (Stichwörter in den letzten Nutzernachrichten, ohne KI) und die Verbindung im Web suchen kann.
 - Die Vorgaben «Master-Wissen» und «Datenschutz» entfallen im Chat: Master-Wissen geht dort nicht mit, und bereinigt wird lokal im Code. Hat der Nutzer ihren Text geändert, gehen sie mit.
+
+## Ikigai in Kurzform und Langform (28.12.2026)
+- Beide Formen liegen getrennt unter `ikigai.interview`: Langform wie bisher in `answers`/`completed`, Kurzform in `short`. `form` merkt sich die zuletzt genutzte. Gespeichert wird nur die offene Form.
+- Kurzantworten speichern den Fragetext mit, damit KI, Kopie und spätere Fragenänderungen den Bezug behalten. Eine abgeschlossene Form genügt für die Auswertung; vorhandene Antworten der anderen fliessen mit ein und stehen in der Vorschau.
+- Neue Antworten löschen die Auswertung nicht mehr, sondern markieren sie als `outdated`, bis eine neue sie ersetzt.
+- Themen und Quellen der Kurzform stehen im Anhang des README. Fragen aus geprüften Skalen werden nicht übernommen.

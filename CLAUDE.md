@@ -22,5 +22,5 @@ Der Nutzer arbeitet unter Windows. Installation und Start sind dort gelungen.
 Die KI-Funktionen sind noch nicht vollständig mit einem echten Konto bestätigt.
 
 ## Offen (vor dem Umsetzen kurz bestätigen lassen)
-1. Ikigai: geführte Version (Auswahl mit «Eigene Antwort», höchstens drei Kreuze, feste Zählregel); Kurzform. Ikigai-9 erst nach Prüfung der Nutzungsbedingungen.
+1. Ikigai: Kurzform ohne KI mit fester Zählregel auswerten. Langform: Die KI erhält zu den Antworten nur Nummern (q01), nicht die Fragen. Ikigai-9 erst nach Prüfung der Nutzungsbedingungen.
 2. Websuche im Chat mit dem echten Konto testen.

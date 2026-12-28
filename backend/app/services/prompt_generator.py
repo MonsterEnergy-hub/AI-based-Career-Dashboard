@@ -1,5 +1,6 @@
 import json
 
+from app.services.ikigai_answers import short_answers
 from app.models.profile import CareerProfile
 
 PLATFORM_GUIDANCE = {
@@ -42,6 +43,9 @@ def _compact_ikigai(data: dict | None) -> dict:
         return compact
     interview = source.get("interview")
     answers = interview.get("answers") if isinstance(interview, dict) else None
+    short = short_answers(interview)
+    if short and not (isinstance(answers, dict) and any(isinstance(value, str) and value.strip() for value in answers.values())):
+        return {"kurzform": short}
     if isinstance(answers, dict):
         bounded = {}
         budget = 8_000

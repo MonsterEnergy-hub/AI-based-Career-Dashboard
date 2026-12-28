@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest } from "../../lib/api";
 import { demographics, questions } from "../../lib/ikigai-questions";
+import { answerText, isAnswered, readShortAnswers } from "../../lib/ikigai-short";
 import "./ikigai.css";
 
 type Data = Record<string, unknown>;
@@ -40,7 +41,8 @@ function sections(ikigai: Data): Section[] {
     { title: "Unverzichtbar", lines: lines(result.non_negotiables) },
     { title: "Nächste Schritte", lines: lines(result.next_steps) },
     { title: "Rahmenbedingungen", lines: labeled(demographics.map((item) => [item.label, context[item.key]])) },
-    { title: "Deine Antworten", lines: questions.flatMap((question, index) => {
+    { title: "Deine Antworten in der Kurzform", lines: Object.values(readShortAnswers(record(interview.short).answers)).filter(isAnswered).map((answer) => `${answer.question}\n${answerText(answer)}`) },
+    { title: "Deine Antworten in der Langform", lines: questions.flatMap((question, index) => {
       const answer = text(answers["q" + String(index + 1).padStart(2, "0")]);
       return answer ? [`${index + 1}. ${question.prompt}\n${answer}`] : [];
     }) },

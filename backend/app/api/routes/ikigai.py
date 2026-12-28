@@ -18,6 +18,7 @@ from app.models.ikigai_synthesis_consent import IkigaiSynthesisConsent
 from app.services.ai_providers import PROVIDERS
 from app.services.ai_usage import record_usage
 from app.services.dashboard_chat import search_terms
+from app.services.ikigai_answers import any_form_completed, short_answers
 from app.services.ikigai_synthesis import synthesize_with_provider
 from app.services.job_evaluation import payload_digest
 from app.services.privacy import redact_personal_data, require_reviewed_redacted_text
@@ -40,8 +41,9 @@ def _build_payload(db: Session) -> tuple[CareerProfile, dict, list[dict]]:
     if profile is None:
         raise HTTPException(status_code=404, detail="Kein Karriereprofil vorhanden.")
     interview = (profile.ikigai or {}).get("interview") or {}
-    answers = interview.get("answers") or {}
-    if not interview.get("completed") or not any(isinstance(v, str) and v.strip() for v in answers.values()):
+    answers = {key: value for key, value in (interview.get("answers") or {}).items() if isinstance(value, str) and value.strip()}
+    short = short_answers(interview)
+    if not any_form_completed(interview) or not (answers or short):
         raise HTTPException(status_code=409, detail="Bitte beantworte und speichere zuerst das Ikigai-Interview.")
     # Career-relevant demographic context is included for realistic options.
     # Free-text life circumstances are kept local because they may contain sensitive details.
@@ -65,6 +67,7 @@ def _build_payload(db: Session) -> tuple[CareerProfile, dict, list[dict]]:
         },
         "career_relevant_context": safe_demographics,
         "ikigai_interview_answers": answers,
+        "ikigai_kurzform": short,
         "note": "Freitext zu privaten Lebensumständen wurde lokal zurückgehalten.",
     }
     private_values = {}

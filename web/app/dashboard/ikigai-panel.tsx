@@ -4,6 +4,8 @@ import Info from "./info";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Copy, Check } from "lucide-react";
+import { progressOf, shortQuestions } from "../../lib/ikigai-short";
+import { questions } from "../../lib/ikigai-questions";
 import type { Profile } from "./types";
 
 const FIELDS = [
@@ -32,13 +34,15 @@ export default function IkigaiPanel({ profile, ready, terms, location }: { profi
   const router = useRouter();
   const intro = useRef<HTMLDialogElement>(null);
   const result = profile?.ikigai?.synthesis?.result;
-  const answers = Object.values(profile?.ikigai?.interview?.answers ?? {}).filter((value) => typeof value === "string" && value.trim()).length;
+  const state = progressOf(profile?.ikigai?.interview);
+  const answers = state.form === "short" ? state.shortCount : state.longCount;
+  const total = state.form === "short" ? shortQuestions.length : questions.length;
   const texts = Object.fromEntries(FIELDS.map((field) => [field.key, asText(result?.four_perspectives?.[field.key]) || asText(profile?.ikigai?.[field.legacy])]));
   const filled = Object.values(texts).some(Boolean);
   const active = FIELDS.find((field) => field.key === selected) ?? FIELDS[0];
 
   // Solange das Ikigai fehlt, lädt der ganze Block zum Ausfüllen ein.
-  const invite = ready && !filled && !profile?.ikigai?.interview?.completed;
+  const invite = ready && !filled && !state.done;
   const open = () => { if (invite) intro.current?.showModal(); else router.push("/ikigai"); };
 
   async function copy(term: string) {
@@ -49,7 +53,7 @@ export default function IkigaiPanel({ profile, ready, terms, location }: { profi
   return <section className={"dash-card ikigai-card" + (filled ? "" : " is-empty") + (invite ? " invite" : "")} aria-labelledby="ikigai-title"
     onClick={(event) => { if (invite && !(event.target as HTMLElement).closest("a, button, dialog")) open(); }}>
     {invite && <div className="invite-track"><button type="button" className="invite-banner" onClick={open}>
-      {answers > 0 ? `Schon ${answers} von 50 beantwortet. Mach weiter, dann suche ich gezielter für dich.` : "Erzähl mir, wer du bist. Dann suche ich gezielter für dich."} <ArrowRight size={16} aria-hidden="true"/>
+      {answers > 0 ? `Schon ${answers} von ${total} beantwortet. Mach weiter, dann suche ich gezielter für dich.` : "Erzähl mir, wer du bist. Dann suche ich gezielter für dich."} <ArrowRight size={16} aria-hidden="true"/>
     </button></div>}
     <svg className="ikigai-figure" viewBox="0 0 260 240" role="link" tabIndex={0} aria-label="Dein Ikigai in der Detailansicht öffnen"
       onClick={(event) => { event.stopPropagation(); open(); }} onKeyDown={(event) => { if (event.key === "Enter") open(); }}>
@@ -70,10 +74,10 @@ export default function IkigaiPanel({ profile, ready, terms, location }: { profi
         <div className="ikigai-tabs" role="group" aria-label="Perspektive wählen">{FIELDS.map((field) => <button key={field.key} type="button" aria-pressed={selected === field.key} onClick={() => setSelected(field.key)}><i className={"dot dot-" + field.key}/>{field.label}</button>)}</div>
         <p className="ikigai-text">{texts[active.key] || "Zu dieser Perspektive gibt es noch keine Auswertung."}</p>
       </> : answers > 0 ? <>
-        <p className="ikigai-text">{answers} von 50 Fragen beantwortet. {profile?.ikigai?.interview?.completed ? "Starte jetzt die Auswertung, damit dein Ikigai hier erscheint." : "Du kannst dort weitermachen, wo du aufgehört hast."}</p>
-        <Link href="/ikigai-interview" className="dash-primary">{profile?.ikigai?.interview?.completed ? "Auswertung starten" : "Fragebogen fortsetzen"} <ArrowRight size={16}/></Link>
+        <p className="ikigai-text">{state.done ? "Fragebogen ausgefüllt." : `${answers} von ${total} Fragen beantwortet.`} {state.done ? "Starte jetzt die Auswertung, damit dein Ikigai hier erscheint." : "Du kannst dort weitermachen, wo du aufgehört hast."}</p>
+        <Link href="/ikigai-interview" className="dash-primary">{state.done ? "Auswertung starten" : "Fragebogen fortsetzen"} <ArrowRight size={16}/></Link>
       </> : <>
-        <p className="ikigai-text">Noch leer. Beantworte 50 Fragen zu Interessen, Stärken und Rahmenbedingungen wie Alter und Region. Daraus entstehen dein Ikigai und passende Suchbegriffe.</p>
+        <p className="ikigai-text">Noch leer. Beantworte 12 Fragen zum Ankreuzen oder 50 offene Fragen zu Interessen, Stärken und Rahmenbedingungen. Daraus entstehen dein Ikigai und passende Suchbegriffe.</p>
         <button type="button" className="dash-primary" onClick={open}>Fragebogen starten <ArrowRight size={16}/></button>
       </>}
     </div>
@@ -89,9 +93,10 @@ export default function IkigaiPanel({ profile, ready, terms, location }: { profi
       <h3 id="ikigai-intro-title">Denk daran: Ikigai ist eine Philosophie, kein wissenschaftlicher Fragebogen.</h3>
       <p>Die Fragen helfen dir beim Nachdenken. Länger zu überlegen ist völlig in Ordnung. Es gibt keine richtigen oder falschen Antworten, und du kannst später weitermachen.</p>
       <div className="intro-forms">
-        <div><strong>Langform</strong><span>50 offene Fragen</span><Link href="/ikigai-interview" className="dash-primary">Beginnen <ArrowRight size={16}/></Link></div>
-        <div className="soon"><strong>Kurzform</strong><span>Kommt bald</span><button type="button" disabled>Noch nicht verfügbar</button></div>
+        <div><strong>Kurzform</strong><span>{shortQuestions.length} Fragen zum Ankreuzen, in wenigen Minuten gemacht</span><Link href="/ikigai-interview?form=kurz" className="dash-primary">{state.shortCount ? "Weitermachen" : "Beginnen"} <ArrowRight size={16}/></Link></div>
+        <div><strong>Langform</strong><span>{questions.length} offene Fragen, für ein genaueres Bild</span><Link href="/ikigai-interview?form=lang" className="dash-primary">{state.longCount ? "Weitermachen" : "Beginnen"} <ArrowRight size={16}/></Link></div>
       </div>
+      <p className="dash-muted">Du kannst jederzeit wechseln und die Langform auch nach der Kurzform ausfüllen.</p>
       <form method="dialog" className="button-row"><Link href="/ikigai">Vorhandenes Ikigai einfügen</Link><button type="submit">Schliessen</button></form>
     </dialog>
   </section>;
