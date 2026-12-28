@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>CareerOS, your AI-based Career Dashboard</strong><br>
-  Free · Your data stays on your computer · <a href="#mac-terminal-app">Instructions for Mac</a><br>
+  Free · Your data stays on your computer · <a href="#chat-only-careeros-as-a-claude-skill">Use it in chat only</a> · <a href="#mac-terminal-app">Instructions for Mac</a><br>
   <a href="README.md">Deutsch</a> · <strong>English</strong>
 </p>
 
@@ -75,9 +75,16 @@ CareerOS takes over what can be taken over. That leaves you more energy for the 
 
 ## Install
 
-**Windows:** Take the [ready-made program](#windows-ready-made-program-recommended). **Mac:** Follow the [commands for the terminal](#mac-terminal-app).
+CareerOS comes in two forms. You can also use both.
 
-For the AI features you also need **Claude Code**, a small program on your computer, and a Claude subscription (Pro or higher). The Claude app and Claude Code on the web are not enough for this. ChatGPT is optional.
+| | Program with dashboard | Skill in the Claude chat |
+|---|---|---|
+| **Good for** | your whole job search in one place | a quick start in conversation |
+| **You get** | Ikigai, jobs, courses, CV and Life Ticker | Ikigai, jobs, courses, CV and your career compass as a Word document |
+| **Your data** | stays on your computer, the AI only gets what you approve | goes straight to Claude |
+| **Get started** | [Windows](#windows-ready-made-program-recommended) · [Mac](#mac-terminal-app) | [Install once, then `/careeros`](#chat-only-careeros-as-a-claude-skill) |
+
+For the program's AI features you also need **Claude Code**, a small program on your computer, and a Claude subscription (Pro or higher). The Claude app and Claude Code on the web are not enough for this. ChatGPT is optional.
 
 ### Windows: ready-made program (recommended)
 
@@ -162,9 +169,14 @@ codex login
 
 ### Chat only: CareerOS as a Claude skill
 
-No program and no file. The skill first asks “short or long version?”, takes you through the Ikigai questionnaire and turns it into your career compass, also as a Word document. After that, “find me jobs” is enough.
+Install it once, then type `/careeros` in a new chat.
 
-**In Claude Code**, enter these two commands one after the other:
+**Claude on the web or in the app:**
+
+1. Open “Customize” → “Plugins” → “Add marketplace”. The labels may differ slightly.
+2. Enter `MonsterEnergy-hub/AI-based-Career-Dashboard` and install “careeros”.
+
+**Claude Code:** Enter these two commands one after the other:
 
 ```
 /plugin marketplace add MonsterEnergy-hub/AI-based-Career-Dashboard
@@ -173,11 +185,11 @@ No program and no file. The skill first asks “short or long version?”, takes
 /plugin install careeros@career-dashboard
 ```
 
-Then start with `/careeros`.
+**How it works:** You choose the short or the long version, answer the questions and get an evaluation. It becomes your career compass, also as a Word document. It is only saved once you say yes.
 
-**In Claude on the web or in the app:** “Customize” → “Plugins” → add marketplace, enter `MonsterEnergy-hub/AI-based-Career-Dashboard` and install “careeros”. The labels may differ slightly.
+**Next time:** In Claude Code on your computer, “find me jobs” is enough. On the web and in the app, attach the Word document.
 
-Dashboard, Life Ticker and ratings only exist in the program. With the skill, your answers go straight to Claude, without the local clean-up of CareerOS. The long version uses noticeably more of your usage limit. The skill is written in German and answers in your language.
+The long version uses noticeably more of your usage limit than the short one. The skill is written in German and answers in your language.
 
 ### Signing in: how it works
 

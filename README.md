@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>CareerOS, dein AI-based Career Dashboard</strong><br>
-  Gratis · Deine Daten liegen auf deinem Computer · <a href="#mac-app-terminal">Anleitung für den Mac</a><br>
+  Gratis · Deine Daten liegen auf deinem Computer · <a href="#mac-app-terminal">Anleitung für den Mac</a> · <a href="#nur-im-chat-careeros-als-claude-skill">Nur im Chat nutzen</a><br>
   <strong>Deutsch</strong> · <a href="README.en.md">English</a>
 </p>
 
@@ -75,9 +75,16 @@ CareerOS nimmt dir davon ab, was sich abnehmen lässt. So bleibt dir mehr Kraft 
 
 ## Installieren
 
-**Windows:** Nimm das [fertige Programm](#windows-fertiges-programm-empfohlen). **Mac:** Folge den [Befehlen für das Terminal](#mac-app-terminal).
+Es gibt CareerOS auf zwei Arten. Du kannst auch beide nutzen.
 
-Für die KI-Funktionen brauchst du zusätzlich **Claude Code**, ein kleines Programm auf deinem Computer, und ein Claude-Abo (Pro oder höher). Die Claude-App und Claude Code im Web genügen dafür nicht. ChatGPT ist freiwillig.
+| | Programm mit Dashboard | Skill im Claude-Chat |
+|---|---|---|
+| **Gut für** | die ganze Stellensuche an einem Ort | einen schnellen Einstieg im Gespräch |
+| **Du bekommst** | Ikigai, Stellen, Weiterbildungen, Lebenslauf und Life Ticker | Ikigai, Stellen, Weiterbildungen, Lebenslauf und deinen Karriere-Kompass als Word |
+| **Deine Daten** | liegen auf deinem Computer, an die KI geht nur, was du freigibst | gehen direkt an Claude |
+| **Loslegen** | [Windows](#windows-fertiges-programm-empfohlen) · [Mac](#mac-app-terminal) | [Einmal installieren, dann `/careeros`](#nur-im-chat-careeros-als-claude-skill) |
+
+Für die KI-Funktionen des Programms brauchst du zusätzlich **Claude Code**, ein kleines Programm auf deinem Computer, und ein Claude-Abo (Pro oder höher). Die Claude-App und Claude Code im Web genügen dafür nicht. ChatGPT ist freiwillig.
 
 ### Windows: fertiges Programm (empfohlen)
 
@@ -162,9 +169,14 @@ codex login
 
 ### Nur im Chat: CareerOS als Claude-Skill
 
-Ohne Programm und ohne Datei. Der Skill fragt zuerst «Kurzform oder Langform?», führt dich durch den Ikigai-Fragebogen und legt daraus deinen Karriere-Kompass an, auch als Word-Dokument. Danach genügt «Such mir Stellen».
+Einmal installieren, danach in einem neuen Chat `/careeros` tippen.
 
-**In Claude Code** diese beiden Befehle nacheinander eingeben:
+**Claude im Web oder in der App:**
+
+1. Öffne «Customize» → «Plugins» → «Add marketplace». Die Bezeichnungen können leicht abweichen.
+2. Gib `MonsterEnergy-hub/AI-based-Career-Dashboard` ein und installiere «careeros».
+
+**Claude Code:** Gib diese beiden Befehle nacheinander ein:
 
 ```
 /plugin marketplace add MonsterEnergy-hub/AI-based-Career-Dashboard
@@ -173,11 +185,11 @@ Ohne Programm und ohne Datei. Der Skill fragt zuerst «Kurzform oder Langform?»
 /plugin install careeros@career-dashboard
 ```
 
-Danach startest du mit `/careeros`.
+**So läuft es ab:** Du wählst Kurzform oder Langform, beantwortest die Fragen und bekommst eine Auswertung. Daraus entsteht dein Karriere-Kompass, auch als Word-Dokument. Gespeichert wird er erst nach deinem Ja.
 
-**In Claude im Web oder in der App:** «Anpassen» → «Plugins» → Marktplatz hinzufügen, `MonsterEnergy-hub/AI-based-Career-Dashboard` eintragen und «careeros» installieren. Die Bezeichnungen können leicht abweichen.
+**Beim nächsten Mal:** In Claude Code auf deinem Computer genügt «Such mir Stellen». Im Web und in der App hängst du das Word-Dokument an.
 
-Dashboard, Life Ticker und Bewertungen gibt es nur im Programm. Beim Skill gehen deine Antworten direkt an Claude, ohne die lokale Bereinigung von CareerOS. Die Langform braucht deutlich mehr von deinem Nutzungslimit.
+Die Langform braucht deutlich mehr von deinem Nutzungslimit als die Kurzform.
 
 ### Anmelden: so klappt es
 
