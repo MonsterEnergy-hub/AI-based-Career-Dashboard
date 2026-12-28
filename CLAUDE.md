@@ -8,7 +8,8 @@ Die grossen Grundlagendokumente nur in den Abschnitten lesen, die eine Änderung
 - Direkt auf `main` arbeiten, ohne Branches und Pull Requests. Vorher Tests, Typprüfung und Build laufen lassen.
 - Keine API-Kosten: Claude nur über Claude Code, ChatGPT nur über Codex CLI, jeweils mit Abo-Anmeldung.
 - Das Repository ist öffentlich: keine privaten Daten, Schlüssel, Lebensläufe oder Datenbanken committen.
-- Tokens sparen. Keine Artefakte bauen.
+- In den KI-Funktionen der App (Suchregeln, Prompts, Ausgaben) keine Tokens verschwenden: nur Angaben mitsenden, die das Ergebnis beeinflussen, nichts doppelt, Ausgaben kurz und ohne Fülltext. Datenschutzregeln und Trefferqualität gehen vor.
+- Beim Entwickeln nur betroffene Dateien lesen und kurz antworten, Prüfungen aber nie kürzen. Keine Artefakte bauen.
 - README bei jeder sichtbaren Änderung nachführen.
 
 ## Prüfen

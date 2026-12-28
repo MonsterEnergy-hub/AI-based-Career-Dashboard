@@ -18,18 +18,19 @@ Vor jeder Änderung MASTER_SPECIFICATION.md, ARCHITECTURE.md und DEVELOPMENT_ROA
 - Datenbankzugriffe validieren; Agentenausgaben über kontrollierte Backend-Funktionen persistieren.
 - Fehler, Unsicherheiten, Quellen und Zeitstempel sichtbar machen.
 - Datenschutz: externe Übermittlung persönlicher Dokumente transparent machen und Zustimmung einholen.
+- CareerOS verwendet nur persönliche Daten, die der Nutzer selbst hochlädt oder eingibt. Keine Ordner, Dateien oder Konten des Computers selbstständig nach persönlichen Daten durchsuchen.
+- Eine KI erhält persönliche Daten erst, nachdem der Nutzer die Verbindung und die gesendeten Daten ausdrücklich bestätigt hat. Ohne Bestätigung nichts senden.
 - Keine personenbezogenen Identifikatoren an KI-Anbieter senden. Vor jedem externen KI-Aufruf muss `app.services.privacy` verwendet werden; Provider-Payloads dürfen nur manuell geprüfte, bereinigte Texte enthalten. Nicht automatisch erkannte Namen/Adressen müssen explizit markierbar sein. Bei fehlender Prüfung oder erkannten Restdaten abbrechen (fail closed).
 - Niemals die Platzhalter-Rückauflösung oder echte persönliche Werte in Provider-Payloads aufnehmen. Die Rückauflösung erfolgt ausschliesslich lokal und nur nach Nutzeraktion.
 - Frontend und Backend ausschliesslich an `127.0.0.1` binden. Keine `0.0.0.0`-/LAN-Bindung. Änderungen an Startskripten müssen die Loopback-Regel mit Tests absichern.
 - Loopback-Bindung schützt andere WLAN-Geräte, nicht vor Schadsoftware oder Prozessen desselben lokalen Benutzerkontos. Vor Produktfreigabe zusätzliche lokale API-Authentifizierung implementieren.
 
-## Branch-, Pull-Request- und Merge-Regeln
-- Neue Features und grössere Änderungen in kurzen, thematisch klar abgegrenzten Branches entwickeln und über Pull Requests nach `main` übernehmen.
-- `main` soll jederzeit den letzten integrierten, CI-geprüften Stand enthalten; unfertige oder nicht getestete Änderungen gehören nicht direkt in `main`.
-- Ein Pull Request darf erst gemergt werden, wenn die relevanten CI-Prüfungen erfolgreich sind, die Änderung fachlich geprüft wurde und erforderliche manuelle Plattformtests dokumentiert sind.
+## Arbeiten auf `main`
+- Änderungen direkt auf `main` committen und pushen, ohne Branches und Pull Requests. Das gilt für alle Coding Agents.
+- Vor jedem Push Tests, Typprüfung, Lint und Build ausführen (Befehle in `CLAUDE.md`). Schlägt etwas fehl, nicht pushen. Unfertige oder ungetestete Änderungen gehören nicht auf `main`.
+- Nach dem Push den CI-Lauf prüfen und Fehler sofort beheben.
 - Grosse oder Major-Abhängigkeitsupdates einzeln bzw. in klar abgegrenzten Gruppen prüfen. Nicht mehrere Major-Upgrades allein aufgrund eines grünen CI-Laufs übernehmen.
-- Einen Branch erst löschen, nachdem sein Pull Request erfolgreich in `main` gemergt wurde. Offene, fehlgeschlagene, blockierte oder noch nicht geprüfte Branches bleiben bestehen.
-- Nach dem Merge den Stand von `main` erneut prüfen und die Branches der tatsächlich gemergten Pull Requests löschen. Niemals den Default-Branch `main` löschen.
+- Niemals `main` löschen oder mit Force-Push überschreiben.
 
 ## Design-Referenzen und Nutzungsrechte
 - Savee (https://savee.com/) ist eine Inspirationsquelle für kuratierte visuelle Sammlungen, Tags, Suche und klare Informationshierarchie. Nur abstrakte Designprinzipien übernehmen; keine Savee-Inhalte, Bilder, Medien, Marken oder Website-Bestandteile kopieren oder scrapen.
