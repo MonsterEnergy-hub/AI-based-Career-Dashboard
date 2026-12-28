@@ -160,3 +160,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Empfiehlt die KI im freien Chat offene Stellen, hängt sie einen Block ```` ```stellen ```` mit denselben Feldern wie bei der Stellensuche an. `split_chat_jobs` trennt ihn ab, `parse_found_jobs` prüft ihn, `_store_found` speichert ohne Dubletten. So gibt es nur eine Stellenkarte und einen Weg in die Datenbank.
 - Nachrichten merken sich `ids`, `hidden` und `trainings`, damit die Karten beim erneuten Öffnen erscheinen. An die KI geht nur `role` und `content`.
 - `rich-text.tsx` stellt Links und Tabellen dar. Tabellen mit einer Note von 1 bis 10 in der ersten Spalte, auch aus alten Chats, sehen aus wie Stellenkarten. Links sind nur mit http(s) erlaubt, HTML aus Antworten wird nie ausgeführt.
+
+## Lesbare Profil-Vorschau und kürzere Chat-Regeln (28.12.2026)
+- `profile-preview.tsx` zeigt die Kurzfassung mit Überschriften statt JSON. Leere Felder fehlen, unbekannte erscheinen mit ihrem Rohnamen, damit nie etwas ungesehen mitgeht. Bei «Nur Ikigai» trägt jeder Teil aus dem Lebenslauf den Hinweis «bleibt hier»; die Freigabe gilt weiterhin für die ganze Kurzfassung.
+- `master_instructions(for_chat=True)` lässt unveränderte Standardrollen weg, ausser den vier in `CHAT_ROLES`. Geänderte Rollen gehen immer mit; sind nur andere aktiv, gelten diese. Die Wahrheitsregel verweist im Chat nicht mehr auf das Master-Wissen, weil es dort nicht mitgeht.

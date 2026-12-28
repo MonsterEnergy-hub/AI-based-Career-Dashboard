@@ -242,7 +242,7 @@ export default function MasterKnowledgePage() {
       <p className="provider-storage">{data.profile_reviewed_for_ai ? "Freigegeben. Änderungen am Karriereprofil setzen diese Freigabe automatisch zurück." : "Noch nicht freigegeben. Solange bleibt das Karriereprofil aus jedem KI-Kontext ausgeschlossen."}</p>
     </section>
     <section className="provider-setting-card" style={{ marginTop: 22 }}>
-      <div className="profile-intro"><span className="eyebrow">EXPERTENGREMIUM</span><h2>Mitglieder und Perspektiven</h2><p>Diese Rollen sind simulierte fachliche Perspektiven, keine tatsächlichen Personen. Du kannst Rollen, Aufgaben und Aktivierung ändern.</p></div>
+      <div className="profile-intro"><span className="eyebrow">EXPERTENGREMIUM</span><h2>Mitglieder und Perspektiven</h2><p>Diese Rollen sind simulierte fachliche Perspektiven, keine tatsächlichen Personen. Du kannst Rollen, Aufgaben und Aktivierung ändern.</p><p>Im Chat gehen nur vier Standardrollen mit: Senior Recruiter, Berufspsychologie, Karrierestrategie und Qualitätssicherung. Rollen, die du änderst, gehen immer mit.</p></div>
       {data.committee.map((member, index) => <article key={member.role_key} style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 16, marginTop: 16 }}>
         <label className="provider-key-label">Rollenname<input value={member.name} onChange={(e) => updateMember(index, { name: e.target.value })}/></label>
         <label className="provider-key-label">Perspektive<input value={member.perspective} onChange={(e) => updateMember(index, { perspective: e.target.value })}/></label>

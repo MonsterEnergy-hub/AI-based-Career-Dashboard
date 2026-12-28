@@ -238,7 +238,7 @@ Eine Jobsuche ist etwas Persönliches. Darum gilt:
 |---|---|
 | **Bei dir** | Profil, Lebenslauf und Bewerbungen liegen auf deinem Computer. Mac: `~/Library/Application Support/CareerOS`, Windows: `%LOCALAPPDATA%\CareerOS\CareerOS` |
 | **Erst fragen** | CareerOS verwendet eine KI erst, wenn du die Verbindung erlaubt hast. In den Einstellungen trennst du sie jederzeit. |
-| **Nur auf Klick** | An die KI geht nur etwas, wenn du eine KI-Funktion startest. Dein Profil geht erst mit, wenn du es geprüft und freigegeben hast. |
+| **Nur auf Klick** | An die KI geht nur etwas, wenn du eine KI-Funktion startest. Dein Profil geht erst mit, wenn du es geprüft und freigegeben hast. Der Chat zeigt dir dafür in normaler Sprache, was mitgeht. |
 | **Bereinigt** | Erkannte persönliche Angaben werden vorher ersetzt. Die Erkennung findet nicht alles, deshalb lohnt sich dein Blick auf die Vorschau. |
 
 ## Was es kostet
@@ -369,7 +369,7 @@ Die providerbasierte KI-Stellenbewertung und die evidenzbasierte CV-Optimierung 
 <details>
 <summary><strong>Master-Wissen, Arbeitszeugnisse und Gremium</strong></summary>
 
-Unter **Zahnrad → Deine Unterlagen** lassen sich Lebensläufe, Arbeitszeugnisse, Zertifikate, Projektbelege und eigene Notizen lokal als Wissensquellen hinzufügen (PDF, DOCX, TXT oder eingefügter Text). Originale bleiben auf dem Gerät; mögliche persönliche Identifikationsdaten werden lokal markiert und in der KI-Fassung durch Platzhalter ersetzt. Jede Quelle muss manuell geprüft und freigegeben werden. Auf derselben Seite können die simulierten Gremiumsrollen und verborgenen Master-Regeln angepasst werden. Der gemeinsame Kontextdienst `build_master_context` wird bereits vom Suchprompt-Generator und der KI-Stellenbewertung genutzt. Die Stellenbewertung berücksichtigt zusätzlich bis zu 30 frühere persönliche Stellenbewertungen als Präferenzsignale. Die CV-Optimierung nutzt denselben freigegebenen Master-Kontext und dieselbe lokale Datenschutzprüfung; jeder Provider-Aufruf verlangt eine separate Vorschau und Bestätigung.
+Unter **Zahnrad → Deine Unterlagen** lassen sich Lebensläufe, Arbeitszeugnisse, Zertifikate, Projektbelege und eigene Notizen lokal als Wissensquellen hinzufügen (PDF, DOCX, TXT oder eingefügter Text). Originale bleiben auf dem Gerät; mögliche persönliche Identifikationsdaten werden lokal markiert und in der KI-Fassung durch Platzhalter ersetzt. Jede Quelle muss manuell geprüft und freigegeben werden. Auf derselben Seite können die simulierten Gremiumsrollen und verborgenen Master-Regeln angepasst werden. Im Chat gehen nur vier Standardrollen und die von dir geänderten mit. Der gemeinsame Kontextdienst `build_master_context` wird bereits vom Suchprompt-Generator und der KI-Stellenbewertung genutzt. Die Stellenbewertung berücksichtigt zusätzlich bis zu 30 frühere persönliche Stellenbewertungen als Präferenzsignale. Die CV-Optimierung nutzt denselben freigegebenen Master-Kontext und dieselbe lokale Datenschutzprüfung; jeder Provider-Aufruf verlangt eine separate Vorschau und Bestätigung.
 
 Das Karriereprofil selbst wird erst nach einer separaten manuellen Freigabe in KI-Kontexte aufgenommen; Änderungen daran setzen die Freigabe zurück. Die bevorzugte Arbeitsregion kann als berufliche Präferenz erhalten bleiben, präzise Privatadressen werden redigiert.
 

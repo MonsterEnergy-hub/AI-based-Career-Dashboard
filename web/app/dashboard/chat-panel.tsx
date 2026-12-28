@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUp, GraduationCap, Plus, Search, MessageCircle } from "lucide-react";
 import { apiRequest } from "../../lib/api";
 import JobCard from "./job-card";
+import ProfilePreview from "./profile-preview";
 import RichText from "./rich-text";
 import RunStatus from "./run-status";
 import TrainingCard from "./training-card";
@@ -274,7 +275,7 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
       : basis !== "none" && context && <details key={useProfile ? "ok" : "offen"} className="context-check" open={!useProfile}>
         <summary>{useProfile ? "Profil wird mitgesendet" : "Einmal prüfen: Das geht von deinem Profil mit"}</summary>
         <p className="dash-muted">{context.available || !approved ? "Nur diese Kurzfassung geht an die KI, ohne Namen und Kontaktdaten." : "Dein Profil hat sich geändert, deshalb prüfst du es nochmals. Nur diese Kurzfassung geht an die KI, ohne Namen und Kontaktdaten."}{basis === "ikigai" ? " Überblick, Stationen, Ausbildung und Kompetenzen bleiben hier, weil du ohne Lebenslauf suchst." : ""}</p>
-        <pre>{JSON.stringify(context.context, null, 2)}</pre>
+        <ProfilePreview context={context.context} withoutCv={basis === "ikigai"}/>
         {useProfile ? <button type="button" className="dash-secondary" onClick={() => approve(null)}>Freigabe zurücknehmen</button>
           : <button type="button" className="dash-primary" disabled={busy} onClick={() => void confirmContext()}>Geprüft, mitsenden</button>}
         <details><summary>Was sonst noch mitgeht</summary><p className="dash-muted">Bei Fragen zu Stellen und bei der Stellensuche: deine Suchregeln, deine Stellenbewertungen (Titel, Firma, Note) und die zuletzt gezeigten Inserate (Titel, Firma, Ort). Bei der Suche nach Weiterbildungen: Titel und Anforderungen oder Kurzbeschrieb von höchstens sechs Stellen, die du verfolgst oder gut bewertet hast, ohne Firma und Notizen, dazu die zuletzt gezeigten Weiterbildungen und deine Bewertungen.</p></details>

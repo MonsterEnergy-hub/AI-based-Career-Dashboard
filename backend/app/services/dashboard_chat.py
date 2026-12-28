@@ -13,7 +13,7 @@ from app.models.master_knowledge import MasterKnowledgeItem
 from app.models.profile import CareerProfile
 from app.services.job_evaluation import payload_digest
 from app.services.language import say
-from app.services.master_knowledge import DEFAULT_RULES, _sanitize, build_master_context, ensure_defaults
+from app.services.master_knowledge import DEFAULT_COMMITTEE, DEFAULT_RULES, _sanitize, build_master_context, ensure_defaults
 from app.services.profile_import import text_of, last_year
 from app.services.prompt_generator import _compact_ikigai, _list
 
@@ -21,6 +21,12 @@ MAX_FOUND_JOBS = 8
 SEARCH_LINK_TERMS = 8
 # Im Chat ohne Wirkung: Master-Wissen geht dort nicht mit, und Daten bereinigt CareerOS lokal vor dem Senden.
 NOT_FOR_CHAT = {text for key, _, text in DEFAULT_RULES if key in ("master_knowledge", "privacy")}
+# Dem Chat fehlt das Master-Wissen, auf das diese Vorgabe verweist.
+CHAT_WORDING = {text: "Erfinde keine Fähigkeiten, Erfolge, Abschlüsse, Zeiträume oder Verantwortlichkeiten. Sag offen, was nicht belegt ist."
+                for key, _, text in DEFAULT_RULES if key == "truthfulness"}
+CHAT_ROLES = ("senior_recruiter", "career_psychology", "career_strategy", "quality_control")
+# Unveränderte Standardrollen, die im Chat nur als Name mitgingen.
+ROLES_NOT_FOR_CHAT = {row[1:4] for row in DEFAULT_COMMITTEE if row[0] not in CHAT_ROLES}
 _ABOUT_JOBS = re.compile(r"\b(?:\w*jobs?|\w*stellen?|stellen\w+|\w*inserate?n?|arbeitgeber\w*|karriereseiten?|vakan\w+|vacanc\w+|positions?|openings?|employers?|careers? (?:page|site)s?)\b", re.IGNORECASE)
 
 
@@ -42,14 +48,17 @@ def about_jobs(messages: list[dict]) -> bool:
 
 def master_instructions(db: Session, *, with_roles: bool = True, for_chat: bool = False) -> str:
     """Aktive Regeln und Rollen aus den Einstellungen; enthält keine Profildaten.
-    Im Chat fallen wirkungslose Vorgaben weg, ausser der Nutzer hat ihren Text selbst geändert."""
+    Im Chat fallen wirkungslose Vorgaben und Rollen weg, ausser der Nutzer hat sie selbst geändert."""
     ensure_defaults(db)
     context = build_master_context(db, query="", knowledge_budget_chars=0)
-    rules = "\n".join(f"- {rule['title']}: {rule['instructions']}" for rule in context["rules"]
+    rules = "\n".join(f"- {rule['title']}: {CHAT_WORDING.get(rule['instructions'], rule['instructions']) if for_chat else rule['instructions']}" for rule in context["rules"]
                       if not (for_chat and rule["instructions"] in NOT_FOR_CHAT))
-    roles = "\n".join(f"- {role['role']} ({role['perspective']})" for role in context["committee"])
+    committee = context["committee"]
+    if for_chat:  # Hat der Nutzer nur andere Rollen aktiv, gelten diese.
+        committee = [role for role in committee if (role["role"], role["perspective"], role["instructions"]) not in ROLES_NOT_FOR_CHAT] or committee
+    roles = "\n".join(f"- {role['role']} ({role['perspective']})" for role in committee)
     text = f"\n\nVerbindliche Master-Regeln des Nutzers:\n{rules}"
-    return text + f"\n\nSimulierte Fachperspektiven:\n{roles}" if with_roles else text
+    return text + f"\n\nSimulierte Fachperspektiven:\n{roles}" if with_roles and roles else text
 
 
 def approval_digest(context: dict) -> str:

@@ -2,7 +2,7 @@ import json
 
 from sqlalchemy import select
 
-from app.models.master_knowledge import MasterRule
+from app.models.master_knowledge import CommitteeMember, MasterRule
 from app.services import search_memory
 from app.services.dashboard_chat import SEARCH_PROMPT, master_instructions, split_chat_jobs
 from app.services.master_prompts import DEFAULT_PROMPTS, chat_rules
@@ -122,3 +122,25 @@ def test_unreadable_job_block_is_reported():
     text, jobs = split_chat_jobs("Hier:\n```stellen\n{kaputt")
     assert jobs == [] and text.startswith("Hier:") and "nicht als Karten" in text
     assert split_chat_jobs("Nur Text") == ("Nur Text", [])
+
+
+def test_chat_sends_few_roles_but_keeps_the_users_own():
+    db = TestingSession()
+    chat = master_instructions(db, for_chat=True)
+    assert "Senior Recruiter" in chat and "Karrierestrategie" in chat and chat.count("\n- ") < master_instructions(db).count("\n- ") - 9
+    assert "Medienpsychologie" not in chat and "Master-Wissen" not in chat and "Sag offen" in chat
+    members = db.scalars(select(CommitteeMember)).all()
+    media = next(row for row in members if row.role_key == "media_psychology")
+    original, media.instructions = media.instructions, "Achte auf meine Medienarbeit."
+    db.commit()
+    assert "Medienpsychologie" in master_instructions(db, for_chat=True)
+    # Nur eine andere Rolle aktiv: Sie gilt, auch unverändert.
+    media.instructions = original
+    for row in members:
+        row.enabled = row is media
+    db.commit()
+    assert "Medienpsychologie" in master_instructions(db, for_chat=True)
+    for row in members:
+        row.enabled = True
+    db.commit()
+    db.close()

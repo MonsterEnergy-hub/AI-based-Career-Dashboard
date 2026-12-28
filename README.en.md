@@ -238,7 +238,7 @@ A job search is personal. That is why:
 |---|---|
 | **With you** | Profile, CV and applications are stored on your computer. Mac: `~/Library/Application Support/CareerOS`, Windows: `%LOCALAPPDATA%\CareerOS\CareerOS` |
 | **Ask first** | CareerOS only uses an AI once you have allowed the connection. You can disconnect it in the settings at any time. |
-| **Only on click** | Something only goes to the AI when you start an AI feature. Your profile is only included once you have checked and approved it. |
+| **Only on click** | Something only goes to the AI when you start an AI feature. Your profile is only included once you have checked and approved it. The chat shows you in plain language what is sent. |
 | **Cleaned up** | Personal details that are recognised are replaced first. The recognition does not find everything, so it is worth looking at the preview. |
 
 ## What it costs
