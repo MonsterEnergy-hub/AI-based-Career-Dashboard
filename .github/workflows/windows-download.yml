@@ -41,6 +41,13 @@ jobs:
       - name: Run backend tests on Windows
         shell: bash
         run: cd backend && python -m pytest -q
+      - name: Audit dependencies before anything is published
+        shell: bash
+        run: |
+          python -m venv audit
+          audit/Scripts/python -m pip install -q -r backend/requirements-dev.txt
+          audit/Scripts/pip-audit -r backend/requirements.lock
+          cd web && npm audit --omit=dev --audit-level=high
       - name: Build
         run: python scripts/build_desktop.py
       - name: Package
