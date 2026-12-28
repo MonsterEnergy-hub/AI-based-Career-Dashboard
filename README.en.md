@@ -173,7 +173,7 @@ No program and no file. The skill first asks “short or long version?”, takes
 /plugin install careeros@career-dashboard
 ```
 
-Then start with `/careeros:careeros`.
+Then start with `/careeros`.
 
 **In Claude on the web or in the app:** “Customize” → “Plugins” → add marketplace, enter `MonsterEnergy-hub/AI-based-Career-Dashboard` and install “careeros”. The labels may differ slightly.
 
