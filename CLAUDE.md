@@ -23,5 +23,5 @@ Die KI-Funktionen sind noch nicht vollständig mit einem echten Konto bestätigt
 
 ## Offen (vor dem Umsetzen kurz bestätigen lassen)
 1. Ikigai: Kurzform ohne KI mit fester Zählregel auswerten. Langform: Die KI erhält zu den Antworten nur Nummern (q01), nicht die Fragen. Ikigai-9 erst nach Prüfung der Nutzungsbedingungen.
-2. Websuche im Chat mit dem echten Konto testen.
+2. Websuche im Chat, Stellensuche und Weiterbildungen mit dem echten Konto testen.
 3. Fertiges Programm: auf dem PC des Nutzers testen, danach Mac-Fassung und Signatur klären.

@@ -123,3 +123,6 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 - Automatisch: Der Workflow «Windows download» führt die Backend-Tests unter Windows aus, baut das Paket und startet es aus einem Ordner mit Leerzeichen und Umlaut mit `--smoke-test`.
 - Lokal bauen, nach `npm ci` und beiden Python-Listen (`requirements.lock`, `requirements-build.lock`): `python scripts/build_desktop.py`
 - Von Hand auf einem echten PC: Doppelklick, Windows-Warnung, Browser öffnet sich, zweiter Doppelklick, Verbindung zu Claude, bestehende Daten sichtbar.
+
+## Weiterbildungen
+- Von Hand mit echtem Konto: Suche ohne Zielstellen und mit mindestens zwei verfolgten Stellen. Stimmen Link, Preis und Abschluss mit der Seite des Anbieters überein? Erscheint ein ausgeblendetes Angebot nicht wieder?

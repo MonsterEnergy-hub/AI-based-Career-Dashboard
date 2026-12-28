@@ -17,6 +17,7 @@ Kennst du das? Zwölf offene Tabs, drei Lebenslauf-Versionen, und bei wem wollte
 - **Du bestimmst den Rahmen, ohne etwas zu verlieren.** Ganz oben tippst du ein, welchen Score (1 bis 10) du sehen willst und welche deiner Bewertungen (1 bis 5) als Vorbild dienen. Treffer ausserhalb des Bereichs bleiben gespeichert und lassen sich aufklappen.
 - **Deine Suche lernt Arbeitgeber kennen.** CareerOS merkt sich gefundene Rankings und Firmen und bearbeitet pro Suche genau einen Schwerpunkt, dafür gründlich: zuerst Rankings und neue Arbeitgeber, dann Karriereseiten, dann Jobplattformen wie LinkedIn und jobs.ch. Unter den Treffern steht, was dran war und was als Nächstes kommt. Karriereseiten auf Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio und Teamtailor liest es direkt, ohne KI und ohne Tokens. Diese Treffer haben noch keinen Score.
 - **Du redest mit deiner Suche.** «Suche im Chat starten» schickt deine Suchregeln an Claude oder ChatGPT. Die Treffer stehen im Chat, und du fragst direkt nach: vergleichen, aussortieren, nachhaken. Auch eine frei getippte Frage darf im Web suchen. Geht es um Stellen und ist dein Profil freigegeben, kennt der Chat deine Suchregeln und die zuletzt gezeigten Inserate. Als Stellenkarten mit Score speichert CareerOS aber nur die Treffer von «Suche im Chat starten» und unter «Stellen». Du kopierst nichts hin und her. Deine Suchregeln änderst du über das Zahnrad.
+- **Du findest passende Weiterbildungen.** Unter «Weiterbildungen» sucht Claude oder ChatGPT Kurse und Abschlüsse zu deinem Ikigai und zu dem, was deine Zielstellen verlangen. Das KI-Gremium schätzt jeden Treffer von 1 bis 10 ein. Du siehst Dauer, Aufwand, Kosten und Start, sofern die KI sie gefunden hat, und kannst Angebote bewerten, merken oder ausblenden. Prüfe Preis, Termine und Zulassung immer beim Anbieter.
 - **Du vergisst niemanden.** Der Life Ticker zeigt, was dich interessiert, wo du im Rennen bist und wann es Zeit ist, dich wieder zu melden: eine Woche nach der Bewerbung.
 - **Du bleibst du.** CareerOS passt deinen Lebenslauf an jede Stelle an: Stationen umordnen, ausbauen, kürzen. Jeder Vorschlag ist mit deinen Unterlagen belegt. Du entscheidest, was hineinkommt.
 
@@ -170,7 +171,7 @@ Mit Python und Node.js dauert der erste Start einige Minuten, auch wenn scheinba
 
 ## Was es kostet
 
-CareerOS ist gratis. Für die KI-Funktionen nutzt es dein bezahltes Claude-Abo (Pro oder höher) oder, für Chat und Stellensuche, dein ChatGPT-Abo, ganz ohne API-Schlüssel. Ikigai-Auswertung und Lebenslauf laufen vorerst nur mit Claude. Anfragen zählen zu deinem Abo-Kontingent. Diese Verbindung ist für deine persönliche Nutzung gedacht. Möchtest du CareerOS anderen als Dienst anbieten, brauchst du API-Schlüssel.
+CareerOS ist gratis. Für die KI-Funktionen nutzt es dein bezahltes Claude-Abo (Pro oder höher) oder, für Chat, Stellensuche und Weiterbildungen, dein ChatGPT-Abo, ganz ohne API-Schlüssel. Ikigai-Auswertung und Lebenslauf laufen vorerst nur mit Claude. Anfragen zählen zu deinem Abo-Kontingent. Diese Verbindung ist für deine persönliche Nutzung gedacht. Möchtest du CareerOS anderen als Dienst anbieten, brauchst du API-Schlüssel.
 
 ## Deine Daten gehören dir
 

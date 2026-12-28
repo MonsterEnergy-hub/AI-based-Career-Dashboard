@@ -99,6 +99,12 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Höchstens 6 Websuchen reichen nicht für Rankings, zehn Bewerbersysteme und vier Jobplattformen zugleich. Jede Suche bearbeitet deshalb nur `fokus`; die drei Schwerpunkte wechseln sich ab. Nennt der Suchauftrag selbst eine Quelle, geht er vor.
 - Die Regel steht fest im Systemprompt und gilt so auch für selbst gespeicherte Master-Prompts. Bekannte Rankings und Arbeitgeber gehen nur mit, wenn der Schwerpunkt sie braucht.
 
+## Weiterbildungen (28.12.2026)
+- Eigene Tabelle `trainings`, getrennt von Stellen und Life Ticker. Dienst `app/services/trainings.py`, Route `/api/trainings`.
+- Läuft nur auf Klick, nur über die Abo-Verbindungen und nur mit der freigegebenen Profil-Kurzfassung. Dazu kommen höchstens sechs Zielstellen (verfolgt oder ab Note 4) ohne Firma, Notizen und Kontakte, sowie sechs Gremiumsrollen, die zu Weiterbildungen etwas beitragen. Abgeschaltete Rollen bleiben draussen.
+- Der Master-Prompt `training` ist bearbeitbar; Ausgabeformat, Belegpflicht und Suchlimit stehen fest im Code.
+- Gleicher Titel beim selben Anbieter gilt als bekannt, auch auf einem anderen Portal. Ausgeblendete werden nicht nochmals vorgeschlagen.
+
 ## Chat mit Suchregeln und gezeigten Inseraten (28.12.2026)
 - Suchregeln (ohne Schwerpunktwechsel) und die letzten 25 gezeigten Inserate gehen nur mit, wenn das Profil freigegeben ist, das Gespräch von Stellen handelt (Stichwörter in den letzten Nutzernachrichten, ohne KI) und die Verbindung im Web suchen kann.
 - Die Vorgaben «Master-Wissen» und «Datenschutz» entfallen im Chat: Master-Wissen geht dort nicht mit, und bereinigt wird lokal im Code. Hat der Nutzer ihren Text geändert, gehen sie mit.

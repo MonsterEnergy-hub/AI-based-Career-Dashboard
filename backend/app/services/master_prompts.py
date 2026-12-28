@@ -1,4 +1,4 @@
-"""Bearbeitbare Master-Prompts, die CareerOS bei Stellensuche und Lebenslauf tatsächlich verwendet.
+"""Bearbeitbare Master-Prompts, die CareerOS bei Stellensuche, Weiterbildungen und Lebenslauf tatsächlich verwendet.
 
 Ausgabeformat, Belegpflicht und Datenschutz stehen fest im Code und lassen sich hier nicht abschalten.
 """
@@ -21,6 +21,14 @@ DEFAULT_PROMPTS = {
 4. Bevorzuge das Originalinserat beim Arbeitgeber.
 5. Gewichte Ikigai, Kompetenzen, Region und Pensum. Meine Bewertungen von 1 bis 5 zeigen, was mir gefällt; eine tiefe Note schliesst weder die Firma noch den Jobtitel aus.
 6. Bewerte streng: 9 bis 10 nur bei klarer Übereinstimmung, 1 bis 3, wenn Wesentliches fehlt.""",
+    "training": """Finde Weiterbildungen, die mich beruflich wirklich weiterbringen.
+
+1. Vergleiche meine Zielstellen mit meinen Kompetenzen. Welche ein bis drei Anforderungen kommen mehrmals vor und sind in meinem Profil nicht belegt? Suche zuerst dafür. Ohne Zielstellen gehst du von meinen Ikigai-Richtungen aus.
+2. Suche beim Anbieter selbst und in offiziellen Verzeichnissen, in der Schweiz zum Beispiel berufsberatung.ch.
+3. Bring eine Mischung: kurze Kurse, Zertifikate und anerkannte Abschlüsse, darunter mindestens eine günstige oder kostenlose Möglichkeit.
+4. Achte auf meine Region und darauf, was neben der Arbeit machbar ist. Online ist willkommen.
+5. Lass das Gremium prüfen: Verlangen Arbeitgeber das? Passt es zu meinem Ikigai? Ist der Aufwand realistisch? Ist der Abschluss anerkannt?
+6. Bewerte streng: 9 bis 10 nur, wenn eine Weiterbildung eine wichtige Lücke schliesst und zu mir passt. Reicht ein kurzer Kurs, empfiehl keinen teuren Lehrgang.""",
     "cv": """Passe meinen Lebenslauf an genau diese Stelle an.
 
 1. Lies das Inserat als Teamlead des Fachgebiets: Welche 5 Anforderungen entscheiden?

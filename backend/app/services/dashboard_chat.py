@@ -189,6 +189,16 @@ def _text(value, limit: int) -> str | None:
     return value.strip()[:limit] or None if isinstance(value, str) else None
 
 
+def web_host(url: str | None) -> str | None:
+    """Hostname einer gewöhnlichen Web-Adresse, sonst None."""
+    try:
+        parsed = urlparse(url or "")
+        valid = parsed.scheme in ("https", "http") and "." in (parsed.hostname or "") and not parsed.username
+        return parsed.hostname if valid else None
+    except ValueError:
+        return None
+
+
 def parse_found_jobs(raw: str) -> tuple[list[dict], str]:
     """Nur vollständige Einträge mit gültiger Web-Adresse übernehmen."""
     try:
@@ -204,15 +214,11 @@ def parse_found_jobs(raw: str) -> tuple[list[dict], str]:
             continue
         title, company, url = _text(row.get("title"), 300), _text(row.get("company"), 250), _text(row.get("url"), 1500)
         score = row.get("score")
-        try:
-            parsed = urlparse(url or "")
-            valid = parsed.scheme in ("https", "http") and "." in (parsed.hostname or "") and not parsed.username
-        except ValueError:
-            valid = False
-        if not (title and company and valid) or isinstance(score, bool) or not isinstance(score, int) or not 1 <= score <= 10:
+        host = web_host(url)
+        if not (title and company and host) or isinstance(score, bool) or not isinstance(score, int) or not 1 <= score <= 10:
             continue
         jobs.append({
-            "title": title, "company": company, "url": url, "host": parsed.hostname, "score": score,
+            "title": title, "company": company, "url": url, "host": host, "score": score,
             "company_summary": _text(row.get("company_summary"), 600), "job_summary": _text(row.get("job_summary"), 1200),
             "location": _text(row.get("location"), 250), "employment_percent": _text(row.get("employment_percent"), 80),
             "work_model": _text(row.get("work_model"), 80), "reason": _text(row.get("reason"), 800),

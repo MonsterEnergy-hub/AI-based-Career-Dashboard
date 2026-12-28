@@ -17,6 +17,11 @@ export type Job = {
   ai_fit_score: number | null; ai_fit_rationale: string | null; user_rating: number | null; discovered_at: string;
   company: { name: string; description?: string | null };
 };
+export type Training = {
+  id: string; title: string; provider: string; url: string; degree: string | null; summary: string | null; gap: string | null;
+  duration: string | null; workload: string | null; cost: string | null; start: string | null; location: string | null;
+  score: number; reason: string | null; status: "neu" | "gemerkt" | "ausgeblendet"; user_rating: number | null;
+};
 export type Application = {
   id: string; job_id: string; status: string; applied_at: string | null; follow_up_at: string | null;
   follow_up_anchor_at: string | null; job: Job;

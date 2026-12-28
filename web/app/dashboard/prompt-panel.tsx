@@ -7,6 +7,7 @@ import { errorText, json, type Prompt } from "./types";
 
 const KINDS = [
   { id: "search", label: "Stellensuche", hint: "Gilt für jede Suche unter «Stellen»." },
+  { id: "training", label: "Weiterbildung", hint: "Gilt für jede Suche unter «Weiterbildungen», inklusive Gremium." },
   { id: "cv", label: "Lebenslauf", hint: "Gilt für «Lebenslauf anpassen», inklusive Gremium." },
   { id: "general", label: "Kopiervorlage", hint: "Komplett mit Profil, zum Einfügen in eine andere KI." },
 ] as const;
