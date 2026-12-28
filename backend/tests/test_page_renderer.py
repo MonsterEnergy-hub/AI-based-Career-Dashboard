@@ -61,3 +61,13 @@ def test_real_browser_builds_the_text_and_cannot_reach_this_computer(monkeypatch
         server.shutdown()
     # Der Vermittler antwortet mit 403; entscheidend ist, dass beim lokalen Server nichts ankommt.
     assert text == "Projektleiterin Zürich fertig" and not hits
+
+
+def test_posting_in_page_data_survives_a_broken_browser(monkeypatch):
+    def broken(url):
+        raise page_renderer.Failed(page_renderer.NOT_STARTED)
+
+    data = '{"@type":"JobPosting","title":"Projektleiterin","description":"<p>' + "Du leitest Projekte. " * 15 + '</p>"}'
+    monkeypatch.setattr(page_renderer, "render", broken)
+    monkeypatch.setattr(website_import, "load", lambda url, transport=None: (url, "html", f'<script type="application/ld+json">{data}</script>'))
+    assert "Du leitest Projekte" in ad_reader.read_links("https://a.ch/stelle")[0]["text"]

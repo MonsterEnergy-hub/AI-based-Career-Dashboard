@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from urllib.parse import urlsplit
 
-from app.services import progress, website_import
+from app.services import page_renderer, progress, website_import
 from app.services.ats_sources import fetch_public_jobs, identify_source
 from app.services.seen_jobs import title_key
 
@@ -129,7 +129,10 @@ def read_links(message: str) -> list[dict]:
             elif kind == "pdf":
                 text = _pdf_text(source)
             elif kind == "html":
-                text = website_import.readable_text(address, source)
+                try:
+                    text = website_import.readable_text(address, source)
+                except page_renderer.Failed as exc:
+                    problem = str(exc)  # Vielleicht steht das Inserat trotzdem in den Seitendaten.
                 posting = _posting(source)
                 if posting and len(text) < 600:
                     text = f"{posting.get('title') or ''}\n" + website_import.html_to_text(website_import.unescape(str(posting.get("description") or "")))

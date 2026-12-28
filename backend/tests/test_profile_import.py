@@ -12,7 +12,7 @@ from app.core.config import settings
 from app.db.base import Base
 from app.db.session import get_db
 from app.main import app
-from app.services import claude_code, profile_import, website_import
+from app.services import claude_code, page_renderer, profile_import, website_import
 from app.services.privacy import redact_personal_data
 
 engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
@@ -229,7 +229,12 @@ def test_website_becomes_a_local_unreviewed_source(monkeypatch):
         seen.append((request.url.host, request.headers["host"], request.extensions["sni_hostname"]))
         return httpx.Response(200, headers={"content-type": "text/html; charset=utf-8"}, content=page.encode())
 
+    def broken(url):
+        raise page_renderer.Failed(page_renderer.NOT_STARTED)
+
     web(monkeypatch, handler)
+    # Kurzer, aber lesbarer Text: Scheitert der Browser, genügt er trotzdem.
+    monkeypatch.setattr(page_renderer, "render", broken)
     item = client.post("/api/profile-import/link", json={"url": "mara-muster.ch"}).json()
     assert seen == [("93.184.216.34", "mara-muster.ch", "mara-muster.ch")]
     assert item["source_type"] == "website" and not item["reviewed_for_ai"] and item["original_filename"] == "https://mara-muster.ch"

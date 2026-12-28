@@ -14,6 +14,7 @@ import httpx
 from app.services import page_renderer
 
 MAX_BYTES, MAX_REDIRECTS, MAX_SECONDS, MAX_TEXT = 5_000_000, 3, 25, 60_000
+MIN_TEXT = 80  # Darunter gilt eine Seite als leer.
 TIMEOUT = httpx.Timeout(12.0, connect=6.0)
 USER_AGENT = "CareerOS/0.1 (local career research)"
 LINKEDIN = ("LinkedIn zeigt Profile nur nach einer Anmeldung, deshalb kann CareerOS den Link nicht lesen. So klappt es trotzdem: "
@@ -166,7 +167,12 @@ def readable_text(url: str, source: str) -> str:
     """Text einer Seite. Baut sie ihn erst per JavaScript auf, öffnet sie der vorhandene Browser unsichtbar."""
     text = html_to_text(source)
     if len(text) < 200 and "<script" in source.lower():
-        rendered = html_to_text(page_renderer.render(url))
+        try:
+            rendered = html_to_text(page_renderer.render(url))
+        except page_renderer.Failed:
+            if len(text) < MIN_TEXT:
+                raise
+            return text  # Der kurze Text genügt auch ohne Browser.
         return rendered if len(rendered) > len(text) else text
     return text
 
@@ -177,7 +183,7 @@ def fetch(url: str, transport: httpx.BaseTransport | None = None) -> tuple[str, 
     if kind == "pdf":
         return url, kind, content
     text = content if kind == "text" else readable_text(url, content)
-    if len(text) < 80:
+    if len(text) < MIN_TEXT:
         raise ValueError("Auf der Seite steht kein lesbarer Text. Kopiere ihn dort und füge ihn hier ein.")
     if len(text) > MAX_TEXT:
         raise ValueError("Die Seite enthält zu viel Text. Gib die Unterseite mit deinem Lebenslauf an.")
