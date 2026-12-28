@@ -83,7 +83,7 @@ export default function SearchSettingsPage() {
   return <main className="profile-page">
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Zurück zum Dashboard</Link>
     <div className="profile-intro"><h1>Suche und Gewichtung</h1><p>Lege fest, was bei der Stellensuche zählt, und pflege eigene Quellen.</p></div>
-        <section className="assistant-panel"><div className="assistant-panel-heading"><h2>Was zählt für dich?</h2><Target size={19}/></div><p className="assistant-muted">1 = gering, 5 = sehr hoch. Eine Änderung hebt die KI-Freigabe deines Profils auf; bestätige sie danach unter Master-Wissen neu.</p>
+        <section className="assistant-panel"><div className="assistant-panel-heading"><h2>Was zählt für dich?</h2><Target size={19}/></div><p className="assistant-muted">1 = gering, 5 = sehr hoch. Eine Änderung hebt die KI-Freigabe deines Profils auf; bestätige sie danach im KI-Chat neu.</p>
             {insights && <div className="assistant-learning">
               <div><span className="eyebrow">LERNEN AUS DEINEN BEWERTUNGEN</span><strong>{insights.ready?"Wiederkehrende Präferenzsignale":"Präferenzmuster werden aufgebaut"}</strong></div>
               <p>{insights.message}</p>

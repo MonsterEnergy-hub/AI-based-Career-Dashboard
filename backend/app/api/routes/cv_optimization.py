@@ -106,7 +106,7 @@ def _build_payload(db: Session, data: CVPreviewInput) -> tuple[dict, list[dict],
     if source is None or source.source_type != "cv":
         raise HTTPException(status_code=404, detail="Der ausgewählte Lebenslauf wurde nicht gefunden.")
     if not source.active or not source.reviewed_for_ai:
-        raise HTTPException(status_code=409, detail="Bitte aktiviere und prüfe den Lebenslauf zuerst im Bereich Master-Wissen.")
+        raise HTTPException(status_code=409, detail="Bitte aktiviere und prüfe den Lebenslauf zuerst unter «Deine Unterlagen».")
     ensure_defaults(db)
     retrieval_query = " ".join(filter(None, [data.target_role, data.target_job_description, source.title, source.ai_safe_content or ""]))
     context = build_master_context(db, query=retrieval_query)
@@ -116,7 +116,7 @@ def _build_payload(db: Session, data: CVPreviewInput) -> tuple[dict, list[dict],
     if not known.get("name"):
         raise HTTPException(
             status_code=409,
-            detail="Bitte hinterlege deinen vollständigen Namen zuerst lokal im Karriereprofil oder im Master-Wissen, oder trage ihn im Feld «Dein Name» ein. Ohne diese explizite lokale Namenszuordnung bleibt die KI-Übertragung gesperrt.",
+            detail="Bitte hinterlege deinen vollständigen Namen zuerst lokal im Karriereprofil oder unter «Deine Unterlagen», oder trage ihn im Feld «Dein Name» ein. Ohne diese explizite lokale Namenszuordnung bleibt die KI-Übertragung gesperrt.",
         )
     # Re-redact the original source locally so additional values entered on the CV page
     # are represented by placeholders in the stored export snapshot as well.

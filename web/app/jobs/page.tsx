@@ -73,7 +73,7 @@ function JobEvaluationPanel({ job, providers, onEvaluated }: { job: Job; provide
       }, { timeoutMs: 25_000 });
       setPreview(data);
       if (data.profile_review_required) {
-        setError(true); setMessage("Dein Karriereprofil ist noch nicht für KI freigegeben. Bitte prüfe es zuerst unter Einstellungen → Master-Wissen.");
+        setError(true); setMessage("Dein Karriereprofil ist noch nicht für KI freigegeben. Bitte prüfe es zuerst unter «Deine Unterlagen → Erweitert».");
       } else if (data.career_context_required) {
         setError(true); setMessage("Für eine sinnvolle Passungsbewertung braucht CareerOS ein freigegebenes Karriereprofil oder mindestens eine freigegebene Wissensquelle.");
       }

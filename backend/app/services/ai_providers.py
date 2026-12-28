@@ -76,6 +76,7 @@ def provider_status() -> list[dict[str, Any]]:
         "connected": subscription["connected"],
         "storage": "Claude-Code-Anmeldung" if subscription["connected"] else "Nicht verbunden",
         "message": subscription["message"],
+        "reads_documents": ai_consent.reads_documents(claude_code.PROVIDER_ID),
     }]
     chatgpt = codex.status()
     statuses.append({
@@ -84,6 +85,7 @@ def provider_status() -> list[dict[str, Any]]:
         "connected": chatgpt["connected"],
         "storage": "Codex-Anmeldung" if chatgpt["connected"] else "Nicht verbunden",
         "message": chatgpt["message"],
+        "reads_documents": ai_consent.reads_documents(codex.PROVIDER_ID),
     })
     for provider, config in PROVIDERS.items():
         key_from_keyring = False

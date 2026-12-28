@@ -372,3 +372,45 @@ Wirtschaft, Universität Zürich"""
         ("Assistentin", "Beispiel AG", "04.2024–04.2025"), ("Rezeptionistin", "Autohaus Beispielwil", "02.2023–07.2023"), ("Kursleiterin", "Muster GmbH", "2021–2022")]
     assert [(row["title"], row["employer"], row["period"]) for row in found["education"]] == [
         ("BSc Psychologie", "Hochschule Luzern", "09.2018–07.2021"), ("Wirtschaft", "Universität Zürich", "2017–2018")]
+
+
+def test_automatic_reading_needs_the_standing_permission(monkeypatch):
+    sent = []
+
+    async def complete(system, user, model, **_):
+        sent.append(system + user)
+        return {"content": [{"type": "text", "text": '{"work_history": [{"title": "Projektleiterin", "employer": "Beispiel AG", "period": ""}]}'}], "usage": {}}
+
+    monkeypatch.setattr(claude_code, "complete", complete)
+    item, body = add(CV), {"provider": "claude_code", "model": "haiku"}
+    assert client.post(f"/api/profile-import/{item}/ai-auto", json=body).status_code == 403 and not sent
+    assert client.put("/api/providers/claude_code/documents", json={"auto": True}).json() == {"reads_documents": True}
+    found = client.post(f"/api/profile-import/{item}/ai-auto", json=body)
+    assert found.status_code == 200, found.text
+    assert len(sent) == 1 and "Mara Muster" not in sent[0] and "Musterstrasse 12" not in sent[0]
+    assert client.get("/api/profile").json() is None
+    # Die Erlaubnis gilt nur für diese KI und endet mit der Wahl oder der Verbindung.
+    assert client.post(f"/api/profile-import/{item}/ai-auto", json={**body, "provider": "codex"}).status_code == 403
+    client.put("/api/providers/claude_code/documents", json={"auto": False})
+    assert client.post(f"/api/profile-import/{item}/ai-auto", json=body).status_code == 403
+    client.put("/api/providers/claude_code/documents", json={"auto": True})
+    client.delete("/api/providers/claude_code/consent")
+    assert client.post(f"/api/profile-import/{item}/ai-auto", json=body).status_code == 403
+    assert client.put("/api/providers/claude_code/documents", json={"auto": True}).status_code == 409
+    client.put("/api/providers/claude_code/consent")
+    assert client.post(f"/api/profile-import/{item}/ai-auto", json=body).status_code == 403 and len(sent) == 1
+
+
+@pytest.mark.parametrize(("filename", "text", "expected"), [
+    ("CV_2026.pdf", "Mara", "cv"), ("Arbeitszeugnis Beispiel AG.pdf", "Mara", "employment_reference"), ("scan.pdf", "Zwischenzeugnis\nFrau Muster", "employment_reference"),
+    ("kurs.pdf", "Zertifikat\nProjektmanagement", "certificate"), ("scan.pdf", CV, "cv"), ("", "Ich arbeite gern im Team.", "manual"), ("folio.pdf", "Text ohne Stationen. " * 60, "cv"),
+])
+def test_kind_of_document_is_recognised(filename, text, expected):
+    assert profile_import.guess_type(filename, text) == expected
+
+
+def test_document_needs_no_title_or_kind():
+    note = client.post("/api/master-knowledge/items", json={"content": "Ich arbeite gern im Team."}).json()
+    assert note["source_type"] == "manual" and note["title"].startswith("Notiz ")
+    upload = client.post("/api/master-knowledge/items/upload", files={"file": ("Mein Profil.txt", CV.encode(), "text/plain")}).json()
+    assert upload["source_type"] == "cv" and upload["title"] == "Mein Profil"

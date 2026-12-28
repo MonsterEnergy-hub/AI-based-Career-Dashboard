@@ -7,7 +7,8 @@ import { API_BASE_URL, apiRequest } from "../../lib/api";
 import { WELCOME_SEEN } from "../dashboard/welcome";
 import { t } from "../../lib/i18n";
 import { LanguageSwitch } from "../language";
-type Provider = { message?: string; id: string; name: string; connected: boolean; storage: string };
+import DocumentsChoice, { saveDocumentsChoice } from "../documents-choice";
+type Provider = { message?: string; id: string; name: string; connected: boolean; storage: string; reads_documents?: boolean };
 type Feedback = { provider: string; message: string; success: boolean } | null;
 type ProviderActionResponse = { message: string; success: boolean };
 
@@ -19,6 +20,7 @@ export default function SettingsPage() {
   const [providers, setProviders] = useState<Provider[]>([]);
   const [verified, setVerified] = useState<Record<string, boolean>>({});
   const [keys, setKeys] = useState<Record<string, string>>({});
+  const [documents, setDocuments] = useState<Record<string, boolean>>({});
   const [busy, setBusy] = useState("");
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [error, setError] = useState("");
@@ -45,11 +47,23 @@ export default function SettingsPage() {
         headers: { "Content-Type": "application/json" },
         ...(kind === "connect" ? { body: JSON.stringify({ api_key: keys[id] ?? "" }) } : {}),
       }, { timeoutMs: 25_000, errorMessage: "Aktion fehlgeschlagen." });
+      if (kind === "allow" && data.success) await saveDocumentsChoice(id, documents[id] ?? false);
       setFeedback({ provider: id, message: data.message, success: data.success });
       setVerified((current) => ({ ...current, [id]: kind === "test" ? data.success : false }));
       if (kind === "connect") setKeys((current) => ({ ...current, [id]: "" }));
       await refresh();
     } catch (err) { setError(err instanceof Error ? err.message : "Aktion fehlgeschlagen."); }
+    finally { setBusy(""); }
+  }
+
+  /** Vor dem Verbinden nur vormerken, danach sofort speichern. */
+  async function chooseDocuments(id: string, connected: boolean, auto: boolean) {
+    setError("");
+    if (!connected) { setDocuments((current) => ({ ...current, [id]: auto })); return; }
+    const show = (value: boolean) => setProviders((current) => current.map((row) => row.id === id ? { ...row, reads_documents: value } : row));
+    show(auto); setBusy(id + "documents");
+    try { await saveDocumentsChoice(id, auto); }
+    catch (err) { show(!auto); setError(err instanceof Error ? err.message : "Aktion fehlgeschlagen."); }
     finally { setBusy(""); }
   }
 
@@ -125,7 +139,7 @@ export default function SettingsPage() {
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Zurück zum Dashboard</Link>
     <div className="profile-intro"><span className="eyebrow">PERSÖNLICHE KONFIGURATION</span><h1>Einstellungen</h1><p>Verwalte deine KI-Verbindungen, prüfe die Erreichbarkeit und passe die lokale Konfiguration an. Die Schlüssel werden im Betriebssystem-Schlüsselbund gespeichert.</p></div>
     <LanguageSwitch/>
-    <div className="provider-actions" style={{ marginBottom: 20 }}><Link className="secondary-button" href="/einstellungen/wissen"><BookOpen size={15}/> Master-Wissen & KI-Gremium verwalten</Link><Link className="secondary-button" href="/einstellungen/ki-verbrauch">KI-Verbrauch & Effizienz</Link></div>
+    <div className="provider-actions" style={{ marginBottom: 20 }}><Link className="secondary-button" href="/einstellungen/wissen"><BookOpen size={15}/> Deine Unterlagen</Link><Link className="secondary-button" href="/einstellungen/ki-verbrauch">KI-Verbrauch & Effizienz</Link></div>
     {[
       { id: "claude_code", logo: "C", name: "Mit Claude verbinden", detail: "Nutzt dein Claude-Abo. Keine Zusatzkosten, nur für deine persönliche Nutzung.", setup: "1. Claude Code installieren. 2. Im Terminal «claude auth login» ausführen und mit deinem Claude-Konto anmelden. 3. Hier verbinden." },
       { id: "codex", logo: "O", name: "Mit ChatGPT verbinden", detail: "Nutzt dein ChatGPT-Abo für Chat und Stellensuche. Keine Zusatzkosten, nur für deine persönliche Nutzung.", setup: "1. Codex CLI installieren. 2. Im Terminal «codex login» ausführen und «Sign in with ChatGPT» wählen. 3. Hier verbinden." },
@@ -136,6 +150,7 @@ export default function SettingsPage() {
         <div className="provider-setting-top"><div className="provider-logo">{item.logo}</div><div className="provider-setting-info"><h2>{item.name}</h2><p>{item.detail}</p></div><span className={provider?.connected ? "provider-state connected" : "provider-state"}>{provider?.connected ? "Verbunden" : "Nicht verbunden"}</span></div>
         <p className="provider-storage">{provider?.message ?? "Status wird geladen …"}</p>
         {!provider?.connected && <details className="provider-storage"><summary>So richtest du es ein</summary><p>{item.setup}</p></details>}
+        {provider && <DocumentsChoice provider={item.id} auto={provider.connected ? Boolean(provider.reads_documents) : documents[item.id] ?? false} disabled={isBusy} onChange={(auto) => void chooseDocuments(item.id, provider.connected, auto)}/>}
         <div className="provider-actions">{provider?.connected
           ? <><button className="secondary-button" disabled={isBusy} onClick={() => void action(item.id, "test")}><Plug size={14}/> Verbindung prüfen</button><button className="secondary-button" disabled={isBusy} onClick={() => void action(item.id, "revoke")}><Unplug size={14}/> Trennen</button></>
           : <button className="primary-button" disabled={isBusy} onClick={() => void action(item.id, "allow")}><Plug size={14}/> Erlauben und verbinden</button>}</div>

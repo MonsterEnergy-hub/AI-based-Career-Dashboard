@@ -171,9 +171,9 @@ async def evaluate_job(job_id: str, payload: EvaluationRunInput, db: Session = D
         raise HTTPException(status_code=404, detail="Stelle nicht gefunden.")
     safe_payload, _, profile_review_required, career_context_required = _build_payload(db, job, payload.manual_private_values)
     if profile_review_required:
-        raise HTTPException(status_code=409, detail="Bitte prüfe und bestätige zuerst dein Karriereprofil im Bereich Master-Wissen.")
+        raise HTTPException(status_code=409, detail="Bitte prüfe und bestätige zuerst dein Karriereprofil unter «Deine Unterlagen → Erweitert».")
     if career_context_required:
-        raise HTTPException(status_code=409, detail="Bitte erstelle dein Karriereprofil oder gib mindestens eine Wissensquelle im Bereich Master-Wissen frei.")
+        raise HTTPException(status_code=409, detail="Bitte erstelle dein Karriereprofil oder gib mindestens eine Wissensquelle unter «Deine Unterlagen» frei.")
     current_digest = payload_digest({"provider": payload.provider, "model": payload.model, "payload": safe_payload})
     token_hash = hashlib.sha256(payload.review_token.encode("utf-8")).hexdigest()
     consent = db.scalar(select(JobEvaluationConsent).where(

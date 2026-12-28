@@ -210,15 +210,15 @@ export default function CVOptimizationPage() {
     <div className="profile-intro"><span className="eyebrow">BEWERBUNGSDOKUMENTE</span><h1>Lebenslauf optimieren</h1><p>Verbessere deinen bestehenden Lebenslauf gezielt für eine Stelle – mit belegten Fakten aus deinem gesamten freigegebenen Master-Wissen.</p></div>
 
     <section className="provider-setting-card cv-optimization-card">
-      <div className="profile-intro"><span className="eyebrow">01 / AUSGANGSBASIS</span><h2>Lebenslauf und Zielrolle</h2><p>Der Ausgangslebenslauf muss unter Master-Wissen importiert, lokal geprüft und für KI freigegeben sein. Arbeitszeugnisse, Projekte und dein freigegebenes Karriereprofil werden ergänzend berücksichtigt.</p></div>
+      <div className="profile-intro"><span className="eyebrow">01 / AUSGANGSBASIS</span><h2>Lebenslauf und Zielrolle</h2><p>Der Ausgangslebenslauf muss unter «Deine Unterlagen» importiert, lokal geprüft und für KI freigegeben sein. Arbeitszeugnisse, Projekte und dein freigegebenes Karriereprofil werden ergänzend berücksichtigt.</p></div>
       <label className="provider-key-label">Freigegebener Lebenslauf
         <select value={sourceId} onChange={(event) => { setSourceId(event.target.value); clearPreview(); }}>
           <option value="">Lebenslauf auswählen</option>
           {sources.map((item) => <option key={item.id} value={item.id}>{item.title}{!item.active ? " · deaktiviert" : !item.reviewed_for_ai ? " · noch nicht freigegeben" : ""}</option>)}
         </select>
       </label>
-      {sources.length === 0 && <p className="provider-storage">Noch kein CV importiert. <Link href="/einstellungen/wissen">Im Master-Wissen Lebenslauf hinzufügen</Link>.</p>}
-      {selectedSource && (!selectedSource.active || !selectedSource.reviewed_for_ai) && <p className="status-error">Dieser Lebenslauf ist nicht aktiv oder noch nicht für KI freigegeben. Bitte prüfe ihn zuerst unter <Link href="/einstellungen/wissen">Master-Wissen</Link>.</p>}
+      {sources.length === 0 && <p className="provider-storage">Noch kein CV importiert. <Link href="/einstellungen/wissen">Lebenslauf hinzufügen</Link>.</p>}
+      {selectedSource && (!selectedSource.active || !selectedSource.reviewed_for_ai) && <p className="status-error">Dieser Lebenslauf ist nicht aktiv oder noch nicht für KI freigegeben. Bitte prüfe ihn zuerst unter <Link href="/einstellungen/wissen">Deine Unterlagen</Link>.</p>}
       <label className="provider-key-label">Zielposition<input value={targetRole} onChange={(event) => { setTargetRole(event.target.value); clearPreview(); }} maxLength={250} placeholder="z. B. Senior Marketing Manager"/></label>
       <label className="provider-key-label">Stellenbeschreibung <span className="field-hint">Füge am besten das ganze Inserat ein; die Kurzfassung aus der Suche reicht oft nicht. Der Text wird lokal auf persönliche Angaben geprüft.</span><textarea rows={7} value={jobDescription} onChange={(event) => { setJobDescription(event.target.value); clearPreview(); }} maxLength={30000} placeholder="Füge hier die Stellenbeschreibung ein …"/></label>
       <label className="provider-key-label">KI-Anbieter und Modell

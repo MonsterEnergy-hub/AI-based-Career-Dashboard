@@ -110,7 +110,7 @@ Die neun Effizienzpunkte werden mit folgenden Schutzmechanismen umgesetzt und ge
 - [ ] ChatGPT-, Claude- und Gemini-Links in den Einstellungen öffnen den jeweiligen Browserdienst. Sie dürfen nicht als bereits mit CareerOS verbunden dargestellt werden.
 - [ ] API-Schlüssel über den lokalen Schlüsselbund verbinden und Verbindungstest ausführen; ein gespeicherter, aber ungeprüfter Schlüssel muss anders bezeichnet sein als eine erfolgreich getestete Verbindung.
 - [ ] Auf Dashboard und Unterseiten den Einstellungen-Zugang oben rechts öffnen.
-- [ ] Text im Master-Wissen per Tastatur, Zwischenablage-Schaltfläche und Datei-Upload hinzufügen; Zeichenzahl, Status und Datenschutz-Hinweis prüfen.
+- [ ] Unter «Deine Unterlagen» Text einfügen und eine Datei hochladen; Art und Bezeichnung erkennt CareerOS selbst. Status und Datenschutz-Hinweis prüfen.
 - [ ] Einstellungen mit falscher Bestätigung zurücksetzen: keine Änderung darf erfolgen.
 - [ ] Einstellungen mit korrekter Bestätigung zurücksetzen: verwaltete Schlüsselbund-Einträge sowie Gremiumsrollen und Master-Regeln werden auf Standard gesetzt.
 - [ ] Nach dem Einstellungs-Reset müssen Karriereprofil, Ikigai, Bewerbungen und Master-Wissensdokumente unverändert vorhanden sein; Profil- und Dokumentfreigaben für KI müssen aufgehoben sein und vor einer neuen Übertragung erneut bestätigt werden.
@@ -145,3 +145,7 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 ## Seiten, die erst im Browser entstehen
 - Automatisch: `backend/tests/test_page_renderer.py` startet den echten Browser des Testrechners (Edge unter Windows) und prüft, dass Seitenskripte den eigenen Computer nicht erreichen.
 - Von Hand: Link zu einer Seite eingeben, die ohne JavaScript leer ist. Erscheint nach einigen Sekunden der Vorschlag? Bleibt kein Browserprozess zurück?
+
+## Wahl, was die KI von Unterlagen liest
+- Automatisch: `test_automatic_reading_needs_the_standing_permission` in `backend/tests/test_profile_import.py`.
+- Von Hand: Beide Möglichkeiten unter Einstellungen wählen, je eine Datei hochladen. Bei «Nur ausgewählte» darf kein KI-Aufruf entstehen. Bei «Alles automatisch» lässt sich das Warten abbrechen.

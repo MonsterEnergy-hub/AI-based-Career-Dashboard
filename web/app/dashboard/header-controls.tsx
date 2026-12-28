@@ -39,7 +39,7 @@ export default function HeaderControls({ onAddRule, onEditPrompt, onTemplate, on
       <Link href="/karrierepfad">Karriereprofil</Link>
       <Link href="/lebenslauf">Lebenslauf</Link>
       <Link href="/einstellungen/suche">Suche und Gewichtung</Link>
-      <Link href="/einstellungen/wissen">Zeugnisse und KI-Gremium</Link>
+      <Link href="/einstellungen/wissen">Deine Unterlagen</Link>
       <Link href="/einstellungen">Alle Einstellungen</Link>
       <LanguageSwitch/>
     </div>}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2, LoaderCircle, Plug } from "lucide-react";
 import { apiRequest } from "../lib/api";
+import DocumentsChoice, { saveDocumentsChoice } from "./documents-choice";
 
 export type AiChoice = "claude_code" | "codex" | "gemini";
 type Result = { success: boolean; message: string };
@@ -22,6 +23,7 @@ const CHOICES: { id: AiChoice; name: string; use: string; permission: string; se
 export default function AiConnect({ onConnected }: { onConnected?: (id: AiChoice) => void }) {
   const [choice, setChoice] = useState<AiChoice | null>(null);
   const [key, setKey] = useState("");
+  const [auto, setAuto] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const selected = CHOICES.find((item) => item.id === choice);
@@ -35,6 +37,7 @@ export default function AiConnect({ onConnected }: { onConnected?: (id: AiChoice
         setKey("");
       }
       const next = await apiRequest<Result>(`/providers/${selected.id}/consent`, { method: "PUT" }, { timeoutMs: 25_000, errorMessage: "Verbindung fehlgeschlagen." });
+      if (next.success && selected.id !== "gemini") await saveDocumentsChoice(selected.id, auto);
       setResult(next);
       if (next.success) onConnected?.(selected.id);
     } catch (reason) {
@@ -51,6 +54,7 @@ export default function AiConnect({ onConnected }: { onConnected?: (id: AiChoice
       <p>{selected.permission} Dein Profil wird erst mitgesendet, wenn du es geprüft und freigegeben hast. Du kannst die Verbindung jederzeit in den Einstellungen trennen.</p>
       {selected.id === "gemini" && <label>API-Schlüssel <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">bei Google erstellen</a>
         <input type="password" autoComplete="off" value={key} onChange={(event) => setKey(event.target.value)} placeholder="Schlüssel hier einfügen"/></label>}
+      {selected.id !== "gemini" && <DocumentsChoice provider={selected.id} auto={auto} disabled={busy} onChange={setAuto}/>}
       <button type="button" className="ai-connect-confirm" disabled={busy || (selected.id === "gemini" && key.trim().length < 12)} onClick={() => void connect()}>
         {busy ? <LoaderCircle className="spin" size={15}/> : <Plug size={15}/>} {busy ? "Verbinde …" : "Ja, verbinden"}</button>
     </div>}

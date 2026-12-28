@@ -23,7 +23,7 @@ def generate_prompts(payload: PromptGenerateInput, db: Session = Depends(get_db)
     if profile is None:
         raise HTTPException(status_code=409, detail="Bitte zuerst ein Karriereprofil erstellen.")
     if not profile.ai_reviewed_for_context:
-        raise HTTPException(status_code=409, detail="Bitte prüfe und bestätige zuerst dein Karriereprofil unter Einstellungen → Master-Wissen.")
+        raise HTTPException(status_code=409, detail="Bitte prüfe und bestätige zuerst dein Karriereprofil unter «Deine Unterlagen → Erweitert».")
     previous = db.execute(select(Job, Company.name).join(Company, Job.company_id == Company.id).where(Job.user_rating.is_not(None) | Job.ai_fit_score.is_not(None)).order_by(Job.discovered_at.desc()).limit(15)).all()
     previous_ratings = [{
         "title": job.title, "company": company_name, "ai_fit_score": job.ai_fit_score,

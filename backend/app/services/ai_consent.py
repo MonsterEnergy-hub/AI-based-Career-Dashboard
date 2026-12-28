@@ -2,6 +2,8 @@
 
 Eine vorhandene Anmeldung (Claude Code, Codex) oder ein Schlüssel in einer Umgebungsvariable
 zählt nicht als Erlaubnis. Sie gilt, bis der Nutzer die Verbindung trennt.
+
+Getrennt davon erlaubt der Nutzer, dass eine KI neue Unterlagen ohne Vorschau liest.
 """
 from __future__ import annotations
 
@@ -9,6 +11,8 @@ import json
 from pathlib import Path
 
 NOT_ALLOWED = "Noch nicht verbunden. CareerOS verwendet diese KI erst, wenn du es erlaubst."
+
+_DOCUMENTS = ":unterlagen"
 
 
 def _path() -> Path:
@@ -42,10 +46,20 @@ def allow(provider: str) -> None:
     _save(_load() | {provider})
 
 
+def reads_documents(provider: str) -> bool:
+    rows = _load()
+    return provider in rows and provider + _DOCUMENTS in rows
+
+
+def set_reads_documents(provider: str, auto: bool) -> None:
+    rows = _load() - {provider + _DOCUMENTS}
+    _save(rows | {provider + _DOCUMENTS} if auto else rows)
+
+
 def revoke(provider: str) -> None:
-    providers = _load()
-    if provider in providers:
-        _save(providers - {provider})
+    rows = _load()
+    if rows & {provider, provider + _DOCUMENTS}:
+        _save(rows - {provider, provider + _DOCUMENTS})
 
 
 def revoke_all() -> None:

@@ -84,7 +84,7 @@ def _approved_context(db: Session, digest: str) -> dict:
     """Nur exakt die Fassung verwenden, die der Nutzer gesehen und freigegeben hat."""
     context = compact_context(db)
     if context is None:
-        raise HTTPException(status_code=409, detail="Bitte gib zuerst dein Karriereprofil unter Einstellungen → Master-Wissen frei.")
+        raise HTTPException(status_code=409, detail="Bitte gib zuerst dein Karriereprofil unter «Deine Unterlagen → Erweitert» frei.")
     if approval_digest(context) != digest:
         raise HTTPException(status_code=409, detail="Dein Profil hat sich geändert. Bitte prüfe die Kurzfassung erneut.")
     return context

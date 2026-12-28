@@ -305,6 +305,20 @@ def detect(text: str, source_type: str) -> dict:
     return result
 
 
+def guess_type(filename: str, text: str) -> str:
+    """Art der Unterlage aus Dateiname und Anfang des Textes, damit der Nutzer sie nicht angeben muss."""
+    for sample in (re.sub(r"[_\-.]+", " ", filename), text[:500]):
+        if re.search(r"\b(?:lebenslauf|curriculum vitae|cv|resume|résumé)\b", sample, re.IGNORECASE):
+            return "cv"
+        if re.search(r"(?:arbeits|zwischen|praktikums|schluss)zeugnis|\bzeugnis\b|employment reference|letter of reference", sample, re.IGNORECASE):
+            return "employment_reference"
+        if re.search(r"zertifikat|\bcertificate\b|teilnahmebestätigung|kursbestätigung", sample, re.IGNORECASE):
+            return "certificate"
+    found = detect(text, "cv")
+    # Ein langer Text ohne erkannte Stationen kann ein ungewöhnlich gestalteter Lebenslauf sein.
+    return "cv" if found["work_history"] or found["education"] or len(text) > 600 else "manual"
+
+
 def describe(entry: dict) -> str:
     """Eine Zeile pro Station, wie im Karriereprofil angezeigt."""
     text = ", ".join(filter(None, (entry.get("title"), entry.get("employer"))))

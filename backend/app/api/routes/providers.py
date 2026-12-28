@@ -17,6 +17,10 @@ class ProviderKeyInput(BaseModel):
     api_key: str = Field(min_length=12, max_length=500)
 
 
+class DocumentsInput(BaseModel):
+    auto: bool
+
+
 @router.get("")
 def list_providers():
     return provider_status()
@@ -71,6 +75,15 @@ async def allow_provider(provider: ProviderId):
 def revoke_provider(provider: ProviderId):
     ai_consent.revoke(provider)
     return {"success": True, "message": "Verbindung getrennt. CareerOS verwendet diese KI nicht mehr."}
+
+
+@router.put("/{provider}/documents")
+def set_documents(provider: Literal["claude_code", "codex"], payload: DocumentsInput):
+    """Wahl des Nutzers: neue Unterlagen automatisch lesen lassen oder nur einzeln ausgewählte."""
+    if payload.auto and not ai_consent.allowed(provider):
+        raise HTTPException(status_code=409, detail=ai_consent.NOT_ALLOWED)
+    ai_consent.set_reads_documents(provider, payload.auto)
+    return {"reads_documents": ai_consent.reads_documents(provider)}
 
 
 @router.post("/{provider}/test")

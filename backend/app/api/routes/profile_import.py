@@ -14,7 +14,7 @@ from app.api.routes.profile import _snapshot
 from app.db.session import get_db
 from app.models.master_knowledge import MasterKnowledgeItem
 from app.models.profile import CareerProfile, ProfileVersion
-from app.services import claude_code, codex, profile_import, website_import
+from app.services import ai_consent, claude_code, codex, profile_import, website_import
 from app.services.ai_orchestrator import prepare_ai_prompt, response_text
 from app.services.ai_usage import normalize_usage, record_usage
 from app.services.dashboard_chat import private_values
@@ -42,9 +42,12 @@ class ApplyInput(BaseModel):
     languages: list[str] = Field(default_factory=list, max_length=40)
 
 
-class AiInput(BaseModel):
+class AutoInput(BaseModel):
     provider: Literal["claude_code", "codex"]
     model: str = Field(min_length=1, max_length=120)
+
+
+class AiInput(AutoInput):
     digest: str = Field(min_length=20, max_length=64)
     confirmed_by_user: bool
 
@@ -109,6 +112,19 @@ async def suggest_with_ai(item_id: str, data: AiInput, db: Session = Depends(get
     text, values = _ai_text(db, _item(db, item_id))
     if payload_digest({"unterlage": text}) != data.digest:
         raise HTTPException(status_code=409, detail="Die Vorschau hat sich geändert. Bitte prüfe sie erneut.")
+    return await _read_with_ai(db, data, text, values)
+
+
+@router.post("/{item_id}/ai-auto")
+async def suggest_automatically(item_id: str, data: AutoInput, db: Session = Depends(get_db)):
+    """Ohne Vorschau, nur wenn der Nutzer für diese KI «Alles automatisch lesen» gewählt hat."""
+    if not ai_consent.reads_documents(data.provider):
+        raise HTTPException(status_code=403, detail="Du hast dieser KI nicht erlaubt, Unterlagen automatisch zu lesen.")
+    return await _read_with_ai(db, data, *_ai_text(db, _item(db, item_id)))
+
+
+async def _read_with_ai(db: Session, data: AutoInput, text: str, values: dict) -> dict:
+    """Die zweite Prüfung auf persönliche Angaben bricht auch bei dauerhafter Erlaubnis ab."""
     try:
         require_reviewed_redacted_text(text, confirmed_by_user=True, personal_values=values)
         system, user, full_prompt, _ = prepare_ai_prompt("job_evaluation", profile_import.EXTRACT_PROMPT, {"unterlage": text})

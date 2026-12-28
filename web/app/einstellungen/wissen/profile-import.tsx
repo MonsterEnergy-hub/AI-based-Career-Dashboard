@@ -9,7 +9,7 @@ type Entry = { title: string; employer: string; period: string };
 type Found = { full_name: string; work_history: (Entry & { known: boolean })[]; education: (Entry & { known: boolean })[]; skills: string[]; languages: string[] };
 type Row = Entry & { known: boolean; use: boolean };
 type Lists = "work_history" | "education";
-type Provider = { id: string; name: string; connected: boolean };
+type Provider = { id: string; name: string; connected: boolean; reads_documents?: boolean };
 
 const rowsOf = (rows: Found["work_history"]): Row[] => rows.map((row) => ({ ...row, use: !row.known }));
 const words = (value: string) => value.split(/[,\n;]/).map((item) => item.trim()).filter(Boolean);
@@ -18,7 +18,7 @@ const errorText = (reason: unknown, fallback: string) => reason instanceof Error
 const TITLES: Record<Lists, string> = { work_history: "Berufsstationen", education: "Ausbildung und Weiterbildungen" };
 
 /** Zeigt, was in einer Unterlage erkannt wurde. Ins Profil kommt nur, was der Nutzer hier prüft und übernimmt. */
-export default function ProfileImport({ itemId, title, onClose, onApplied }: { itemId: string; title: string; onClose: () => void; onApplied: () => void }) {
+export default function ProfileImport({ itemId, title, fresh, onClose, onApplied }: { itemId: string; title: string; /** Eben hinzugefügt */ fresh: boolean; onClose: () => void; onApplied: () => void }) {
   const box = useRef<HTMLElement>(null);
   const [name, setName] = useState("");
   const [rows, setRows] = useState<Record<Lists, Row[]>>({ work_history: [], education: [] });
@@ -26,6 +26,9 @@ export default function ProfileImport({ itemId, title, onClose, onApplied }: { i
   const [languages, setLanguages] = useState("");
   const [busy, setBusy] = useState<"load" | "ai" | "apply" | "">("load");
   const [error, setError] = useState("");
+  const [note, setNote] = useState("");
+  /** Steigt, sobald der Nutzer nicht mehr auf die KI warten will; eine späte Antwort überschreibt dann nichts. */
+  const reading = useRef(0);
   const [done, setDone] = useState("");
   const [providers, setProviders] = useState<Provider[]>([]);
   const [provider, setProvider] = useState("");
@@ -33,21 +36,41 @@ export default function ProfileImport({ itemId, title, onClose, onApplied }: { i
   const [confirmed, setConfirmed] = useState(false);
 
   const show = useCallback((found: Found) => {
-    setName(found.full_name); setSkills(found.skills.join(", ")); setLanguages(found.languages.join(", "));
+    // Die KI sieht den Namen nie. Der auf dem Computer erkannte bleibt stehen.
+    setName((current) => found.full_name || current); setSkills(found.skills.join(", ")); setLanguages(found.languages.join(", "));
     setRows({ work_history: rowsOf(found.work_history), education: rowsOf(found.education) });
   }, []);
 
+  const readWithAi = useCallback(async (reader: string, path: "ai" | "ai-auto", body: object) => {
+    const run = ++reading.current;
+    setBusy("ai"); setError(""); setNote("");
+    try {
+      const models = await apiRequest<{ models: string[]; recommendation?: { model?: string | null } }>(`/providers/${reader}/models?task=job_evaluation`, {}, { timeoutMs: 25_000 });
+      if (run !== reading.current) return;
+      const found = await apiRequest<Found>(`/profile-import/${itemId}/${path}`, post({
+        provider: reader, model: models.recommendation?.model ?? models.models[0], ...body,
+      }), { timeoutMs: 200_000 });
+      if (run !== reading.current) return;
+      show(found); setPreview(null); setNote("Von deiner KI gelesen. Bitte prüfe die Angaben.");
+    } catch (reason) { if (run === reading.current) setError(errorText(reason, "Die KI konnte die Unterlage nicht lesen.")); }
+    finally { if (run === reading.current) setBusy(""); }
+  }, [itemId, show]);
+
   useEffect(() => {
     let current = true;
-    apiRequest<Found>(`/profile-import/${itemId}`).then((found) => { if (current) show(found); })
+    const local = apiRequest<Found>(`/profile-import/${itemId}`).then((found) => { if (current) show(found); })
       .catch((reason: unknown) => { if (current) setError(errorText(reason, "Die Unterlage konnte nicht gelesen werden.")); })
       .finally(() => { if (current) { setBusy(""); box.current?.scrollIntoView({ block: "start" }); box.current?.focus({ preventScroll: true }); } });
-    apiRequest<Provider[]>("/providers").then((list) => {
+    apiRequest<Provider[]>("/providers").then(async (list) => {
       const usable = list.filter((row) => row.connected && ["claude_code", "codex"].includes(row.id));
-      if (current) { setProviders(usable); setProvider(usable[0]?.id ?? ""); }
+      const reader = usable.find((row) => row.reads_documents);
+      if (!current) return;
+      setProviders(usable); setProvider((reader ?? usable[0])?.id ?? "");
+      await local;
+      if (current && fresh && reader) await readWithAi(reader.id, "ai-auto", {});
     }).catch(() => { /* Die Erkennung ohne KI genügt. */ });
-    return () => { current = false; };
-  }, [itemId, show]);
+    return () => { current = false; reading.current += 1; };
+  }, [itemId, fresh, show, readWithAi]);
 
   function change(list: Lists, index: number, patch: Partial<Row>) {
     setRows((current) => ({ ...current, [list]: current[list].map((row, position) => position === index ? { ...row, ...patch } : row) }));
@@ -57,19 +80,6 @@ export default function ProfileImport({ itemId, title, onClose, onApplied }: { i
     setError(""); setConfirmed(false);
     try { setPreview(await apiRequest(`/profile-import/${itemId}/ai-preview`)); }
     catch (reason) { setError(errorText(reason, "Die Vorschau konnte nicht geladen werden.")); }
-  }
-
-  async function readWithAi() {
-    if (!preview) return;
-    setBusy("ai"); setError("");
-    try {
-      const models = await apiRequest<{ models: string[]; recommendation?: { model?: string | null } }>(`/providers/${provider}/models?task=job_evaluation`, {}, { timeoutMs: 25_000 });
-      show(await apiRequest<Found>(`/profile-import/${itemId}/ai`, post({
-        provider, model: models.recommendation?.model ?? models.models[0], digest: preview.digest, confirmed_by_user: true,
-      }), { timeoutMs: 200_000 }));
-      setPreview(null);
-    } catch (reason) { setError(errorText(reason, "Die KI konnte die Unterlage nicht lesen.")); }
-    finally { setBusy(""); }
   }
 
   async function apply() {
@@ -87,15 +97,19 @@ export default function ProfileImport({ itemId, title, onClose, onApplied }: { i
     finally { setBusy(""); }
   }
 
+  const automatic = Boolean(providers.find((row) => row.id === provider)?.reads_documents);
   const nothing = !rows.work_history.length && !rows.education.length && !skills && !languages && !name;
 
   return <section ref={box} tabIndex={-1} className="provider-setting-card import-card" aria-label="Angaben ins Profil übernehmen">
     <div className="import-head"><div><span className="eyebrow">INS PROFIL ÜBERNEHMEN</span><h2 translate="no">{title}</h2></div>
       <button type="button" className="secondary-button" onClick={onClose}><X size={14}/> Schliessen</button></div>
     {busy === "load" ? <p className="provider-storage"><LoaderCircle className="spin" size={14}/> Unterlage wird gelesen …</p>
+      : busy === "ai" && !preview ? <div role="status"><p className="provider-storage"><LoaderCircle className="spin" size={14}/> Deine KI liest die Unterlage …</p>
+        <div className="provider-actions"><button type="button" className="secondary-button" onClick={() => { reading.current += 1; setBusy(""); }}>Nicht warten, Ergebnis ohne KI zeigen</button></div></div>
       : done ? <p className="status-success" role="status">{done}</p> : <>
       <p>{nothing ? "Ohne KI liess sich hier nichts sicher erkennen. Lass die Unterlage von deiner KI lesen oder trag die Stationen selbst ein."
         : "Das wurde erkannt. Korrigiere, was nicht stimmt, und nimm das Häkchen weg, wo etwas nicht ins Profil soll."}</p>
+      {note && <p className="status-success" role="status">{note}</p>}
       {name && <label className="provider-key-label">Dein Name<input value={name} onChange={(event) => setName(event.target.value)}/></label>}
       {(["work_history", "education"] as Lists[]).map((list) => <fieldset key={list} className="import-list">
         <legend>{TITLES[list]}</legend>
@@ -112,7 +126,7 @@ export default function ProfileImport({ itemId, title, onClose, onApplied }: { i
       <label className="provider-key-label">Neue Sprachen <span className="field-hint">Mit Komma trennen</span><input value={languages} onChange={(event) => setLanguages(event.target.value)}/></label>
       <div className="provider-actions">
         <button type="button" className="primary-button" disabled={Boolean(busy)} onClick={() => void apply()}><UserCheck size={15}/> {busy === "apply" ? "Übernehme …" : "Geprüft, ins Profil übernehmen"}</button>
-        {provider && !preview && <button type="button" className="secondary-button" disabled={Boolean(busy)} onClick={() => void openPreview()}><Sparkles size={14}/> Stimmt nicht? Mit KI lesen</button>}
+        {provider && !preview && <button type="button" className="secondary-button" disabled={Boolean(busy)} onClick={() => void (automatic ? readWithAi(provider, "ai-auto", {}) : openPreview())}><Sparkles size={14}/> {note ? "Nochmals mit KI lesen" : "Stimmt nicht? Mit KI lesen"}</button>}
       </div>
       {preview && <div className="import-ai">
         <h3>Diesen Text liest die KI</h3>
@@ -120,7 +134,7 @@ export default function ProfileImport({ itemId, title, onClose, onApplied }: { i
         <pre translate="no">{preview.text}</pre>
         {providers.length > 1 && <label className="provider-key-label">KI<select value={provider} onChange={(event) => setProvider(event.target.value)}>{providers.map((row) => <option key={row.id} value={row.id}>{row.name}</option>)}</select></label>}
         <label className="import-confirm"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)}/> Ich habe den Text geprüft und möchte ihn einmalig senden.</label>
-        <div className="provider-actions"><button type="button" className="primary-button" disabled={!confirmed || Boolean(busy)} onClick={() => void readWithAi()}>{busy === "ai" ? <><LoaderCircle className="spin" size={14}/> Die KI liest …</> : "Mit KI lesen"}</button>
+        <div className="provider-actions"><button type="button" className="primary-button" disabled={!confirmed || Boolean(busy)} onClick={() => void readWithAi(provider, "ai", { digest: preview.digest, confirmed_by_user: true })}>{busy === "ai" ? <><LoaderCircle className="spin" size={14}/> Die KI liest …</> : "Mit KI lesen"}</button>
           <button type="button" className="secondary-button" disabled={Boolean(busy)} onClick={() => setPreview(null)}>Abbrechen</button></div>
       </div>}
     </>}

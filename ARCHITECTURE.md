@@ -150,3 +150,8 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Eine gewählte Datei wird sofort gelesen. Bezeichnung, Art und private Angaben sind freiwillig. Ins Profil kommt weiterhin nur, was der Nutzer prüft und übernimmt.
 - Klappt es im Browser nicht, nennt die Meldung den Grund (kein Browser, zu langsam, nicht gestartet). `scripts/check_page_reading.py` prüft unter Windows mit Edge und Chrome eine echte https-Seite.
 - Als PDF gespeicherte Webseiten: Gesperrt gesetzte Titel werden zusammengezogen, sich wiederholende Seitenköpfe entfernt. Dokumente dürfen neu 40 MB gross sein, weil solche PDFs die Bilder der Seite enthalten.
+
+## Was die KI von Unterlagen liest (28.12.2026)
+- Entscheid des Nutzers: Beim Verbinden von Claude oder ChatGPT wählt er «Alles automatisch lesen» oder «Nur ausgewählte Unterlagen» (Voreinstellung). Die Wahl steht je KI als `<anbieter>:unterlagen` in `ki-freigaben.json` und erlischt mit dem Trennen der Verbindung.
+- `POST /api/profile-import/{id}/ai-auto` prüft diese Erlaubnis im Backend. Gesendet wird dieselbe bereinigte Fassung wie bei der Einzelauswahl, erkannte Restdaten brechen ab. Ins Profil kommt nur, was der Nutzer übernimmt; `reviewed_for_ai` und `ai_reviewed_for_context` ändern sich nicht.
+- «Deine Unterlagen» verlangt keine Angaben mehr: `profile_import.guess_type` bestimmt die Art, der Dateiname oder Art und Datum bilden die Bezeichnung (`source_type="auto"`). Profilfreigabe, Gremium und Regeln liegen eingeklappt unter «Erweitert».

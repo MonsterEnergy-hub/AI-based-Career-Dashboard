@@ -1,6 +1,7 @@
 import io
 import json
 import zipfile
+from datetime import date
 from pathlib import Path
 from uuid import uuid4
 
@@ -13,17 +14,20 @@ from app.core.config import settings
 from app.db.session import get_db
 from app.models.master_knowledge import CommitteeMember, MasterKnowledgeItem, MasterRule
 from app.models.profile import CareerProfile
+from app.services import profile_import
 from app.services.master_knowledge import build_master_context, ensure_defaults
 from app.services.privacy import redact_personal_data, require_reviewed_redacted_text
 
 router = APIRouter(prefix="/master-knowledge", tags=["Master-Wissen und KI-Gremium"])
 MAX_DOCUMENT_BYTES = 40 * 1024 * 1024
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
+SOURCE_TYPES = {"employment_reference": "Arbeitszeugnis", "cv": "Lebenslauf", "certificate": "Zertifikat", "project": "Projekt", "ikigai": "Ikigai",
+                "website": "Eigene Website", "manual": "Notiz"}
 
 
 class KnowledgeInput(BaseModel):
-    title: str = Field(min_length=1, max_length=250)
-    source_type: str = Field(default="manual", max_length=40)
+    title: str = Field(default="", max_length=250)
+    source_type: str = Field(default="auto", max_length=40)
     content: str = Field(min_length=1, max_length=200_000)
     private_values: dict[str, list[str]] = Field(default_factory=dict)
     tags: list[str] = Field(default_factory=list, max_length=30)
@@ -75,7 +79,9 @@ def _create_item(db: Session, *, title: str, source_type: str, content: str,
                  original_filename: str | None = None, file_bytes: bytes | None = None) -> MasterKnowledgeItem:
     if len(content) > 200_000:
         raise HTTPException(status_code=413, detail="Der extrahierte Text darf maximal 200.000 Zeichen umfassen.")
-    if source_type not in {"employment_reference", "cv", "certificate", "project", "ikigai", "website", "manual"}:
+    if source_type == "auto":
+        source_type = profile_import.guess_type(original_filename or "", content)
+    if source_type not in SOURCE_TYPES:
         raise HTTPException(status_code=422, detail="Unbekannte Art der Wissensquelle.")
     known = _known_private_values(db, private_values or {})
     scan = redact_personal_data(content, personal_values=known)
@@ -89,7 +95,7 @@ def _create_item(db: Session, *, title: str, source_type: str, content: str,
         target.write_bytes(file_bytes)
         file_path = str(target)
     item = MasterKnowledgeItem(
-        id=item_id, title=title.strip(), source_type=source_type,
+        id=item_id, title=title.strip() or Path(original_filename or "").stem or f"{SOURCE_TYPES[source_type]} {date.today():%d.%m.%Y}", source_type=source_type,
         original_filename=Path(original_filename).name if original_filename else None,
         file_path=file_path, original_content=content, ai_safe_content=scan["redacted_text"],
         private_values=known, findings=scan["findings"], tags=tags or [],
@@ -193,8 +199,8 @@ def add_knowledge_text(payload: KnowledgeInput, db: Session = Depends(get_db)):
 
 @router.post("/items/upload", status_code=201)
 async def upload_knowledge_document(
-    title: str = Form(..., min_length=1, max_length=250),
-    source_type: str = Form(default="employment_reference", max_length=40),
+    title: str = Form(default="", max_length=250),
+    source_type: str = Form(default="auto", max_length=40),
     private_values: str = Form(default="{}"),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
