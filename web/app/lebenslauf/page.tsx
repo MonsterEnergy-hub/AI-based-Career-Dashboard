@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, CheckCircle2, FileText, RefreshCw, Save, ShieldCheck, Sparkles } from "lucide-react";
 import { API_BASE_URL, apiRequest } from "../../lib/api";
+import { locale } from "../../lib/i18n";
 
 type ProviderId = "openai" | "anthropic" | "gemini" | "claude_code";
 type Provider = { id: ProviderId; name: string; connected: boolean; storage: string };
@@ -278,7 +279,7 @@ export default function CVOptimizationPage() {
 
     {drafts.length > 0 && <section className="provider-setting-card cv-optimization-card">
       <div className="profile-intro"><span className="eyebrow">GESPEICHERTE ENTWÜRFE</span><h2>Frühere CV-Optimierungen</h2></div>
-      <div className="cv-draft-list">{drafts.map((draft) => <button key={draft.id} className={draft.id === activeDraftId ? "cv-draft-item active" : "cv-draft-item"} onClick={() => setActiveDraftId(draft.id)}><span><strong>{draft.target_role}</strong><small>{draft.source_title} · {new Date(draft.created_at).toLocaleString("de-CH")}</small></span><FileText size={16}/></button>)}</div>
+      <div className="cv-draft-list">{drafts.map((draft) => <button key={draft.id} className={draft.id === activeDraftId ? "cv-draft-item active" : "cv-draft-item"} onClick={() => setActiveDraftId(draft.id)}><span><strong>{draft.target_role}</strong><small>{draft.source_title} · {new Date(draft.created_at).toLocaleString(locale)}</small></span><FileText size={16}/></button>)}</div>
     </section>}
 
     {message && <p className="status-success">{message}</p>}

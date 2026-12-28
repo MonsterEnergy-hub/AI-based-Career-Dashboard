@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, Copy, Check } from "lucide-react";
 import { progressOf, shortQuestions } from "../../lib/ikigai-short";
 import { questions } from "../../lib/ikigai-questions";
+import { t } from "../../lib/i18n";
 import type { Profile } from "./types";
 
 const FIELDS = [
@@ -59,7 +60,7 @@ export default function IkigaiPanel({ profile, ready, terms, location }: { profi
       onClick={(event) => { event.stopPropagation(); open(); }} onKeyDown={(event) => { if (event.key === "Enter") open(); }}>
       {FIELDS.map((field) => <circle key={field.key} cx={field.x} cy={field.y} r="68" className={"petal petal-" + field.key + (filled && selected === field.key ? " selected" : "")}/>)}
       {FIELDS.map((field) => <text key={field.key} x={field.tx} y={field.ty} textAnchor="middle" className="petal-label">
-        {field.label.split(" ").reduce<string[]>((lines, word) => {
+        {t(field.label).split(" ").reduce<string[]>((lines, word) => {
           const last = lines[lines.length - 1];
           if (last && (last + " " + word).length <= 11) lines[lines.length - 1] = last + " " + word; else lines.push(word);
           return lines;

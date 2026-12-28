@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Search, Target } from "lucide-react";
 import { apiRequest } from "../../../lib/api";
 import "../../assistant-workspace.css";
+import { locale } from "../../../lib/i18n";
 
 type Profile = Record<string, unknown> & { preferences?: Record<string, unknown> | null };
 type CompanySummary = { id:string; name:string; website_url?:string|null; career_url?:string|null; industry?:string|null };
@@ -113,7 +114,7 @@ export default function SearchSettingsPage() {
             </form>
           </div>
           <div className="assistant-company-strip"><strong>{companies.length} Unternehmen im lokalen Profil</strong>{companies.slice(0,8).map(company=><span key={company.id}>{company.name}{company.industry?" · "+company.industry:""}</span>)}</div>
-          <div className="assistant-source-logs"><strong>Letzte Quellenaktivität</strong>{sourceLogs.slice(0,5).map(log=><div key={log.id}><span>{log.source_type} · {log.status}</span><small>{log.jobs_imported} importiert · {new Date(log.created_at).toLocaleString("de-CH")}</small></div>)}{sourceLogs.length===0&&<small>Noch keine Importvorgänge.</small>}</div>
+          <div className="assistant-source-logs"><strong>Letzte Quellenaktivität</strong>{sourceLogs.slice(0,5).map(log=><div key={log.id}><span>{log.source_type} · {log.status}</span><small>{log.jobs_imported} importiert · {new Date(log.created_at).toLocaleString(locale)}</small></div>)}{sourceLogs.length===0&&<small>Noch keine Importvorgänge.</small>}</div>
           <p className="assistant-footnote">Unterstützt: Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio und Teamtailor. Zugriffssperren, Login-Schranken oder Rate-Limits werden nicht umgangen.</p>
         </section>
       {notice&&<p className="assistant-notice">{notice}</p>}{error&&<p className="assistant-error">{error}</p>}

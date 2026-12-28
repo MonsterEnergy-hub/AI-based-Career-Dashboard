@@ -22,6 +22,7 @@ FOCI = (
     "Karriereseiten und Bewerbersysteme wie Workday",
     "Jobplattformen wie LinkedIn, Indeed und jobs.ch",
 )
+_ENGLISH = ("rankings and new employers", "careers pages and applicant systems such as Workday", "job platforms such as LinkedIn, Indeed and jobs.ch")
 MAX_EMPLOYERS = 24
 MAX_RANKINGS = 8
 FEEDS_PER_SEARCH = 4
@@ -37,6 +38,10 @@ def load(profile: CareerProfile | None) -> dict:
 
 def focus(memory: dict) -> str:
     return FOCI[memory["turn"] % len(FOCI)]
+
+
+def english(name: str) -> str:
+    return _ENGLISH[FOCI.index(name)]
 
 
 def for_prompt(memory: dict) -> dict:

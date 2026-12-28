@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BriefcaseBusiness, CalendarClock, ExternalLink, History, Plus, Save, Search, CheckCircle2 } from "lucide-react";
 import { apiRequest } from "../../lib/api";
+import { locale } from "../../lib/i18n";
 
 const STATUSES = ["Speichern", "Im Rennen", "Zu kontaktieren", "Angebote", "Archiviert"] as const;
 type Status = typeof STATUSES[number];
@@ -34,7 +35,7 @@ function dateInputValue(value: string | null): string {
   return date.getFullYear() + "-" + pad(date.getMonth()+1) + "-" + pad(date.getDate());
 }
 function formatDate(value: string | null): string {
-  return value ? new Date(value).toLocaleDateString("de-CH") : "Nicht festgelegt";
+  return value ? new Date(value).toLocaleDateString(locale) : "Nicht festgelegt";
 }
 
 export default function ApplicationsPage() {
@@ -188,7 +189,7 @@ export default function ApplicationsPage() {
               <button className="secondary-button application-save" onClick={()=>saveDetails(item)} disabled={saving===item.id}><Save size={13}/>{saving===item.id?"Speichert …":"Lokal speichern"}</button>
             </details>
             <button className="application-history-button" onClick={()=>toggleEvents(item)}><History size={13}/>{expandedEvents===item.id?"Verlauf schliessen":"Verlauf ansehen"}</button>
-            {expandedEvents===item.id&&<ol className="application-timeline">{(events[item.id]??[]).map(event=><li key={event.id}><strong>{event.to_status}</strong><span>{new Date(event.created_at).toLocaleString("de-CH")}</span>{event.note&&<p>{event.note}</p>}</li>)}</ol>}
+            {expandedEvents===item.id&&<ol className="application-timeline">{(events[item.id]??[]).map(event=><li key={event.id}><strong>{event.to_status}</strong><span>{new Date(event.created_at).toLocaleString(locale)}</span>{event.note&&<p>{event.note}</p>}</li>)}</ol>}
           </article>;
         })}
       </section>;

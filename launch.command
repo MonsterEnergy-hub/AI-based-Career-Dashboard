@@ -18,12 +18,12 @@ echo "Projektordner: $ROOT"
 echo
 
 command -v python3 >/dev/null 2>&1 || fail "Python 3.11 oder neuer fehlt. Installation: https://www.python.org/downloads/"
-command -v node >/dev/null 2>&1 || fail "Node.js 20 oder neuer fehlt. Installation: https://nodejs.org/"
+command -v node >/dev/null 2>&1 || fail "Node.js 20.9 oder neuer fehlt. Installation: https://nodejs.org/"
 
 PYTHON_VERSION="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
 python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' || fail "Gefunden wurde Python $PYTHON_VERSION. Benötigt wird Python 3.11 oder neuer."
 NODE_VERSION="$(node -p 'process.versions.node')"
-node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' || fail "Gefunden wurde Node.js $NODE_VERSION. Benötigt wird Node.js 20 oder neuer."
+node -e 'process.exit((([a,b]) => a > 20 || (a === 20 && b >= 9))(process.versions.node.split(".").map(Number)) ? 0 : 1)' || fail "Gefunden wurde Node.js $NODE_VERSION. Benötigt wird Node.js 20.9 oder neuer."
 
 echo "Python $PYTHON_VERSION und Node.js $NODE_VERSION gefunden."
 echo "Prüfe Backend-Abhängigkeiten …"

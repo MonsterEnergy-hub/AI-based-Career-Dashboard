@@ -9,7 +9,7 @@ Vor jeder Änderung MASTER_SPECIFICATION.md, ARCHITECTURE.md und DEVELOPMENT_ROA
 - Vorhandene funktionierende Module nicht unnötig ersetzen.
 - Nach jedem Schritt passende Tests ausführen und Ergebnisse dokumentieren.
 - Architekturentscheidungen und Abweichungen in ARCHITECTURE.md festhalten.
-- UI-Texte ausschliesslich Deutsch; Quellinhalte dürfen Deutsch oder Englisch sein.
+- UI-Texte stehen im Code auf Deutsch. Jeder neue Text und jede neue Fehlermeldung braucht dazu eine englische Fassung in `web/lib/i18n/en.json`; Lint und Tests prüfen das. Quellinhalte dürfen Deutsch oder Englisch sein.
 - Keine Fake-Ergebnisse als echte Jobs oder Firmen ausgeben. Seed-/Mockdaten sichtbar kennzeichnen.
 - Keine erfundenen CV-Fakten. Originaldokumente nie überschreiben.
 - Keine CAPTCHA-/Login-/Anti-Bot-/Rate-Limit-Umgehung.

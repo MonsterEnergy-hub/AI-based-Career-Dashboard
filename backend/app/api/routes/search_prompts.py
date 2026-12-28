@@ -11,7 +11,7 @@ from app.services.privacy import redact_personal_data
 from app.services.master_knowledge import build_master_context, ensure_defaults
 from app.models.search_prompt import SearchPrompt
 from app.schemas.search_prompt import PromptGenerateInput, PromptSaveInput, SearchPromptRead
-from app.services.master_prompts import DEFAULT_PROMPTS, MAX_PROMPT_CHARS
+from app.services.master_prompts import DEFAULT_PROMPTS, MAX_PROMPT_CHARS, templates as default_prompts_for_language
 from app.services.prompt_generator import generate_all
 
 router = APIRouter(prefix="/search-prompts", tags=["Suchprompt-Generator"])
@@ -86,7 +86,7 @@ def save_edited_prompt(payload: PromptSaveInput, db: Session = Depends(get_db)):
 
 @router.get("/defaults")
 def default_prompts():
-    return DEFAULT_PROMPTS
+    return default_prompts_for_language()
 
 
 @router.get("", response_model=list[SearchPromptRead])

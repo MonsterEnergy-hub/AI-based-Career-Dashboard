@@ -35,9 +35,9 @@ try {
     if (-not $PythonCommand) { throw "Python 3.11 oder neuer fehlt. Installation: https://www.python.org/downloads/" }
 
     $NodeCommand = (Get-Command node -ErrorAction SilentlyContinue).Source
-    if (-not $NodeCommand) { throw "Node.js 20 oder neuer fehlt. Installation: https://nodejs.org/" }
+    if (-not $NodeCommand) { throw "Node.js 20.9 oder neuer fehlt. Installation: https://nodejs.org/" }
     $NodeVersion = (& $NodeCommand -p "process.versions.node").Trim()
-    if ([int]($NodeVersion.Split('.')[0]) -lt 20) { throw "Node.js $NodeVersion gefunden. Benötigt wird Version 20 oder neuer." }
+    if ([version]($NodeVersion.Split('-')[0]) -lt [version]'20.9') { throw "Node.js $NodeVersion gefunden. Benötigt wird Version 20.9 oder neuer." }
     Write-Host "Python und Node.js gefunden."
 
     $VenvPython = Join-Path $Root "backend\.venv\Scripts\python.exe"

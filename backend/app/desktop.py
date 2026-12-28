@@ -86,6 +86,15 @@ def prepare_environment() -> None:
         ctypes.windll.kernel32.SetDllDirectoryW(None)
 
 
+def say(german: str, english: str) -> str:
+    """Das Fenster richtet sich nach der Sprache von Windows; die Oberfläche hat einen eigenen Umschalter."""
+    if sys.platform != "win32":
+        return german
+    import ctypes
+
+    return german if ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0xFF == 0x07 else english
+
+
 def self_test() -> None:
     """Prüft im fertigen Paket, was beim Packen leicht verloren geht."""
     import docx
@@ -111,13 +120,14 @@ def main() -> int:
         if testing:
             print("CareerOS läuft bereits, der Test braucht einen freien Port.")
             return 1
-        print("CareerOS läuft schon. Das Dashboard öffnet sich im Browser.")
+        print(say("CareerOS läuft schon. Das Dashboard öffnet sich im Browser.", "CareerOS is already running. The dashboard opens in your browser."))
         webbrowser.open(URL)
         return 0
     if not port_is_free():
-        print(f"Ein anderes Programm belegt die Adresse {URL}. Beende es und starte CareerOS nochmals.")
+        print(say(f"Ein anderes Programm belegt die Adresse {URL}. Beende es und starte CareerOS nochmals.",
+                  f"Another program is using the address {URL}. Close it and start CareerOS again."))
         return 1
-    print("CareerOS startet …")
+    print(say("CareerOS startet …", "CareerOS is starting …"))
     prepare_environment()
 
     import uvicorn
@@ -139,8 +149,8 @@ def main() -> int:
                 result["code"] = 1
             server.should_exit = True
             return
-        print(f"CareerOS läuft unter {URL}")
-        print("Lass dieses Fenster offen. Zum Beenden schliesst du es.")
+        print(say(f"CareerOS läuft unter {URL}", f"CareerOS is running at {URL}"))
+        print(say("Lass dieses Fenster offen. Zum Beenden schliesst du es.", "Keep this window open. Close it to quit."))
         webbrowser.open(URL)
 
     threading.Thread(target=when_ready, daemon=True).start()
@@ -152,11 +162,11 @@ def run() -> None:
     try:
         code = main()
     except Exception as error:
-        print(f"CareerOS konnte nicht starten: {error}")
+        print(say("CareerOS konnte nicht starten: ", "CareerOS could not start: ") + str(error))
         code = 1
     # Beim Doppelklick schliesst sich das Fenster sonst, bevor man die Meldung lesen kann.
     if code and "--smoke-test" not in sys.argv[1:] and sys.stdin and sys.stdin.isatty():
-        input("Drücke Enter zum Schliessen.")
+        input(say("Drücke Enter zum Schliessen.", "Press Enter to close."))
     sys.exit(code)
 
 

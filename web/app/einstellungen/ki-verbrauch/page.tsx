@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { apiRequest } from "../../../lib/api";
+import { locale } from "../../../lib/i18n";
 
 type Group = { task: string; provider: string; model: string; requests: number; input_tokens: number; output_tokens: number; cached_input_tokens: number; cache_write_tokens: number; estimated_input_tokens: number; average_duration_ms: number; total_duration_ms: number; cost_estimate_usd: number | null; priced_requests: number };
 type Summary = { period_days: number; requests: number; reported_input_tokens: number; reported_output_tokens: number; cached_input_tokens: number; cache_write_tokens: number; estimated_input_tokens: number; average_duration_ms: number; groups: Group[]; cost_estimate_usd: number | null; priced_requests: number; unpriced_requests: number; cost_note: string };
 
-const number = (value: number) => new Intl.NumberFormat("de-CH").format(value);
+const number = (value: number) => new Intl.NumberFormat(locale).format(value);
 const usd = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 4 }).format(value);
 const taskName: Record<string, string> = { job_evaluation: "Stellenbewertung", cv_optimization: "CV-Optimierung" };
 

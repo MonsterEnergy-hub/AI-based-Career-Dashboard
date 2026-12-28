@@ -27,6 +27,7 @@ from app.models.job import Job
 from app.models.profile import CareerProfile
 from app.services.dashboard_chat import SEARCH_PROMPT, about_jobs, approval_digest, compact_context, master_instructions, parse_found_jobs, private_values, search_context, related_terms, search_range, search_terms
 from app.services.master_knowledge import _sanitize
+from app.services.language import say
 from app.services.master_prompts import active_prompt, chat_rules
 from app.services.seen_jobs import find_same_ad, seen_for_prompt, slug, without_tracking
 from sqlalchemy import select
@@ -129,14 +130,15 @@ def _store_found(db: Session, found: list[dict], *, source: str, provider: str |
 
 def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: str, focus: str, following: str) -> str:
     """Kurze Trefferliste für den Chat, damit Rückfragen sich darauf beziehen können."""
-    lines = ["Neu gefunden:" if ids else "Keine neuen Stellen gefunden."]
+    lines = [say("Neu gefunden:", "Newly found:") if ids else say("Keine neuen Stellen gefunden.", "No new jobs found.")]
     for job in (db.get(Job, job_id) for job_id in ids):
-        lines.append(f"- **{job.title}**, {job.company.name}, {job.location or 'Ort unbekannt'} · {f'Score {job.ai_fit_score}/10' if job.ai_fit_score else 'von der Firmenseite, noch ohne Score'} · {job.original_url}")
+        lines.append(f"- **{job.title}**, {job.company.name}, {job.location or say('Ort unbekannt', 'location unknown')} · {f'Score {job.ai_fit_score}/10' if job.ai_fit_score else say('von der Firmenseite, noch ohne Score', 'from the company site, no score yet')} · {job.original_url}")
     if hidden:
-        lines.append(f"{hidden} ausserhalb deines Score-Bereichs, eingeklappt.")
+        lines.append(say(f"{hidden} ausserhalb deines Score-Bereichs, eingeklappt.", f"{hidden} outside your score range, folded away."))
     if known:
-        lines.append(f"{known} bereits gezeigte ausgeblendet.")
-    lines.append(f"Schwerpunkt: {focus}. Nächste Suche: {following}.")
+        lines.append(say(f"{known} bereits gezeigte ausgeblendet.", f"{known} already shown, hidden."))
+    lines.append(say(f"Schwerpunkt: {focus}. Nächste Suche: {following}.",
+                     f"Focus: {search_memory.english(focus)}. Next search: {search_memory.english(following)}."))
     return "\n".join(lines + ([note] if note else []))
 
 

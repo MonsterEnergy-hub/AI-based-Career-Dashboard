@@ -114,3 +114,10 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Kurzantworten speichern den Fragetext mit, damit KI, Kopie und spätere Fragenänderungen den Bezug behalten. Eine abgeschlossene Form genügt für die Auswertung; vorhandene Antworten der anderen fliessen mit ein und stehen in der Vorschau.
 - Neue Antworten löschen die Auswertung nicht mehr, sondern markieren sie als `outdated`, bis eine neue sie ersetzt.
 - Themen und Quellen der Kurzform stehen im Anhang des README. Fragen aus geprüften Skalen werden nicht übernommen.
+
+## Deutsch und Englisch (28.12.2026)
+- Im Code stehen nur die deutschen Texte. Eine eigene JSX-Laufzeit (`web/lib/i18n`, eingetragen als `jsxImportSource`) ersetzt sie beim Anzeigen durch die englische Fassung aus `en.json`. Einträge mit `{0}` gelten für Texte mit eingesetzten Werten. So bleiben Komponenten, gespeicherte Werte, Statusnamen und Vergleiche unverändert, und es braucht keine zusätzliche Bibliothek.
+- Übersetzt werden nur Texte und sichtbare Attribute, nie `value`. Was nicht im Wörterbuch steht, erscheint unverändert, zum Beispiel eigene Eingaben. `translate="no"` nimmt ein Element aus. Ausserhalb von JSX (Rückfragen, Kopieren) steht `t()`.
+- Die Sprache liegt im Browser (`careeros-language`), sonst entscheidet die Browsersprache. Ein Wechsel lädt die Seite neu. `LanguageGate` zeigt Inhalte erst im Browser, weil die Sprache beim Bauen noch nicht bekannt ist.
+- Jede Anfrage schickt `Accept-Language`. Bei Englisch hängt `prepare_ai_prompt` allen KI-Aufträgen dieselbe kurze Sprachanweisung an, und die Vorlagen der Master-Prompts kommen auf Englisch. Selbst gespeicherte Master-Prompts bleiben, wie sie sind. Fehlermeldungen bleiben im Programmkern deutsch und werden in der Oberfläche übersetzt.
+- `npm run lint` und `test_language.py` melden fehlende Übersetzungen.

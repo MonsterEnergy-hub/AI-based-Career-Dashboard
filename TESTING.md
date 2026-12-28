@@ -5,7 +5,7 @@ Dieses Handbuch beschreibt den aktuellen lokalen Entwicklungs- und Abnahmestand.
 ## 1. Voraussetzungen und Start
 
 - Python 3.11 oder neuer
-- Node.js 20 oder neuer
+- Node.js 20.9 oder neuer
 - Internet beim ersten Start für Paketinstallation; später zusätzlich für KI-Anbieter, Modelllisten, ATS-Importe und Recherche
 
 macOS: Im Projektordner `./launch.command` ausführen.
@@ -126,3 +126,7 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 
 ## Weiterbildungen
 - Von Hand mit echtem Konto: Suche ohne Zielstellen und mit mindestens zwei verfolgten Stellen. Stimmen Link, Preis und Abschluss mit der Seite des Anbieters überein? Erscheint ein ausgeblendetes Angebot nicht wieder?
+
+## Englische Fassung
+- Automatisch: `npm run lint` prüft die Texte der Oberfläche, `backend/tests/test_language.py` Fehlermeldungen, Vorlagen und KI-Aufträge.
+- Von Hand mit echtem Konto auf Englisch: Chat, Stellensuche, Ikigai-Auswertung und Lebenslauf. Kommen Erklärungen auf Englisch, und behält der Lebenslauf seine eigene Sprache?

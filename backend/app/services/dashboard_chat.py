@@ -19,7 +19,7 @@ MAX_FOUND_JOBS = 8
 SEARCH_LINK_TERMS = 8
 # Im Chat ohne Wirkung: Master-Wissen geht dort nicht mit, und Daten bereinigt CareerOS lokal vor dem Senden.
 NOT_FOR_CHAT = {text for key, _, text in DEFAULT_RULES if key in ("master_knowledge", "privacy")}
-_ABOUT_JOBS = re.compile(r"\b(?:\w*jobs?|\w*stellen?|stellen\w+|\w*inserate?n?|arbeitgeber\w*|karriereseiten?|vakan\w+)\b", re.IGNORECASE)
+_ABOUT_JOBS = re.compile(r"\b(?:\w*jobs?|\w*stellen?|stellen\w+|\w*inserate?n?|arbeitgeber\w*|karriereseiten?|vakan\w+|vacanc\w+|positions?|openings?|employers?|careers? (?:page|site)s?)\b", re.IGNORECASE)
 
 
 def private_values(db: Session) -> dict[str, list[str]]:

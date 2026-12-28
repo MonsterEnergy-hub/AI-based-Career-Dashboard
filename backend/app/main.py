@@ -21,6 +21,7 @@ from app.api.routes.ikigai import router as ikigai_router
 from app.api.routes.assistant import router as assistant_router
 from app.api.routes.trainings import router as trainings_router
 from app.api.routes.settings import router as settings_router
+from app.services.language import LanguageMiddleware
 from app.db.base import Base
 from app.db.session import engine
 from app.db.migrations import ensure_job_rating_columns, ensure_profile_signal_columns, ensure_application_follow_up_columns, ensure_cv_optimization_columns, ensure_ai_usage_table, ensure_assistant_conversation_columns
@@ -66,6 +67,7 @@ app.include_router(assistant_router, prefix="/api")
 app.include_router(trainings_router, prefix="/api")
 app.include_router(settings_router, prefix="/api")
 
+app.add_middleware(LanguageMiddleware)
 app.add_middleware(
     TrustedHostMiddleware,
     allowed_hosts=["127.0.0.1", "localhost", "[::1]", "testserver"],

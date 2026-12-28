@@ -462,3 +462,7 @@ div.ai-connect .ai-connect-choices button:hover{border-color:var(--accent)}div.a
 .ai-connect .ai-connect-permission .ai-connect-confirm{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:600;cursor:pointer}.ai-connect .ai-connect-permission .ai-connect-confirm:disabled{opacity:.55;cursor:default}
 .ai-connect button:focus-visible,.ai-connect input:focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px}
 @media(max-width:640px){.ai-connect-choices{grid-template-columns:1fr}}
+.language-switch{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--border,#dfe5df);border-radius:10px;margin:4px 0 12px}
+.language-switch.language-switch button[lang]{border:0;border-radius:7px;padding:6px 12px;min-height:32px;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
+.language-switch.language-switch button[lang][aria-pressed=true]{background:#1d2420;color:#fff}
+#welcome-title:focus{outline:none}

@@ -3,6 +3,7 @@ import Info from "./info";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Settings } from "lucide-react";
+import { LanguageSwitch } from "../language";
 
 export default function HeaderControls({ onAddRule, onEditPrompt, onTemplate, onDeleteIkigai }: {
   onAddRule: () => void; onEditPrompt: () => void; onTemplate: () => void; onDeleteIkigai: () => Promise<void>;
@@ -40,6 +41,7 @@ export default function HeaderControls({ onAddRule, onEditPrompt, onTemplate, on
       <Link href="/einstellungen/suche">Suche und Gewichtung</Link>
       <Link href="/einstellungen/wissen">Zeugnisse und KI-Gremium</Link>
       <Link href="/einstellungen">Alle Einstellungen</Link>
+      <LanguageSwitch/>
     </div>}
   </div>;
 }

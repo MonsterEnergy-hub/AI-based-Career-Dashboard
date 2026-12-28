@@ -4,11 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { CATEGORIES, type Application } from "./types";
+import { locale } from "../../lib/i18n";
 
 const day = (value: string | null, add = 0) => {
   if (!value) return "";
   const date = new Date(value); date.setDate(date.getDate() + add);
-  return date.toLocaleDateString("de-CH", { day: "numeric", month: "long" });
+  return date.toLocaleDateString(locale, { day: "numeric", month: "long" });
 };
 
 export default function LifeTicker({ applications, onMove }: { applications: Application[]; onMove: (application: Application, status: string) => void }) {

@@ -29,7 +29,7 @@ export default function SearchRules({ range, nextStep, onStart }: { range: Range
     {SCALES.map((scale) => <fieldset key={scale.label} title={scale.hint}>
       <legend className="sr-only">{scale.label}</legend>
       <div className="range-row"><strong aria-hidden="true">{scale.label}</strong>
-        {[scale.from, scale.to].map((key, index) => <label key={key}>{index ? "bis" : "von"}
+        {[scale.from, scale.to].map((key, index) => <label key={key}>{index ? "Bis" : "Von"}
           <input type="number" required min={1} max={scale.top} step={1} value={draft[key]} aria-label={scale.label + (index ? " bis" : " von")}
             onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}/></label>)}
       </div>

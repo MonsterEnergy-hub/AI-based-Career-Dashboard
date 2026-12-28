@@ -5,7 +5,7 @@ CareerOS läuft lokal auf deinem Computer. Die Oberfläche wird unter `http://12
 ## Voraussetzungen
 
 - Python 3.11 oder neuer
-- Node.js 20 oder neuer
+- Node.js 20.9 oder neuer
 - Internetverbindung beim ersten Start für die Installation der Abhängigkeiten
 - Internetverbindung für KI-Anbieter, Modelllisten, ATS-Importe und externe Recherche
 

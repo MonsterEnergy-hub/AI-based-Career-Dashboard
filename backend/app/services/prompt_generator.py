@@ -2,6 +2,8 @@ import json
 
 from app.services.ikigai_answers import short_answers
 from app.models.profile import CareerProfile
+from app.services.language import is_english
+from app.services.prompt_generator_en import translate_lines
 
 PLATFORM_GUIDANCE = {
     "general": ("Allgemeine Websuche", "Nutze präzise Suchoperatoren, Original-Karriereseiten und aktuelle Veröffentlichungsdaten. Trenne echte Stellenanzeigen von allgemeinen Unternehmenshinweisen."),
@@ -169,6 +171,8 @@ def build_search_prompt(profile: CareerProfile, platform: str, additional: str |
     ]
     if additional and additional.strip():
         lines.extend(["", "## Zusätzliche Anweisungen", additional.strip()])
+    if is_english():
+        lines = translate_lines(lines)
     return "\n".join(lines)
 
 

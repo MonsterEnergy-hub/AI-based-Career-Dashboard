@@ -20,6 +20,7 @@ from app.services.ai_orchestrator import prepare_ai_prompt, response_text
 from app.services.ai_usage import normalize_usage, record_usage
 from app.services.dashboard_chat import master_instructions, private_values, search_context
 from app.services.master_knowledge import _sanitize
+from app.services.language import say
 from app.services.master_prompts import active_prompt
 from app.services.seen_jobs import without_tracking
 
@@ -73,12 +74,12 @@ def update_training(training_id: str, data: TrainingUpdate, db: Session = Depend
 
 def _summary(new: list[Training], known: int, note: str) -> str:
     """Kurze Liste für den Chat, damit Rückfragen sich darauf beziehen können."""
-    lines = ["Neu gefunden:" if new else "Keine neuen Weiterbildungen gefunden."]
+    lines = [say("Neu gefunden:", "Newly found:") if new else say("Keine neuen Weiterbildungen gefunden.", "No new courses found.")]
     for row in sorted(new, key=lambda item: -item.score):
         facts = " · ".join(filter(None, (row.degree, row.duration, row.cost)))
         lines.append(f"- **{row.title}**, {row.provider}{f' · {facts}' if facts else ''} · Score {row.score}/10 · {row.url}")
     if known:
-        lines.append(f"{known} bereits gezeigte ausgeblendet.")
+        lines.append(say(f"{known} bereits gezeigte ausgeblendet.", f"{known} already shown, hidden."))
     return "\n".join(lines + ([note] if note else []))
 
 

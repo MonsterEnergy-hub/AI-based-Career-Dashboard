@@ -4,6 +4,7 @@ import { ChangeEvent, ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, ClipboardPaste, FileUp, Save, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { apiRequest } from "../../../lib/api";
+import { locale, t } from "../../../lib/i18n";
 
 type Finding = { category: string; placeholder: string; start: number; end: number };
 type KnowledgeItem = {
@@ -43,7 +44,10 @@ export default function MasterKnowledgePage() {
 
   async function refresh() {
     const result = await apiRequest<State>("/master-knowledge");
-    setData(result);
+    // Unveränderte Vorlagen erscheinen auch in den Eingabefeldern in der gewählten Sprache.
+    setData({ ...result,
+      committee: result.committee.map((row) => ({ ...row, name: t(row.name), perspective: t(row.perspective), instructions: t(row.instructions) })),
+      rules: result.rules.map((row) => ({ ...row, title: t(row.title), instructions: t(row.instructions) })) });
   }
   useEffect(() => { void refresh().catch((e) => setError(e instanceof Error ? e.message : "Wissensbasis konnte nicht geladen werden.")); }, []);
 
@@ -133,7 +137,7 @@ export default function MasterKnowledgePage() {
   }
 
   async function remove(item: KnowledgeItem) {
-    if (!window.confirm(`„${item.title}“ wirklich aus dem lokalen Master-Wissen löschen?`)) return;
+    if (!window.confirm(t(`„${item.title}“ wirklich aus dem lokalen Master-Wissen löschen?`))) return;
     setBusy(item.id);
     try {
       await apiRequest(`/master-knowledge/items/${item.id}`, { method: "DELETE" });
@@ -190,7 +194,7 @@ export default function MasterKnowledgePage() {
       <section className="paste-workspace">
         <div className="paste-workspace-heading"><div><span className="eyebrow">TEXT DIREKT EINFÜGEN</span><h3>Deinen Text hier einfügen</h3><p>Füge Inhalte aus deinem Lebenslauf, einem Arbeitszeugnis oder einer eigenen Notiz ein. Du kannst den Text vor dem Speichern prüfen und bearbeiten.</p></div><ClipboardPaste size={22}/></div>
         <label className="provider-key-label">Textinhalt<textarea className="paste-editor" rows={10} value={content} onChange={(e) => { setContent(e.target.value); setPasteMessage(""); }} placeholder="Hier klicken und mit Strg+V (Windows) oder ⌘+V (Mac) einfügen …"/></label>
-        <div className="paste-workspace-footer"><span>{content.length.toLocaleString("de-CH")} Zeichen · nur lokal bearbeitet</span><div className="provider-actions"><button type="button" className="secondary-button" onClick={() => void pasteFromClipboard()}><ClipboardPaste size={14}/> Aus Zwischenablage einfügen</button><button type="button" className="primary-button" disabled={!title.trim() || !content.trim() || Boolean(busy)} onClick={() => void addText()}><FileUp size={15}/>{busy === "add" ? "Speichere…" : "Text zum Master-Wissen hinzufügen"}</button></div></div>
+        <div className="paste-workspace-footer"><span>{content.length.toLocaleString(locale)} Zeichen · nur lokal bearbeitet</span><div className="provider-actions"><button type="button" className="secondary-button" onClick={() => void pasteFromClipboard()}><ClipboardPaste size={14}/> Aus Zwischenablage einfügen</button><button type="button" className="primary-button" disabled={!title.trim() || !content.trim() || Boolean(busy)} onClick={() => void addText()}><FileUp size={15}/>{busy === "add" ? "Speichere…" : "Text zum Master-Wissen hinzufügen"}</button></div></div>
         {pasteMessage && <p className="provider-storage" role="status">{pasteMessage}</p>}
       </section>
       <p className="provider-storage"><ShieldCheck size={14}/> Die Originaldatei und der Originaltext bleiben auf deinem Gerät. Die KI erhält später ausschliesslich freigegebene, bereinigte Inhalte.</p>

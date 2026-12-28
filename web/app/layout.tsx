@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { LanguageGate } from "./language";
 import ConnectionStatus from "./connection-status";
 import SettingsShortcut from "./settings-shortcut";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="de">
-      <body>{children}<SettingsShortcut /><ConnectionStatus /></body>
+      <body><LanguageGate>{children}<SettingsShortcut /><ConnectionStatus /></LanguageGate></body>
     </html>
   );
 }

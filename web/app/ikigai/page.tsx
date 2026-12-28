@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest } from "../../lib/api";
+import { t } from "../../lib/i18n";
 import { demographics, questions } from "../../lib/ikigai-questions";
 import { answerText, isAnswered, readShortAnswers } from "../../lib/ikigai-short";
 import "./ikigai.css";
@@ -21,7 +22,7 @@ const record = (value: unknown): Data => (value && typeof value === "object" && 
 const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const text = (value: unknown): string => (typeof value === "string" ? value.trim() : Array.isArray(value) ? value.map(text).filter(Boolean).join(", ") : "");
 const lines = (value: unknown): string[] => list(value).map(text).filter(Boolean);
-const labeled = (pairs: [string, unknown][]): string[] => pairs.filter(([, value]) => text(value)).map(([label, value]) => `${label}: ${text(value)}`);
+const labeled = (pairs: [string, unknown][]): string[] => pairs.filter(([, value]) => text(value)).map(([label, value]) => `${t(label)}: ${text(value)}`);
 
 function sections(ikigai: Data): Section[] {
   const result = record(record(ikigai.synthesis).result);
@@ -41,10 +42,10 @@ function sections(ikigai: Data): Section[] {
     { title: "Unverzichtbar", lines: lines(result.non_negotiables) },
     { title: "Nächste Schritte", lines: lines(result.next_steps) },
     { title: "Rahmenbedingungen", lines: labeled(demographics.map((item) => [item.label, context[item.key]])) },
-    { title: "Deine Antworten in der Kurzform", lines: Object.values(readShortAnswers(record(interview.short).answers)).filter(isAnswered).map((answer) => `${answer.question}\n${answerText(answer)}`) },
+    { title: "Deine Antworten in der Kurzform", lines: Object.values(readShortAnswers(record(interview.short).answers)).filter(isAnswered).map((answer) => `${t(answer.question)}\n${answerText({ ...answer, choices: answer.choices.map(t) })}`) },
     { title: "Deine Antworten in der Langform", lines: questions.flatMap((question, index) => {
       const answer = text(answers["q" + String(index + 1).padStart(2, "0")]);
-      return answer ? [`${index + 1}. ${question.prompt}\n${answer}`] : [];
+      return answer ? [`${index + 1}. ${t(question.prompt)}\n${answer}`] : [];
     }) },
   ];
   return all.filter((section) => section.lines.length);
@@ -65,7 +66,7 @@ export default function IkigaiView() {
 
   const ikigai = record(profile?.ikigai);
   const content = sections(ikigai);
-  const readable = "Mein Ikigai\n\n" + content.map((section) => section.title.toUpperCase() + "\n" + section.lines.join("\n")).join("\n\n");
+  const readable = t("Mein Ikigai") + "\n\n" + content.map((section) => t(section.title).toUpperCase() + "\n" + section.lines.join("\n")).join("\n\n");
   const transfer = JSON.stringify({ [MARKER]: 1, ikigai });
 
   async function copy(value: string, message: string) {
@@ -84,7 +85,7 @@ export default function IkigaiView() {
       setNotice("Das ist kein CareerOS-Ikigai. Nutze im anderen CareerOS «Für neues CareerOS kopieren».");
       return;
     }
-    if (content.length && !window.confirm("Dein vorhandenes Ikigai wird ersetzt. Weiter?")) return;
+    if (content.length && !window.confirm(t("Dein vorhandenes Ikigai wird ersetzt. Weiter?"))) return;
     setBusy(true);
     try {
       // Nur das Ikigai ersetzen; alle anderen Profilfelder bleiben, wie sie sind.

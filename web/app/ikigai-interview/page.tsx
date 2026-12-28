@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, LoaderCircle, Save, Sparkles, ShieldCheck } from "lucide-react";
 import { apiRequest } from "../../lib/api";
+import { t } from "../../lib/i18n";
 import AiConnect from "../ai-connect";
 import "./ikigai-interview.css";
 import { demographics, questions } from "../../lib/ikigai-questions";
@@ -296,11 +297,11 @@ export default function IkigaiInterviewPage() {
           </div>
           <div className="ikigai-privacy-note">Deine Antworten bleiben zunächst in deinem lokalen CareerOS-Profil. Eine Übertragung an einen KI-Anbieter erfolgt nicht automatisch, sondern erst nach einer separaten Vorschau und deiner Freigabe.</div>
         </div> : form === "short" ? <div className="ikigai-question" key={currentShort.key}>
-          <span className="ikigai-section-label">{currentShort.theme.toUpperCase()} · {String(step + 1).padStart(2, "0")}</span>
+          <span className="ikigai-section-label">{t(currentShort.theme).toUpperCase()} · {String(step + 1).padStart(2, "0")}</span>
           <h2>{currentShort.prompt}</h2>
           <ShortQuestionFields question={currentShort} answer={short[currentShort.key]} onChange={(next) => setShort((all) => ({ ...all, [currentShort.key]: next }))}/>
         </div> : <div className="ikigai-question">
-          <span className="ikigai-section-label">{current.group.toUpperCase()} · {String(step + 1).padStart(2, "0")}</span>
+          <span className="ikigai-section-label">{t(current.group).toUpperCase()} · {String(step + 1).padStart(2, "0")}</span>
           <h2>{current.title}</h2>
           <p>{current.prompt}</p>
           <textarea autoFocus rows={7} value={answers["q" + String(step + 1).padStart(2, "0")]} onChange={(e) => setAnswer(e.target.value)} placeholder={current.hint ?? "Schreib frei heraus. Stichworte oder ausführliche Gedanken – beides ist willkommen."}/>
@@ -310,7 +311,7 @@ export default function IkigaiInterviewPage() {
         <div className="ikigai-actions">
           <button className="ikigai-secondary" type="button" onClick={() => setStep((s) => Math.max(-1, s - 1))} disabled={step === -1 || saving}><ArrowLeft size={16}/> Zurück</button>
           <button className="ikigai-secondary" type="button" onClick={() => void persist()} disabled={saving}><Save size={15}/> Entwurf speichern</button>
-          {step < total - 1 ? <button className="ikigai-primary" type="button" onClick={() => void goNext()} disabled={saving}>{step === -1 ? "Fragen starten" : "Nächste Frage"} <ArrowRight size={16}/></button> : <button className="ikigai-primary" type="button" onClick={() => void finish()} disabled={saving}><Check size={16}/> {FORMS[form].name} abschliessen</button>}
+          {step < total - 1 ? <button className="ikigai-primary" type="button" onClick={() => void goNext()} disabled={saving}>{step === -1 ? "Fragen starten" : "Nächste Frage"} <ArrowRight size={16}/></button> : <button className="ikigai-primary" type="button" onClick={() => void finish()} disabled={saving}><Check size={16}/> {form === "short" ? "Kurzform abschliessen" : "Langform abschliessen"}</button>}
         </div>
         {error && <p className="ikigai-error" role="alert">{error}</p>}
         {notice && <p className="ikigai-notice" role="status">{notice}</p>}
@@ -340,7 +341,7 @@ export default function IkigaiInterviewPage() {
       {preview && <div className="ikigai-preview">
         <h3>Prüfe genau, was übertragen wird</h3>
         <p>{preview.notice}</p>
-        <p className="ikigai-excluded">Bleibt lokal: {(preview.excluded_fields ?? []).join(" · ")}</p>
+        <p className="ikigai-excluded">Bleibt lokal: {(preview.excluded_fields ?? []).map(t).join(" · ")}</p>
         <pre>{JSON.stringify(preview.payload, null, 2)}</pre>
         <label className="ikigai-consent"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)}/> Ich habe die Vorschau geprüft und willige ein, genau diese redigierten Daten einmalig an den ausgewählten KI-Anbieter zu übertragen.</label>
         <button className="ikigai-primary" type="button" onClick={() => void runSynthesis()} disabled={!consent || synthesisBusy}>Auswertung jetzt starten <ArrowRight size={16}/></button>

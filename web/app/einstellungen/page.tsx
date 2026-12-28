@@ -5,9 +5,15 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, CheckCircle2, Download, ExternalLink, KeyRound, LoaderCircle, Plug, RotateCcw, ShieldCheck, Trash2, Unplug, Upload } from "lucide-react";
 import { API_BASE_URL, apiRequest } from "../../lib/api";
 import { WELCOME_SEEN } from "../dashboard/welcome";
+import { t } from "../../lib/i18n";
+import { LanguageSwitch } from "../language";
 type Provider = { message?: string; id: string; name: string; connected: boolean; storage: string };
 type Feedback = { provider: string; message: string; success: boolean } | null;
 type ProviderActionResponse = { message: string; success: boolean };
+
+/** Muss der Nutzer in seiner Sprache abtippen; an den Programmkern geht immer die deutsche Fassung. */
+const RESET_PHRASE = "EINSTELLUNGEN ZURÜCKSETZEN";
+const DELETE_PHRASE = "ALLE DATEN LÖSCHEN";
 
 export default function SettingsPage() {
   const [providers, setProviders] = useState<Provider[]>([]);
@@ -48,13 +54,13 @@ export default function SettingsPage() {
   }
 
   async function resetSettings() {
-    if (settingsConfirmation !== "EINSTELLUNGEN ZURÜCKSETZEN") return;
+    if (settingsConfirmation !== t(RESET_PHRASE)) return;
     setSettingsBusy(true); setSettingsMessage(""); setError("");
     try {
       const result = await apiRequest<{ message: string; environment_providers_retained: string[]; keyring_providers_not_cleared: string[] }>("/settings/reset", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirmation: settingsConfirmation }),
+        body: JSON.stringify({ confirmation: RESET_PHRASE }),
       });
       setSettingsConfirmation("");
       setVerified({});
@@ -65,7 +71,7 @@ export default function SettingsPage() {
       const failed = result.keyring_providers_not_cleared.length
         ? " Nicht sicher entfernbar bzw. nicht überprüfbar im Schlüsselbund: " + result.keyring_providers_not_cleared.join(", ") + "."
         : "";
-      setSettingsMessage(result.message + retained + failed + " Profil, Ikigai, Bewerbungen und Wissensdokumente bleiben erhalten. KI-Freigaben müssen vor einer erneuten Übertragung neu erteilt werden.");
+      setSettingsMessage([result.message, retained, failed, " Profil, Ikigai, Bewerbungen und Wissensdokumente bleiben erhalten. KI-Freigaben müssen vor einer erneuten Übertragung neu erteilt werden."].map(t).join(""));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Einstellungen konnten nicht zurückgesetzt werden.");
     } finally { setSettingsBusy(false); }
@@ -100,13 +106,13 @@ export default function SettingsPage() {
   }
 
   async function deleteData() {
-    if (deleteConfirmation !== "ALLE DATEN LÖSCHEN") return;
-    if (!window.confirm("Wirklich alle lokal gespeicherten CareerOS-Daten und Schlüsselbund-Einträge löschen? Dieser Schritt kann nicht rückgängig gemacht werden.")) return;
+    if (deleteConfirmation !== t(DELETE_PHRASE)) return;
+    if (!window.confirm(t("Wirklich alle lokal gespeicherten CareerOS-Daten und Schlüsselbund-Einträge löschen? Dieser Schritt kann nicht rückgängig gemacht werden."))) return;
     setDataBusy("delete"); setDataMessage(""); setError("");
     try {
       const result = await apiRequest<{ message: string }>("/data/all", {
         method: "DELETE", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirmation: deleteConfirmation }),
+        body: JSON.stringify({ confirmation: DELETE_PHRASE }),
       });
       setDataMessage(result.message); setDeleteConfirmation("");
       try { localStorage.removeItem(WELCOME_SEEN); } catch { /* nur Komfort */ }
@@ -118,6 +124,7 @@ export default function SettingsPage() {
   return <main className="profile-page">
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Zurück zum Dashboard</Link>
     <div className="profile-intro"><span className="eyebrow">PERSÖNLICHE KONFIGURATION</span><h1>Einstellungen</h1><p>Verwalte deine KI-Verbindungen, prüfe die Erreichbarkeit und passe die lokale Konfiguration an. Die Schlüssel werden im Betriebssystem-Schlüsselbund gespeichert.</p></div>
+    <LanguageSwitch/>
     <div className="provider-actions" style={{ marginBottom: 20 }}><Link className="secondary-button" href="/einstellungen/wissen"><BookOpen size={15}/> Master-Wissen & KI-Gremium verwalten</Link><Link className="secondary-button" href="/einstellungen/ki-verbrauch">KI-Verbrauch & Effizienz</Link></div>
     {[
       { id: "claude_code", logo: "C", name: "Mit Claude verbinden", detail: "Nutzt dein Claude-Abo. Keine Zusatzkosten, nur für deine persönliche Nutzung.", setup: "1. Claude Code installieren. 2. Im Terminal «claude auth login» ausführen und mit deinem Claude-Konto anmelden. 3. Hier verbinden." },
@@ -161,7 +168,7 @@ export default function SettingsPage() {
       <label className="provider-key-label">Zur Bestätigung exakt EINSTELLUNGEN ZURÜCKSETZEN eingeben
         <input value={settingsConfirmation} onChange={(event) => setSettingsConfirmation(event.target.value)} autoComplete="off" placeholder="EINSTELLUNGEN ZURÜCKSETZEN"/>
       </label>
-      <button className="secondary-button" disabled={settingsBusy || settingsConfirmation !== "EINSTELLUNGEN ZURÜCKSETZEN"} onClick={() => void resetSettings()}>
+      <button className="secondary-button" disabled={settingsBusy || settingsConfirmation !== t(RESET_PHRASE)} onClick={() => void resetSettings()}>
         {settingsBusy ? <LoaderCircle size={15} className="spin"/> : <RotateCcw size={14}/>} {settingsBusy ? "Setze Einstellungen zurück …" : "Einstellungen zurücksetzen"}
       </button>
       <p className="provider-storage">API-Schlüssel aus Umgebungsvariablen können nicht aus der App heraus gelöscht werden. Diese bleiben bestehen und werden nach dem Zurücksetzen separat angezeigt.</p>
@@ -180,7 +187,7 @@ export default function SettingsPage() {
         <h3><Trash2 size={16}/> Alle lokalen Daten löschen</h3>
         <p>Entfernt Datenbankinhalte, gespeicherte Dokumente und API-Schlüssel aus dem Betriebssystem-Schlüsselbund. Vorher ein Backup herunterladen, wenn du etwas behalten möchtest.</p>
         <label className="provider-key-label">Zur Bestätigung exakt ALLE DATEN LÖSCHEN eingeben<input value={deleteConfirmation} onChange={(event) => setDeleteConfirmation(event.target.value)} autoComplete="off" placeholder="ALLE DATEN LÖSCHEN"/></label>
-        <button className="secondary-button" disabled={Boolean(dataBusy) || deleteConfirmation !== "ALLE DATEN LÖSCHEN"} onClick={() => void deleteData()}><Trash2 size={14}/> {dataBusy === "delete" ? "Lösche Daten…" : "Unwiderruflich löschen"}</button>
+        <button className="secondary-button" disabled={Boolean(dataBusy) || deleteConfirmation !== t(DELETE_PHRASE)} onClick={() => void deleteData()}><Trash2 size={14}/> {dataBusy === "delete" ? "Lösche Daten…" : "Unwiderruflich löschen"}</button>
         <p className="provider-storage">API-Schlüssel, die über Umgebungsvariablen bereitgestellt werden, müssen separat in der jeweiligen System-/Shell-Konfiguration entfernt werden.</p>
       </div>
     </section>

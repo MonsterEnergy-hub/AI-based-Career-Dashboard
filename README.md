@@ -7,7 +7,8 @@
 </p>
 
 <p align="center">
-  Gratis · Deine Daten liegen auf deinem Computer · <a href="#mac-app-terminal">Anleitung für den Mac</a>
+  Gratis · Deine Daten liegen auf deinem Computer · <a href="#mac-app-terminal">Anleitung für den Mac</a><br>
+  <strong>Deutsch</strong> · <a href="README.en.md">English</a>
 </p>
 
 # Wobei vergisst du die Zeit?
@@ -52,6 +53,7 @@ CareerOS nimmt dir davon ab, was sich abnehmen lässt. So bleibt dir mehr Kraft 
 <details>
 <summary><strong>Alle Funktionen im Detail</strong></summary>
 
+- **Du nutzt CareerOS auf Deutsch oder Englisch.** Beim ersten Start richtet es sich nach der Sprache deines Browsers. Umschalten kannst du im Willkommensfenster, im Zahnrad-Menü und in den Einstellungen. Deine Daten bleiben gleich, und neue KI-Antworten kommen in der gewählten Sprache. Früher gespeicherte Texte behalten ihre Sprache.
 - **Du entscheidest beim ersten Öffnen, welche KI mitmacht.** Ein kurzes Willkommensfenster erklärt CareerOS und fragt, ob du dich mit Claude, ChatGPT oder Gemini verbinden möchtest. Klickst du auf «Später», kommt die Frage nach dem Ikigai-Fragebogen nochmals, und in den Einstellungen geht es jederzeit. Gemini braucht einen eigenen API-Schlüssel und kann keine Stellen suchen.
 - **Du weisst, wonach du suchst.** 12 Fragen zum Ankreuzen (Kurzform) oder 50 offene Fragen (Langform) führen dich zu deinem Ikigai und zu Suchbegriffen, die du direkt auf LinkedIn, Indeed oder jobs.ch verwendest.
 - **Du siehst immer den nächsten Schritt.** Unter den beiden Skalen steht genau eine Aufgabe: Ikigai ausfüllen, Profil freigeben, Abo verbinden oder suchen.
@@ -336,7 +338,7 @@ CareerOS ist eine **Local-First-Desktop-Anwendung mit internetabhängigen Funkti
 <details>
 <summary><strong>Aktueller Funktionsstand</strong></summary>
 
-- Deutschsprachiges Dashboard und Karriereprofil mit lokaler Speicherung und Profilversionierung
+- Dashboard auf Deutsch und Englisch, Karriereprofil mit lokaler Speicherung und Profilversionierung
 - Suchpräferenzen für Zielrollen, Branchen, Ausschlüsse, Region, Pensum, Arbeitsmodell und Suchsprachen
 - Suchprompt-Generator für allgemeine Websuche, LinkedIn, Indeed, jobs.ch, JobScout24 und Unternehmens-Karriereseiten
 - Kompaktes Gedächtnis für Rankings und Arbeitgeber, drei wechselnde Suchschwerpunkte, direkter Abruf unterstützter Karriereseiten (höchstens 4 Seiten und 5 Stellen je Suche)
@@ -371,7 +373,7 @@ Das Karriereprofil selbst wird erst nach einer separaten manuellen Freigabe in K
 <details>
 <summary><strong>Lokaler Entwicklungsstart</strong></summary>
 
-Voraussetzungen: Python 3.11+, Node.js 20+.
+Voraussetzungen: Python 3.11+, Node.js 20.9+.
 
 Backend:
 ```bash
