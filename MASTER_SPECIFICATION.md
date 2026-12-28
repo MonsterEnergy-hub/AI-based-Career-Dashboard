@@ -144,10 +144,9 @@ Ein Feature gilt erst als fertig, wenn UI (falls erforderlich), Backend, Persist
 - Die grundsätzliche Freigabe zur Nutzung eines verbundenen KI-Anbieters bleibt bestehen, bis der Nutzer sie manuell entkoppelt oder widerruft. Sie läuft nicht automatisch ab. Provider-Verbindung, gespeicherte Freigabe und Auslösung eines einzelnen KI-Auftrags sind getrennte Dinge. Jede kostenpflichtige oder externe KI-Aktion muss weiterhin bewusst vom Nutzer gestartet werden. Die Datenschutzprüfung, lokale PII-Redaktion und Sperre bei Unsicherheit laufen vor jeder einzelnen Übertragung erneut. Eine dauerhafte Freigabe hebt diese Schutzmassnahmen niemals auf. Änderungen an den zu übertragenden Inhalten erfordern weiterhin eine erneute Vorschau und Bestätigung für diesen konkreten Auftrag.
 
 
-## Dashboard und zwei Betriebsarten (Entscheid vom 24.12.2026)
+## Dashboard (Entscheid vom 24.12.2026, Version B entfernt am 28.12.2026)
 - Das Dashboard besteht aus Ikigai mit kopierbaren Suchbegriffen, Life Ticker, KI-Chat, Master-Prompt und Zahnradmenü. Diese Aufteilung ersetzt die linke Hauptnavigation aus Abschnitt 3.
 - Der Life Ticker zeigt vier Kategorien: Interessiert, Im Rennen, Kontakt und Archiv. Die gespeicherten Statuswerte bleiben unverändert; bestehende «Angebote» bleiben in der Detailansicht erhalten.
-- **Version A (lokal):** Claude läuft über das installierte Claude Code mit der eigenen Abo-Anmeldung. Kein API-Schlüssel; bei jeder anderen Anmeldeart wird nichts gesendet. Nur für die persönliche Nutzung.
-- **Version B (Claude):** Dasselbe Dashboard als privates Claude-Artefakt. Die Daten liegen online bei Claude. Kein automatischer Abgleich; eine bereinigte Kopie überträgt der Nutzer selbst.
+- **Betrieb:** CareerOS läuft nur lokal. Claude läuft über das installierte Claude Code mit der eigenen Abo-Anmeldung. Kein API-Schlüssel; bei jeder anderen Anmeldeart wird nichts gesendet. Nur für die persönliche Nutzung.
 - Master-Regeln gelten in jedem Chat. Die Profil-Kurzfassung geht nur in der zuvor geprüften Fassung mit.
 - Treffer der Websuche sind unverifiziert und erhalten erst durch eine Nutzeraktion eine Kategorie.

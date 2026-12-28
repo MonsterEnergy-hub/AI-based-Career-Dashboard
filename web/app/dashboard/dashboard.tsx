@@ -3,18 +3,16 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../../lib/api";
 import ChatPanel from "./chat-panel";
-import HeaderControls, { type Version } from "./header-controls";
+import HeaderControls from "./header-controls";
 import IkigaiPanel from "./ikigai-panel";
 import LifeTicker from "./life-ticker";
 import PromptPanel from "./prompt-panel";
 import SearchRules from "./search-rules";
-import VersionB from "./version-b";
 import Welcome from "./welcome";
 import { errorText, json, type Application, type Job, type Profile, type ChatStatus, type Range } from "./types";
 import "./dashboard.css";
 
 export default function Dashboard() {
-  const [version, setVersion] = useState<Version>("a");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ready, setReady] = useState(false);
   const [search, setSearch] = useState<{ terms: string[]; location: string }>({ terms: [], location: "" });
@@ -37,15 +35,10 @@ export default function Dashboard() {
     setReady(true);
   }, []);
   useEffect(() => {
-    try { if (localStorage.getItem("careeros-version") === "b") setVersion("b"); } catch { /* Auswahl ist nur Komfort */ }
     Promise.all([loadProfile(), loadJobs(), apiRequest<Application[]>("/applications").then(setApplications)])
       .catch((reason: unknown) => setError(errorText(reason, "CareerOS konnte nicht geladen werden.")));
   }, [loadJobs, loadProfile]);
 
-  function changeVersion(next: Version) {
-    setVersion(next);
-    try { localStorage.setItem("careeros-version", next); } catch { /* Auswahl ist nur Komfort */ }
-  }
   async function guarded(action: () => Promise<void>) {
     setError("");
     try { await action(); } catch (reason) { setError(errorText(reason, "Die Änderung konnte nicht gespeichert werden.")); }
@@ -72,7 +65,6 @@ export default function Dashboard() {
   });
   const deleteIkigai = () => guarded(async () => { await apiRequest("/ikigai", { method: "DELETE" }); await loadProfile(); });
   function openPrompt(kind: "search" | "general") {
-    changeVersion("a");
     setEditRequest((value) => ({ kind, at: value.at + 1 }));
   }
 
@@ -89,17 +81,15 @@ export default function Dashboard() {
   return <main className="dash">
     <Welcome onConnected={() => setConnections((value) => value + 1)}/>
     <header className="dash-top"><h1>CareerOS</h1>
-      <HeaderControls version={version} onVersion={changeVersion} onDeleteIkigai={deleteIkigai} onEditPrompt={() => openPrompt("search")} onTemplate={() => openPrompt("general")} onAddRule={() => { changeVersion("a"); setAdding(true); }}/>
+      <HeaderControls onDeleteIkigai={deleteIkigai} onEditPrompt={() => openPrompt("search")} onTemplate={() => openPrompt("general")} onAddRule={() => setAdding(true)}/>
     </header>
     {error && <p className="dash-error" role="alert">{error}</p>}
-    {version === "b" ? <VersionB/> : <>
-      <SearchRules range={range} nextStep={nextStep()} onStart={(value) => { setRange(value); setSearchRequest((current) => current + 1); }}/>
-      <IkigaiPanel ready={ready} profile={profile} terms={search.terms} location={search.location}/>
-      <LifeTicker applications={applications} onMove={(item, status) => void move(item, status)}/>
-      <div className="dash-columns">
-        <ChatPanel key={connections} range={range} onStatus={setChatStatus} searchRequest={searchRequest} jobs={jobs} applications={applications} reloadJobs={async () => { await Promise.all([loadJobs(), loadProfile()]); }} reviewKey={String(reviewKey)} onCategory={(job, status) => void categorize(job, status)} onRate={(job, value) => void rate(job, value)}/>
-        <PromptPanel editRequest={editRequest} adding={adding} onAddingDone={() => setAdding(false)}/>
-      </div>
-    </>}
+    <SearchRules range={range} nextStep={nextStep()} onStart={(value) => { setRange(value); setSearchRequest((current) => current + 1); }}/>
+    <IkigaiPanel ready={ready} profile={profile} terms={search.terms} location={search.location}/>
+    <LifeTicker applications={applications} onMove={(item, status) => void move(item, status)}/>
+    <div className="dash-columns">
+      <ChatPanel key={connections} range={range} onStatus={setChatStatus} searchRequest={searchRequest} jobs={jobs} applications={applications} reloadJobs={async () => { await Promise.all([loadJobs(), loadProfile()]); }} reviewKey={String(reviewKey)} onCategory={(job, status) => void categorize(job, status)} onRate={(job, value) => void rate(job, value)}/>
+      <PromptPanel editRequest={editRequest} adding={adding} onAddingDone={() => setAdding(false)}/>
+    </div>
   </main>;
 }

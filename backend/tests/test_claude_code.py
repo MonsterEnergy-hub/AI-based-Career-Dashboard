@@ -169,13 +169,6 @@ def test_edited_prompt_becomes_a_new_version():
     assert (first["version"], second["version"]) == (1, 2)
 
 
-def test_version_b_export_is_redacted_and_needs_approval():
-    assert client.get("/api/assistant/version-b-export").status_code == 409
-    profile()
-    text = client.get("/api/assistant/version-b-export").text
-    assert "Erika" not in text and "PRIVAT" not in text and "Projektleitung" in text
-
-
 def test_own_master_rule_can_be_added_and_reaches_the_chat():
     created = client.post("/api/master-knowledge/rules", json={"title": "Pensum", "instructions": "Nur Stellen ab 80 Prozent zeigen."})
     assert created.status_code == 201

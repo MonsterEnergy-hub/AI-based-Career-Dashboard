@@ -78,7 +78,6 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - `app/services/claude_code.py` startet das unveränderte Claude Code als Unterprozess: leerer Arbeitsordner, Prompts über Datei und stdin, keine Projektanweisungen, Hooks oder MCP-Server. Als einziges Werkzeug ist für die Stellensuche `WebSearch` erlaubt.
 - `ANTHROPIC_*` und Cloud-Anbieter-Variablen werden entfernt. Verlangt werden `authMethod: claude.ai`, ein Abo-Typ und kein aktiver Schlüssel; sonst Abbruch.
 - `app/services/dashboard_chat.py` erzeugt eine redigierte Kurzfassung. Chat und Suche akzeptieren sie nur mit der Prüfsumme der angezeigten Fassung.
-- Version B nutzt die Artefakt-Funktionen `db`, `user` und `sample`; private Daten liegen unter dem Pfad des angemeldeten Nutzers.
 
 ## Master-Prompts und Wiederholungsschutz (25.12.2026)
 - `app/services/master_prompts.py`: Die Prompts `search` und `cv` sind im Dashboard bearbeitbar und werden bei jeder Suche bzw. CV-Anpassung verwendet. Belegpflicht, Datenschutz und Ausgabeformat stehen fest im Code. `general` ist nur eine Kopiervorlage.

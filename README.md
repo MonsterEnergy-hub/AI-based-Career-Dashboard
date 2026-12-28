@@ -142,8 +142,6 @@ CareerOS ist eine Vorschau, noch kein fertiges Produkt.
 
 - Der Start wird auf macOS und Windows automatisch getestet, die Verbindungen zu Claude und ChatGPT noch nicht mit echten Konten.
 - LinkedIn und Indeed liest CareerOS nicht automatisch aus. Du bekommst Suchbegriffe und Direktlinks.
-- Version B hat die Score-Felder, ChatGPT, die ausgeblendeten Treffer und das Firmengedächtnis nicht.
-- Der Umschalter **B · Claude** führt zu einer privaten Online-Version, die nur der Besitzer öffnen kann. Den Quelltext findest du in [`version-b`](version-b/index.html).
 
 ## Was Ikigai ist, und was nicht
 

@@ -4,10 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Settings } from "lucide-react";
 
-export type Version = "a" | "b";
-
-export default function HeaderControls({ version, onVersion, onAddRule, onEditPrompt, onTemplate, onDeleteIkigai }: {
-  version: Version; onVersion: (version: Version) => void; onAddRule: () => void; onEditPrompt: () => void; onTemplate: () => void; onDeleteIkigai: () => Promise<void>;
+export default function HeaderControls({ onAddRule, onEditPrompt, onTemplate, onDeleteIkigai }: {
+  onAddRule: () => void; onEditPrompt: () => void; onTemplate: () => void; onDeleteIkigai: () => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -23,10 +21,6 @@ export default function HeaderControls({ version, onVersion, onAddRule, onEditPr
   const act = (action: () => void) => { setOpen(false); action(); };
 
   return <div className="header-controls" ref={box}>
-    <div className="segmented" role="group" aria-label="Version wählen">
-      <button type="button" aria-pressed={version === "a"} onClick={() => onVersion("a")}>A · Lokal</button>
-      <button type="button" aria-pressed={version === "b"} onClick={() => onVersion("b")}>B · Claude</button>
-    </div>
     <button type="button" className="icon-button gear" aria-label="Einstellungen" aria-expanded={open} onClick={() => { setOpen(!open); setConfirm(false); }}><Settings size={21}/></button>
     {open && <div className="settings-menu">
       <Info topic="ikigai" as="h3"/>

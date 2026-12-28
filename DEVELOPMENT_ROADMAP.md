@@ -1,7 +1,7 @@
 # Development Roadmap
 
 ## Dashboard A/B — offen
-- [ ] Version A mit echter Claude-Abo-Anmeldung auf macOS und Windows testen (Chat, Websuche)
+- [ ] CareerOS mit echter Claude-Abo-Anmeldung auf macOS und Windows testen (Chat, Websuche)
 - [x] Lebenslauf: Stationen je Zielstelle umordnen, ausbauen und kürzen, inklusive DOCX-Export
 - [ ] Lernsignale aus 1–5-Bewertungen auch in den Suchgewichten automatisch vorschlagen
 

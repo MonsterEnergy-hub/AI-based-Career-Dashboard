@@ -8,7 +8,6 @@ from urllib.parse import urlparse
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
-from app.models.application import Application
 from app.models.job import Job
 from app.models.master_knowledge import MasterKnowledgeItem
 from app.models.profile import CareerProfile
@@ -161,28 +160,6 @@ def related_terms(raw: str) -> list[str]:
     except (ValueError, AttributeError):
         return []
     return [row.strip()[:90] for row in rows if isinstance(row, str) and row.strip()][:RELATED_TERMS] if isinstance(rows, list) else []
-
-
-def version_b_export(db: Session, profile: CareerProfile | None) -> dict | None:
-    """Bereinigte Übergabe an Version B; der Nutzer sieht und kopiert sie selbst."""
-    context = compact_context(db)
-    if context is None:
-        return None
-    labels = {"Speichern": "Interessiert", "Im Rennen": "Im Rennen", "Zu kontaktieren": "Kontakt", "Archiviert": "Archiv"}
-    applications = db.scalars(select(Application).where(Application.status.in_(labels))).unique().all()
-    master = build_master_context(db, query="", knowledge_budget_chars=0)
-    return _sanitize({
-        "format": "careeros-b-1",
-        "profil": context,
-        "suche": search_terms(profile),
-        "regeln": [f"{rule['title']}: {rule['instructions']}" for rule in master["rules"]],
-        "stellen": [{
-            "titel": row.job.title, "firma": row.job.company.name, "firma_kurz": row.job.company.description or "",
-            "ort": row.job.location or "", "kurz": (row.job.description or "")[:600], "url": row.job.original_url,
-            "score": row.job.ai_fit_score, "bewertung": row.job.user_rating, "kategorie": labels[row.status],
-            "beworben_am": row.applied_at.date().isoformat() if row.applied_at else None,
-        } for row in applications],
-    }, private_values(db))
 
 
 RELATED_TERMS = 6

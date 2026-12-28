@@ -25,7 +25,7 @@ from app.models.assistant_conversation import AssistantConversation
 from app.models.company import Company
 from app.models.job import Job
 from app.models.profile import CareerProfile
-from app.services.dashboard_chat import SEARCH_PROMPT, about_jobs, approval_digest, compact_context, master_instructions, parse_found_jobs, private_values, search_context, version_b_export, related_terms, search_range, search_terms
+from app.services.dashboard_chat import SEARCH_PROMPT, about_jobs, approval_digest, compact_context, master_instructions, parse_found_jobs, private_values, search_context, related_terms, search_range, search_terms
 from app.services.master_knowledge import _sanitize
 from app.services.master_prompts import active_prompt, chat_rules
 from app.services.seen_jobs import find_same_ad, seen_for_prompt, slug, without_tracking
@@ -90,14 +90,6 @@ def preview_context(db: Session = Depends(get_db)):
     if context is None:
         return {"available": False, "context": None, "digest": None}
     return {"available": True, "context": context, "digest": approval_digest(context)}
-
-
-@router.get("/version-b-export")
-def export_for_version_b(db: Session = Depends(get_db)):
-    data = version_b_export(db, db.scalar(select(CareerProfile).order_by(CareerProfile.created_at).limit(1)))
-    if data is None:
-        raise HTTPException(status_code=409, detail="Bitte gib zuerst dein Karriereprofil unter Einstellungen → Master-Wissen frei.")
-    return data
 
 
 def _store_found(db: Session, found: list[dict], *, source: str, provider: str | None, model: str | None) -> tuple[list[str], int]:
