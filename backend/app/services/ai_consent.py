@@ -8,12 +8,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from app.core.config import settings
-
 NOT_ALLOWED = "Noch nicht verbunden. CareerOS verwendet diese KI erst, wenn du es erlaubst."
 
 
 def _path() -> Path:
+    # Erst hier laden: scripts/check_codex_sandbox.py läuft ohne installierte Backend-Pakete.
+    from app.core.config import settings
+
     return settings.data_dir / "ki-freigaben.json"
 
 
