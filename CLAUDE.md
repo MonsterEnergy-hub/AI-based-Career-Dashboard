@@ -22,8 +22,7 @@ Der Nutzer arbeitet unter Windows. Installation und Start sind dort gelungen.
 Die KI-Funktionen sind noch nicht vollständig mit einem echten Konto bestätigt.
 
 ## Offen (vor dem Umsetzen kurz bestätigen lassen)
-1. Stellensuche: höchstens 6 Suchen passen nicht zum Umfang des Master-Prompts; je Suche nur einen Schwerpunkt verlangen.
-2. Chat: kennt weder den Such-Master-Prompt noch die schon gezeigten Inserate; eine kurze Fassung mitgeben.
-3. Chat: die Regeln zu Master-Wissen und Datenschutz sind dort ohne Wirkung und kosten Tokens.
-4. Ikigai: geführte Version (Auswahl mit «Eigene Antwort», höchstens drei Kreuze, feste Zählregel); Kurzform. Ikigai-9 erst nach Prüfung der Nutzungsbedingungen.
-5. Websuche im Chat mit dem echten Konto testen.
+1. Chat: kennt weder den Such-Master-Prompt noch die schon gezeigten Inserate; eine kurze Fassung mitgeben.
+2. Chat: die Regeln zu Master-Wissen und Datenschutz sind dort ohne Wirkung und kosten Tokens.
+3. Ikigai: geführte Version (Auswahl mit «Eigene Antwort», höchstens drei Kreuze, feste Zählregel); Kurzform. Ikigai-9 erst nach Prüfung der Nutzungsbedingungen.
+4. Websuche im Chat mit dem echten Konto testen.

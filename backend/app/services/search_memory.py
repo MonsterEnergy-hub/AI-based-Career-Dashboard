@@ -35,9 +35,18 @@ def load(profile: CareerProfile | None) -> dict:
             "rankings": list(saved.get("rankings") or []), "employers": list(saved.get("employers") or [])}
 
 
+def focus(memory: dict) -> str:
+    return FOCI[memory["turn"] % len(FOCI)]
+
+
 def for_prompt(memory: dict) -> dict:
-    return {"fokus": FOCI[memory["turn"] % len(FOCI)], "bekannte_rankings": memory["rankings"][:MAX_RANKINGS],
-            "bekannte_arbeitgeber": [row["name"] for row in memory["employers"][:12]]}
+    """Nur mitgeben, was dem Schwerpunkt nützt; alles andere kostet Tokens ohne Wirkung."""
+    result: dict = {"fokus": focus(memory)}
+    if result["fokus"] == FOCI[0]:
+        result["bekannte_rankings"] = memory["rankings"][:MAX_RANKINGS]
+    if result["fokus"] != FOCI[2]:
+        result["bekannte_arbeitgeber"] = [row["name"] for row in memory["employers"][:12]]
+    return result
 
 
 def update(memory: dict, raw: str) -> dict:

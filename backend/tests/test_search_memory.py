@@ -1,6 +1,8 @@
 import json
 
 from app.services import search_memory
+from app.services.dashboard_chat import SEARCH_PROMPT
+from app.services.master_prompts import DEFAULT_PROMPTS
 from test_claude_code import SUBSCRIPTION, clean, client, fake_cli, override_get_db, profile  # noqa: F401
 
 HIT = {"title": "Projektleiterin", "company": "A AG", "location": "Zürich", "score": 3, "url": "https://a.ch/1"}
@@ -28,8 +30,23 @@ def test_hidden_hits_employers_and_direct_jobs(monkeypatch):
     assert search_memory.FOCI[0] in calls[-1][1]["input"]
     second = search()
     assert (second["new"], second["hidden_ids"]) == (0, [])
-    assert search_memory.FOCI[1] in calls[-1][1]["input"] and "Ranking 2026" in calls[-1][1]["input"] and "B AG" in calls[-1][1]["input"]
+    assert search_memory.FOCI[0] in first["summary"] and search_memory.FOCI[1] in first["summary"]
+    assert search_memory.FOCI[1] in calls[-1][1]["input"] and "B AG" in calls[-1][1]["input"]
     assert client.get("/api/assistant/context").json()["digest"] == digest
+
+
+def test_prompt_only_carries_what_the_focus_needs():
+    memory = {"turn": 0, "rankings": ["R 2026"], "employers": [{"name": "B AG", "career_url": ""}]}
+    keys = [set(search_memory.for_prompt({**memory, "turn": turn})) for turn in range(4)]
+    assert keys[0] == keys[3] == {"fokus", "bekannte_rankings", "bekannte_arbeitgeber"}
+    assert keys[1] == {"fokus", "bekannte_arbeitgeber"} and keys[2] == {"fokus"}
+
+
+def test_one_focus_per_search_also_holds_for_a_saved_master_prompt():
+    assert "nur für den Schwerpunkt in fokus" in SEARCH_PROMPT and "höchstens 6 Suchen" in SEARCH_PROMPT
+    # Jeder Schwerpunkt aus dem Code ist in der Vorlage beschrieben.
+    for name in ("Rankings und neue Arbeitgeber:", "Karriereseiten und Bewerbersysteme:", "Jobplattformen:"):
+        assert name in DEFAULT_PROMPTS["search"]
 
 
 def test_chat_may_search_the_web(monkeypatch):

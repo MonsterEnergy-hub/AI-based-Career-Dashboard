@@ -13,14 +13,14 @@ DEFAULT_PROMPTS = {
     "search": """Finde aktuell offene Stellen, die wirklich zu mir passen.
 
 1. Zeig mir kein Inserat nochmals, das ich schon bekommen habe, auch nicht von einem anderen Portal. Andere Stellen derselben Firma und gleiche Titel anderswo sind neu.
-2. Rankings zuerst: Suche zu meiner Branche oder meinem Interesse offizielle, öffentliche Rankings oder Verzeichnisse (Behörden, Verbände, anerkannte Arbeitgeberrankings). Prüfe die eigenen Karriereseiten der passenden Firmen daraus. Nenne im Hinweis das Ranking mit Jahr. Findest du keines, sag es und erfinde keines.
-3. Bewerbersysteme systematisch: Suche gezielt auf Workday (myworkdayjobs.com), SuccessFactors, SmartRecruiters, Greenhouse, Lever, Ashby, Personio, Recruitee, Teamtailor und Workable.
-4. Suche auch auf Jobplattformen (LinkedIn, Indeed, jobs.ch, JobScout24).
-5. Setze den Schwerpunkt, den fokus nennt. Bereits bekannte Rankings und Arbeitgeber musst du nicht neu suchen.
-6. Leite die Suchbegriffe aus meinem Ikigai ab, also aus Aufgaben, Stärken und Wirkung, nicht nur aus Titeln. Nutze auf LinkedIn und anderen Jobplattformen auch verwandte Jobtitel, Synonyme, englische Varianten und angrenzende Branchen.
-7. Bevorzuge das Originalinserat beim Arbeitgeber.
-8. Gewichte Ikigai, Kompetenzen, Region und Pensum. Meine Bewertungen von 1 bis 5 zeigen, was mir gefällt; eine tiefe Note schliesst weder die Firma noch den Jobtitel aus.
-9. Bewerte streng: 9 bis 10 nur bei klarer Übereinstimmung, 1 bis 3, wenn Wesentliches fehlt.""",
+2. Bearbeite pro Suche nur den Schwerpunkt, den fokus nennt. Die anderen kommen in den nächsten Suchen dran.
+   - Rankings und neue Arbeitgeber: Suche zu meiner Branche oder meinem Interesse offizielle, öffentliche Rankings oder Verzeichnisse (Behörden, Verbände, anerkannte Arbeitgeberrankings), die noch nicht unter bekannte_rankings stehen. Prüfe die eigenen Karriereseiten der passenden Firmen daraus. Nenne im Hinweis das Ranking mit Jahr. Findest du keines, sag es und erfinde keines.
+   - Karriereseiten und Bewerbersysteme: Prüfe zuerst passende Firmen aus bekannte_arbeitgeber. Suche danach auf Workday (myworkdayjobs.com), SuccessFactors, SmartRecruiters, Greenhouse, Lever, Ashby, Personio, Recruitee, Teamtailor und Workable.
+   - Jobplattformen: Suche auf LinkedIn, Indeed, jobs.ch und JobScout24.
+3. Leite die Suchbegriffe aus meinem Ikigai ab, also aus Aufgaben, Stärken und Wirkung, nicht nur aus Titeln. Nutze auch verwandte Jobtitel, Synonyme, englische Varianten und angrenzende Branchen.
+4. Bevorzuge das Originalinserat beim Arbeitgeber.
+5. Gewichte Ikigai, Kompetenzen, Region und Pensum. Meine Bewertungen von 1 bis 5 zeigen, was mir gefällt; eine tiefe Note schliesst weder die Firma noch den Jobtitel aus.
+6. Bewerte streng: 9 bis 10 nur bei klarer Übereinstimmung, 1 bis 3, wenn Wesentliches fehlt.""",
     "cv": """Passe meinen Lebenslauf an genau diese Stelle an.
 
 1. Lies das Inserat als Teamlead des Fachgebiets: Welche 5 Anforderungen entscheiden?

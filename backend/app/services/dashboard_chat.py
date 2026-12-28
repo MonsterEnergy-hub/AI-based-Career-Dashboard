@@ -192,7 +192,8 @@ SEARCH_PROMPT = (
     f"\"related_terms\": [höchstens {RELATED_TERMS} verwandte Jobtitel als Suchbegriffe], "
     "\"rankings\": [genutzte Rankings mit Jahr], "
     "\"employers\": [höchstens 8 passende Arbeitgeber als {name, career_url}]}. "
-    "fokus nennt den Schwerpunkt dieser Suche. "
+    "Verwende die Suchen nur für den Schwerpunkt in fokus, auch wenn der master_prompt weitere Quellen nennt; "
+    "diese kommen in den nächsten Suchen dran und sind keine Lücke. Nennt der suchauftrag selbst eine Quelle, geht er vor. "
     "bereich nennt, welche Scores ich sehen will und welche meiner Bewertungen als Vorbild dienen. Schreibe Schweizer Hochdeutsch."
 )
 

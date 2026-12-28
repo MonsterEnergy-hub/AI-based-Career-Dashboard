@@ -135,7 +135,7 @@ def _store_found(db: Session, found: list[dict], *, source: str, provider: str |
     return ids, len(known)
 
 
-def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: str) -> str:
+def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: str, focus: str, following: str) -> str:
     """Kurze Trefferliste für den Chat, damit Rückfragen sich darauf beziehen können."""
     lines = ["Neu gefunden:" if ids else "Keine neuen Stellen gefunden."]
     for job in (db.get(Job, job_id) for job_id in ids):
@@ -144,6 +144,7 @@ def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: 
         lines.append(f"{hidden} ausserhalb deines Score-Bereichs, eingeklappt.")
     if known:
         lines.append(f"{known} bereits gezeigte ausgeblendet.")
+    lines.append(f"Schwerpunkt: {focus}. Nächste Suche: {following}.")
     return "\n".join(lines + ([note] if note else []))
 
 
@@ -211,6 +212,7 @@ async def search_jobs(data: JobSearchInput, db: Session = Depends(get_db)):
         row for row in summary_context["bewertete_stellen"]
         if bounds["rating_min"] <= (row.get("persoenlich_1_5") or 0) <= bounds["rating_max"]]
     memory = search_memory.load(_profile(db))
+    focus = search_memory.focus(memory)
     payload = _sanitize({"suchauftrag": data.query, **search_memory.for_prompt(memory), "profil_kurzfassung": summary_context,
                          "bereich": {"score": f"{bounds['score_min']} bis {bounds['score_max']} von 10",
                                      "vorbild_bewertungen": f"{bounds['rating_min']} bis {bounds['rating_max']} von 5"},
@@ -246,7 +248,7 @@ async def search_jobs(data: JobSearchInput, db: Session = Depends(get_db)):
     direct_ids, direct_known = _store_found(db, direct, source="Firmenseite", provider=None, model=None)
     ids += direct_ids
     known += hidden_known + direct_known
-    summary = _search_summary(db, ids, known, len(hidden_ids), note)
+    summary = _search_summary(db, ids, known, len(hidden_ids), note, focus, search_memory.focus(memory))
     if conversation is not None:
         _remember(conversation, f"Stellensuche: {data.query}", summary, data.provider, data.model)
         db.commit()
