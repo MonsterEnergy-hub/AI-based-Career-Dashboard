@@ -50,3 +50,4 @@
 @media(max-width:640px){.intro-forms{grid-template-columns:1fr}.invite-track{height:62px}.invite-banner{max-width:82%}}
 @media(prefers-reduced-motion:reduce){.ikigai-card.invite,.invite-banner{animation:none}}
 .ticker-row h2 .info-title,.ticker-row h2 .info-title:hover{border:0;background:none;padding:0;flex:none;font:inherit}
+.dash-dialog.welcome{width:min(680px,calc(100% - 32px));padding:28px}.welcome h2{margin:0 0 12px;font-size:26px;line-height:1.25}.welcome>p{font-size:16px;line-height:1.65}.welcome h3{margin:20px 0 12px}.welcome-later{flex:1 1 260px;font-size:13px;color:#56645b}

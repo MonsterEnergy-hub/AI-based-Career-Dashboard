@@ -9,6 +9,7 @@ import LifeTicker from "./life-ticker";
 import PromptPanel from "./prompt-panel";
 import SearchRules from "./search-rules";
 import VersionB from "./version-b";
+import Welcome from "./welcome";
 import { errorText, json, type Application, type Job, type Profile, type ChatStatus, type Range } from "./types";
 import "./dashboard.css";
 
@@ -21,6 +22,7 @@ export default function Dashboard() {
   const [applications, setApplications] = useState<Application[]>([]);
   const [adding, setAdding] = useState(false);
   const [searchRequest, setSearchRequest] = useState(0);
+  const [connections, setConnections] = useState(0);
   const [editRequest, setEditRequest] = useState<{ kind: "search" | "general"; at: number }>({ kind: "search", at: 0 });
   const [range, setRange] = useState<Range>({ score_min: 1, score_max: 10, rating_min: 4, rating_max: 5 });
   const [chatStatus, setChatStatus] = useState<ChatStatus | null>(null);
@@ -85,6 +87,7 @@ export default function Dashboard() {
   }
 
   return <main className="dash">
+    <Welcome onConnected={() => setConnections((value) => value + 1)}/>
     <header className="dash-top"><h1>CareerOS</h1>
       <HeaderControls version={version} onVersion={changeVersion} onDeleteIkigai={deleteIkigai} onEditPrompt={() => openPrompt("search")} onTemplate={() => openPrompt("general")} onAddRule={() => { changeVersion("a"); setAdding(true); }}/>
     </header>
@@ -94,7 +97,7 @@ export default function Dashboard() {
       <IkigaiPanel ready={ready} profile={profile} terms={search.terms} location={search.location}/>
       <LifeTicker applications={applications} onMove={(item, status) => void move(item, status)}/>
       <div className="dash-columns">
-        <ChatPanel range={range} onStatus={setChatStatus} searchRequest={searchRequest} jobs={jobs} applications={applications} reloadJobs={async () => { await Promise.all([loadJobs(), loadProfile()]); }} reviewKey={String(reviewKey)} onCategory={(job, status) => void categorize(job, status)} onRate={(job, value) => void rate(job, value)}/>
+        <ChatPanel key={connections} range={range} onStatus={setChatStatus} searchRequest={searchRequest} jobs={jobs} applications={applications} reloadJobs={async () => { await Promise.all([loadJobs(), loadProfile()]); }} reviewKey={String(reviewKey)} onCategory={(job, status) => void categorize(job, status)} onRate={(job, value) => void rate(job, value)}/>
         <PromptPanel editRequest={editRequest} adding={adding} onAddingDone={() => setAdding(false)}/>
       </div>
     </>}

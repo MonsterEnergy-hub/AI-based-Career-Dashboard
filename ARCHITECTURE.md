@@ -84,3 +84,8 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - `app/services/master_prompts.py`: Die Prompts `search` und `cv` sind im Dashboard bearbeitbar und werden bei jeder Suche bzw. CV-Anpassung verwendet. Belegpflicht, Datenschutz und Ausgabeformat stehen fest im Code. `general` ist nur eine Kopiervorlage.
 - `app/services/seen_jobs.py`: Als gleiches Inserat gelten gleiche Adresse und gleicher Titel oder gleiche Firma, gleicher Titel und gleicher Ort innerhalb von 60 Tagen. Firmen und Titel werden nie als Ganzes gesperrt; ohne Ortsangabe gilt eine Stelle als neu.
 - `app/services/cv_stations.py`: Stationen werden als ganze Blöcke verschoben. Ist eine Kopfzeile nicht eindeutig, bleibt die Reihenfolge unverändert.
+
+## Erlaubnis je KI-Verbindung (28.12.2026)
+- `app/services/ai_consent.py` speichert im Datenordner (`ki-freigaben.json`), welche KI der Nutzer erlaubt hat. Ohne Erlaubnis startet weder Claude Code noch Codex, auch nicht zur Statusabfrage, und Schlüssel aus Umgebungsvariablen bleiben unbenutzt. Ein selbst eingegebener API-Schlüssel gilt als Erlaubnis.
+- `PUT` und `DELETE /api/providers/{id}/consent` erteilen und entziehen sie. Zurücksetzen der Einstellungen und Löschen aller Daten entziehen alle. Backups enthalten sie nicht.
+- `web/app/ai-connect.tsx` ist die gemeinsame Auswahl für Willkommensfenster, Fragebogen-Ende und `/ki-onboarding`. Ob das Fenster schon erschienen ist, merkt sich nur der Browser.

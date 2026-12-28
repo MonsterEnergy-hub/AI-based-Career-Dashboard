@@ -19,6 +19,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from app.services import ai_consent
+
 PROVIDER_ID = "codex"
 ALLOWED_TOOLS = {"WebSearch"}
 MAX_OUTPUT = 2_000_000
@@ -86,6 +88,8 @@ def _read_status() -> dict:
 
 def status(*, refresh: bool = False) -> dict:
     global _status_cache
+    if not ai_consent.allowed(PROVIDER_ID):
+        return {"installed": _binary() is not None, "connected": False, "message": ai_consent.NOT_ALLOWED}
     now = time.monotonic()
     if not refresh and _status_cache and now - _status_cache[0] < STATUS_TTL_SECONDS:
         return _status_cache[1]

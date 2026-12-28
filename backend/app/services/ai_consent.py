@@ -1,0 +1,51 @@
+"""Dauerhafte Erlaubnis je KI-Verbindung. Ohne ausdrückliches Ja wird keine KI verwendet.
+
+Eine vorhandene Anmeldung (Claude Code, Codex) oder ein Schlüssel in einer Umgebungsvariable
+zählt nicht als Erlaubnis. Sie gilt, bis der Nutzer die Verbindung trennt.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from app.core.config import settings
+
+NOT_ALLOWED = "Noch nicht verbunden. CareerOS verwendet diese KI erst, wenn du es erlaubst."
+
+
+def _path() -> Path:
+    return settings.data_dir / "ki-freigaben.json"
+
+
+def _load() -> set[str]:
+    try:
+        rows = json.loads(_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    return {row for row in rows if isinstance(row, str)} if isinstance(rows, list) else set()
+
+
+def _save(providers: set[str]) -> None:
+    path = _path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(sorted(providers)), encoding="utf-8")
+    temporary.replace(path)
+
+
+def allowed(provider: str) -> bool:
+    return provider in _load()
+
+
+def allow(provider: str) -> None:
+    _save(_load() | {provider})
+
+
+def revoke(provider: str) -> None:
+    providers = _load()
+    if provider in providers:
+        _save(providers - {provider})
+
+
+def revoke_all() -> None:
+    _path().unlink(missing_ok=True)

@@ -3,7 +3,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from app.services import claude_code
+from app.services import ai_consent, claude_code
 from app.services.ai_providers import PROVIDERS, delete_api_key, provider_status, save_api_key, test_provider
 from app.services.job_evaluation import list_provider_models
 from app.services.ai_orchestrator import recommend_model
@@ -56,7 +56,21 @@ def connect_provider(provider: KeyProviderId, payload: ProviderKeyInput):
 @router.delete("/{provider}")
 def disconnect_provider(provider: KeyProviderId):
     delete_api_key(provider)
+    ai_consent.revoke(provider)
     return {"success": True, "message": "Lokale Verbindung entfernt."}
+
+
+@router.put("/{provider}/consent")
+async def allow_provider(provider: ProviderId):
+    """Der Nutzer erlaubt CareerOS ausdrücklich, diese KI zu verwenden. Es werden noch keine Inhalte gesendet."""
+    ai_consent.allow(provider)
+    return await test_provider(provider)
+
+
+@router.delete("/{provider}/consent")
+def revoke_provider(provider: ProviderId):
+    ai_consent.revoke(provider)
+    return {"success": True, "message": "Verbindung getrennt. CareerOS verwendet diese KI nicht mehr."}
 
 
 @router.post("/{provider}/test")

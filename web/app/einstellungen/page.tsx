@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, CheckCircle2, Download, ExternalLink, KeyRound, LoaderCircle, Plug, RotateCcw, ShieldCheck, Trash2, Unplug, Upload } from "lucide-react";
 import { API_BASE_URL, apiRequest } from "../../lib/api";
+import { WELCOME_SEEN } from "../dashboard/welcome";
 type Provider = { message?: string; id: string; name: string; connected: boolean; storage: string };
 type Feedback = { provider: string; message: string; success: boolean } | null;
 type ProviderActionResponse = { message: string; success: boolean };
@@ -22,9 +23,6 @@ export default function SettingsPage() {
   const [settingsBusy, setSettingsBusy] = useState(false);
   const [settingsMessage, setSettingsMessage] = useState("");
 
-  const subscription = providers.find((provider) => provider.id === "claude_code");
-  const chatgpt = providers.find((provider) => provider.id === "codex");
-
   async function refresh() {
     try {
       setProviders(await apiRequest<Provider[]>("/providers"));
@@ -33,14 +31,14 @@ export default function SettingsPage() {
   }
   useEffect(() => { void refresh(); }, []);
 
-  async function action(id: string, kind: "connect" | "test" | "disconnect") {
+  async function action(id: string, kind: "connect" | "test" | "disconnect" | "allow" | "revoke") {
     setBusy(id + kind); setFeedback(null); setError("");
     try {
-      const data = await apiRequest<ProviderActionResponse>(`/providers/${id}${kind === "test" ? "/test" : ""}`, {
-        method: kind === "connect" ? "PUT" : kind === "disconnect" ? "DELETE" : "POST",
+      const data = await apiRequest<ProviderActionResponse>(`/providers/${id}${kind === "test" ? "/test" : kind === "allow" || kind === "revoke" ? "/consent" : ""}`, {
+        method: kind === "connect" || kind === "allow" ? "PUT" : kind === "test" ? "POST" : "DELETE",
         headers: { "Content-Type": "application/json" },
         ...(kind === "connect" ? { body: JSON.stringify({ api_key: keys[id] ?? "" }) } : {}),
-      }, { errorMessage: "Aktion fehlgeschlagen." });
+      }, { timeoutMs: 25_000, errorMessage: "Aktion fehlgeschlagen." });
       setFeedback({ provider: id, message: data.message, success: data.success });
       setVerified((current) => ({ ...current, [id]: kind === "test" ? data.success : false }));
       if (kind === "connect") setKeys((current) => ({ ...current, [id]: "" }));
@@ -111,6 +109,7 @@ export default function SettingsPage() {
         body: JSON.stringify({ confirmation: deleteConfirmation }),
       });
       setDataMessage(result.message); setDeleteConfirmation("");
+      try { localStorage.removeItem(WELCOME_SEEN); } catch { /* nur Komfort */ }
       await refresh();
     } catch (err) { setError(err instanceof Error ? err.message : "Löschung fehlgeschlagen."); }
     finally { setDataBusy(""); }
@@ -120,20 +119,22 @@ export default function SettingsPage() {
     <Link href="/" className="back-link"><ArrowLeft size={16}/> Zurück zum Dashboard</Link>
     <div className="profile-intro"><span className="eyebrow">PERSÖNLICHE KONFIGURATION</span><h1>Einstellungen</h1><p>Verwalte deine KI-Verbindungen, prüfe die Erreichbarkeit und passe die lokale Konfiguration an. Die Schlüssel werden im Betriebssystem-Schlüsselbund gespeichert.</p></div>
     <div className="provider-actions" style={{ marginBottom: 20 }}><Link className="secondary-button" href="/einstellungen/wissen"><BookOpen size={15}/> Master-Wissen & KI-Gremium verwalten</Link><Link className="secondary-button" href="/einstellungen/ki-verbrauch">KI-Verbrauch & Effizienz</Link></div>
-    <section className="provider-setting-card" style={{ marginBottom: 20 }}>
-      <div className="provider-setting-top"><div className="provider-logo">C</div><div className="provider-setting-info"><h2>Mit Claude verbinden</h2><p>Nutzt dein Claude-Abo. Keine Zusatzkosten, nur für deine persönliche Nutzung.</p></div><span className={subscription?.connected ? "provider-state connected" : "provider-state"}>{subscription?.connected ? "Verbunden" : "Nicht verbunden"}</span></div>
-      <p className="provider-storage">{subscription?.message ?? "Status wird geladen …"}</p>
-      {!subscription?.connected && <details className="provider-storage"><summary>So richtest du es ein</summary><p>1. Claude Code installieren. 2. Im Terminal «claude auth login» ausführen und mit deinem Claude-Konto anmelden. 3. Hier prüfen.</p></details>}
-      <div className="provider-actions"><button className="secondary-button" disabled={busy === "claude_codetest"} onClick={() => void action("claude_code", "test")}><Plug size={14}/> Verbindung prüfen</button></div>
-      {feedback?.provider === "claude_code" && <p className={feedback.success ? "status-success provider-feedback" : "status-error provider-feedback"}>{feedback.message}</p>}
-    </section>
-    <section className="provider-setting-card" style={{ marginBottom: 20 }}>
-      <div className="provider-setting-top"><div className="provider-logo">O</div><div className="provider-setting-info"><h2>Mit ChatGPT verbinden</h2><p>Nutzt dein ChatGPT-Abo für Chat und Stellensuche. Keine Zusatzkosten, nur für deine persönliche Nutzung.</p></div><span className={chatgpt?.connected ? "provider-state connected" : "provider-state"}>{chatgpt?.connected ? "Verbunden" : "Nicht verbunden"}</span></div>
-      <p className="provider-storage">{chatgpt?.message ?? "Status wird geladen …"}</p>
-      {!chatgpt?.connected && <details className="provider-storage"><summary>So richtest du es ein</summary><p>1. Codex CLI installieren. 2. Im Terminal «codex login» ausführen und «Sign in with ChatGPT» wählen. 3. Hier prüfen.</p></details>}
-      <div className="provider-actions"><button className="secondary-button" disabled={busy === "codextest"} onClick={() => void action("codex", "test")}><Plug size={14}/> Verbindung prüfen</button></div>
-      {feedback?.provider === "codex" && <p className={feedback.success ? "status-success provider-feedback" : "status-error provider-feedback"}>{feedback.message}</p>}
-    </section>
+    {[
+      { id: "claude_code", logo: "C", name: "Mit Claude verbinden", detail: "Nutzt dein Claude-Abo. Keine Zusatzkosten, nur für deine persönliche Nutzung.", setup: "1. Claude Code installieren. 2. Im Terminal «claude auth login» ausführen und mit deinem Claude-Konto anmelden. 3. Hier verbinden." },
+      { id: "codex", logo: "O", name: "Mit ChatGPT verbinden", detail: "Nutzt dein ChatGPT-Abo für Chat und Stellensuche. Keine Zusatzkosten, nur für deine persönliche Nutzung.", setup: "1. Codex CLI installieren. 2. Im Terminal «codex login» ausführen und «Sign in with ChatGPT» wählen. 3. Hier verbinden." },
+    ].map((item) => {
+      const provider = providers.find((entry) => entry.id === item.id);
+      const isBusy = busy.startsWith(item.id);
+      return <section className="provider-setting-card" style={{ marginBottom: 20 }} key={item.id}>
+        <div className="provider-setting-top"><div className="provider-logo">{item.logo}</div><div className="provider-setting-info"><h2>{item.name}</h2><p>{item.detail}</p></div><span className={provider?.connected ? "provider-state connected" : "provider-state"}>{provider?.connected ? "Verbunden" : "Nicht verbunden"}</span></div>
+        <p className="provider-storage">{provider?.message ?? "Status wird geladen …"}</p>
+        {!provider?.connected && <details className="provider-storage"><summary>So richtest du es ein</summary><p>{item.setup}</p></details>}
+        <div className="provider-actions">{provider?.connected
+          ? <><button className="secondary-button" disabled={isBusy} onClick={() => void action(item.id, "test")}><Plug size={14}/> Verbindung prüfen</button><button className="secondary-button" disabled={isBusy} onClick={() => void action(item.id, "revoke")}><Unplug size={14}/> Trennen</button></>
+          : <button className="primary-button" disabled={isBusy} onClick={() => void action(item.id, "allow")}><Plug size={14}/> Erlauben und verbinden</button>}</div>
+        {feedback?.provider === item.id && <p className={feedback.success ? "status-success provider-feedback" : "status-error provider-feedback"} role="status">{feedback.message}</p>}
+      </section>;
+    })}
     <div className="provider-settings">
       {[
         { id: "openai", name: "OpenAI", detail: "GPT-Modelle für Analyse, Strukturierung und Recherche.", appUrl: "https://chatgpt.com/", keyUrl: "https://platform.openai.com/api-keys", appLabel: "ChatGPT öffnen" },
@@ -146,7 +147,7 @@ export default function SettingsPage() {
           <div className="provider-setting-top"><div className="provider-logo">{item.name === "OpenAI" ? "O" : item.id === "anthropic" ? "C" : "G"}</div><div className="provider-setting-info"><h2>{item.name}</h2><p>{item.detail}</p></div><span className={provider?.connected ? "provider-state connected" : "provider-state"}>{provider?.connected ? verified[item.id] ? "Verbindung geprüft" : "Schlüssel hinterlegt" : "Nicht verbunden"}</span></div>
           <div className="provider-card-links"><a className="secondary-button" href={item.appUrl} target="_blank" rel="noreferrer"><ExternalLink size={14}/> {item.appLabel}</a><a href={item.keyUrl} target="_blank" rel="noreferrer">API-Zugang erstellen <ExternalLink size={12}/></a></div>
           <label className="provider-key-label">API-Schlüssel<input type="password" autoComplete="off" value={keys[item.id] ?? ""} onChange={(e) => setKeys((current) => ({ ...current, [item.id]: e.target.value }))} placeholder={provider?.connected ? "Neuen Schlüssel eingeben, um ihn zu ersetzen" : "API-Schlüssel hier einfügen"} /></label>
-          <div className="provider-actions"><button className="primary-button" disabled={isBusy || (keys[item.id] ?? "").length < 12} onClick={() => void action(item.id, "connect")}>{isBusy ? <LoaderCircle size={15} className="spin"/> : <KeyRound size={15}/>} Sicher verbinden</button>{provider?.connected && <><button className="secondary-button" disabled={isBusy} onClick={() => void action(item.id, "test")}><Plug size={14}/> Verbindung testen</button><button className="secondary-button" disabled={isBusy} onClick={() => void action(item.id, "disconnect")}><Unplug size={14}/> Trennen</button></>}</div>
+          <div className="provider-actions"><button className="primary-button" disabled={isBusy || (keys[item.id] ?? "").length < 12} onClick={() => void action(item.id, "connect")}>{isBusy ? <LoaderCircle size={15} className="spin"/> : <KeyRound size={15}/>} Sicher verbinden</button>{provider?.connected && <><button className="secondary-button" disabled={isBusy} onClick={() => void action(item.id, "test")}><Plug size={14}/> Verbindung testen</button><button className="secondary-button" disabled={isBusy} onClick={() => void action(item.id, "disconnect")}><Unplug size={14}/> Trennen</button></>}{provider && !provider.connected && provider.storage === "Umgebungsvariable" && <button className="secondary-button" disabled={isBusy} onClick={() => void action(item.id, "allow")}><Plug size={14}/> Gefundenen Schlüssel erlauben</button>}</div>
           {feedback?.provider === item.id && <p className={feedback.success ? "status-success provider-feedback" : "status-error provider-feedback"}>{feedback.success && <CheckCircle2 size={14}/>} {feedback.message}</p>}
           {provider?.connected && <p className="provider-storage"><ShieldCheck size={13}/> Gespeichert in: {provider.storage}</p>}
         </section>;

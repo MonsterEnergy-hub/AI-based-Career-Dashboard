@@ -1,0 +1,31 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import AiConnect from "../ai-connect";
+
+export const WELCOME_SEEN = "careeros-welcome-seen";
+
+/** Erscheint einmal beim ersten Öffnen. Auch «Später» gilt als gesehen. */
+export default function Welcome({ onConnected }: { onConnected: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() => {
+    try { if (localStorage.getItem(WELCOME_SEEN)) return; } catch { return; }
+    if (!dialog.current?.open) dialog.current?.showModal();
+  }, []);
+  function remember() {
+    try { localStorage.setItem(WELCOME_SEEN, "1"); } catch { /* dann erscheint es nochmals */ }
+  }
+
+  return <dialog ref={dialog} className="dash-dialog welcome" aria-labelledby="welcome-title" onClose={remember}>
+    <h2 id="welcome-title">Schön, dass du da bist.</h2>
+    <p>Du suchst nicht irgendeinen Job, sondern den, der zu dir passt, und genau dabei hilft dir CareerOS. Erzähl in deinem Tempo, was dir wichtig ist und was du gut kannst. Daraus werden Suchbegriffe, und eine KI deiner Wahl findet Stellen und erklärt dir, warum sie passen könnten. CareerOS kennt nur, was du selbst eingibst oder hochlädst, und dein Profil geht erst nach deinem Ja an die KI. Was daraus wird, entscheidest immer du.</p>
+    <h3>Mit welcher KI möchtest du dich verbinden?</h3>
+    <AiConnect onConnected={() => { setConnected(true); onConnected(); }}/>
+    <form method="dialog" className="button-row">
+      {!connected && <span className="welcome-later">Du kannst das am Ende des Fragebogens oder in den Einstellungen nachholen.</span>}
+      <button type="submit" className={connected ? "dash-primary" : undefined}>{connected ? "Los geht’s" : "Später"}</button>
+    </form>
+  </dialog>;
+}

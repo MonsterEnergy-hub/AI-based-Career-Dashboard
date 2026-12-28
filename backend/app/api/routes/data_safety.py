@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
+from app.services import ai_consent
 from app.services.data_safety import create_backup, create_export, delete_all_local_data, restore_backup
 from app.services.ai_providers import delete_api_key
 
@@ -74,6 +75,7 @@ def delete_all_data(payload: DeleteConfirmation):
     if payload.confirmation != "ALLE DATEN LÖSCHEN":
         raise HTTPException(status_code=400, detail='Bitte exakt "ALLE DATEN LÖSCHEN" zur Bestätigung eingeben.')
     delete_all_local_data()
+    ai_consent.revoke_all()
     for provider in ("openai", "anthropic", "gemini"):
         delete_api_key(provider)
     return {"success": True, "message": "Lokale CareerOS-Daten, Dokumente und Schlüsselbund-Einträge wurden gelöscht. Schlüssel aus Umgebungsvariablen bleiben davon unberührt."}

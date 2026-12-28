@@ -5,6 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
+from app.services import ai_consent
 from app.services.ai_providers import delete_api_key, provider_status
 from app.services.master_knowledge import reset_master_knowledge_settings
 
@@ -21,6 +22,7 @@ def reset_settings(payload: ResetSettingsInput, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail='Bitte exakt "EINSTELLUNGEN ZURÜCKSETZEN" bestätigen.')
 
     reset_master_knowledge_settings(db)
+    ai_consent.revoke_all()
     failed_keyring_providers = []
     for provider in ("openai", "anthropic", "gemini"):
         if not delete_api_key(provider):

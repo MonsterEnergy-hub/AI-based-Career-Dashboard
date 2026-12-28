@@ -6,7 +6,7 @@ from typing import Any
 
 import httpx
 
-from app.services import claude_code, codex
+from app.services import ai_consent, claude_code, codex
 
 PROVIDERS = {
     "openai": {"label": "OpenAI", "env": "OPENAI_API_KEY", "url": "https://api.openai.com/v1/models"},
@@ -36,7 +36,10 @@ def get_api_key(provider: str) -> str | None:
             stored = backend.get_password(_service_name(), provider)
         except Exception:
             stored = None
-    return stored or os.getenv(PROVIDERS[provider]["env"])
+    if stored:
+        return stored
+    # Ein Schlüssel aus der Umgebung kann für ein anderes Programm gedacht sein.
+    return os.getenv(PROVIDERS[provider]["env"]) if ai_consent.allowed(provider) else None
 
 
 def save_api_key(provider: str, api_key: str) -> None:
@@ -93,7 +96,7 @@ def provider_status() -> list[dict[str, Any]]:
         statuses.append({
             "id": provider,
             "name": config["label"],
-            "connected": key_from_keyring or env_key,
+            "connected": key_from_keyring or (env_key and ai_consent.allowed(provider)),
             "storage": (
                 "Betriebssystem-Schlüsselbund" if key_from_keyring
                 else "Umgebungsvariable" if env_key

@@ -104,7 +104,9 @@ Die neun Effizienzpunkte werden mit folgenden Schutzmechanismen umgesetzt und ge
 - [ ] Vier Ikigai-Felder ausfüllen und speichern; sie müssen im Profil unter `ikigai` lokal erhalten bleiben.
 - [ ] Prüfen, dass Ikigai-Fragen als Reflexion und nicht als Diagnose/Eignungstest beschrieben werden.
 - [ ] Nach erfolgreichem Abschluss direkt auf der KI-Onboarding-Seite landen.
-- [ ] ChatGPT-, Claude- und Gemini-Links öffnen den jeweiligen Browserdienst. Sie dürfen nicht als bereits mit CareerOS verbunden dargestellt werden.
+- [ ] Beim ersten Öffnen erscheint das Willkommensfenster genau einmal. Nach «Später» bietet der abgeschlossene Ikigai-Fragebogen die Verbindung nochmals an.
+- [ ] Trotz angemeldetem Claude Code oder Codex steht vor «Ja, verbinden» überall «Nicht verbunden». Nach «Trennen» ebenso.
+- [ ] ChatGPT-, Claude- und Gemini-Links in den Einstellungen öffnen den jeweiligen Browserdienst. Sie dürfen nicht als bereits mit CareerOS verbunden dargestellt werden.
 - [ ] API-Schlüssel über den lokalen Schlüsselbund verbinden und Verbindungstest ausführen; ein gespeicherter, aber ungeprüfter Schlüssel muss anders bezeichnet sein als eine erfolgreich getestete Verbindung.
 - [ ] Auf Dashboard und Unterseiten den Einstellungen-Zugang oben rechts öffnen.
 - [ ] Text im Master-Wissen per Tastatur, Zwischenablage-Schaltfläche und Datei-Upload hinzufügen; Zeichenzahl, Status und Datenschutz-Hinweis prüfen.

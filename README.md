@@ -8,6 +8,7 @@ Kennst du das? Zwölf offene Tabs, drei Lebenslauf-Versionen, und bei wem wollte
 
 ## Was du davon hast
 
+- **Du entscheidest beim ersten Öffnen, welche KI mitmacht.** Ein kurzes Willkommensfenster erklärt CareerOS und fragt, ob du dich mit Claude, ChatGPT oder Gemini verbinden möchtest. Klickst du auf «Später», kommt die Frage nach dem Ikigai-Fragebogen nochmals, und in den Einstellungen geht es jederzeit. Gemini braucht einen eigenen API-Schlüssel und kann keine Stellen suchen.
 - **Du weisst, wonach du suchst.** 50 Fragen führen dich zu deinem Ikigai und zu Suchbegriffen, die du direkt auf LinkedIn, Indeed oder jobs.ch verwendest.
 - **Du siehst immer den nächsten Schritt.** Unter den beiden Skalen steht genau eine Aufgabe: Ikigai ausfüllen, Profil freigeben, Abo verbinden oder suchen.
 - **Du wirst abgeholt.** Solange dein Ikigai fehlt, lädt der Block mit Puls und Banner zum Ausfüllen ein. Ein kurzes Startfenster sagt, was Ikigai ist und was nicht. Heute gibt es die Langform mit 50 Fragen, eine Kurzform folgt. Das ⓘ neben den Überschriften erklärt, was ein Bereich ist und wo du ihn änderst.
@@ -133,7 +134,7 @@ CareerOS ist gratis. Für die KI-Funktionen nutzt es dein bezahltes Claude-Abo (
 
 ## Deine Daten gehören dir
 
-Profil, Lebenslauf und Bewerbungen liegen auf deinem Computer (Mac: `~/Library/Application Support/CareerOS`, Windows: `%LOCALAPPDATA%\CareerOS\CareerOS`). An die KI geht nur etwas, wenn du eine KI-Funktion startest. Erkannte persönliche Angaben werden vorher ersetzt, und dein Profil geht erst mit, wenn du es geprüft und freigegeben hast. Die Freigabe gilt, bis sich die Kurzfassung ändert. Die Erkennung findet nicht alles, deshalb lohnt sich dein Blick auf die Vorschau.
+Profil, Lebenslauf und Bewerbungen liegen auf deinem Computer (Mac: `~/Library/Application Support/CareerOS`, Windows: `%LOCALAPPDATA%\CareerOS\CareerOS`). CareerOS verwendet eine KI erst, wenn du die Verbindung ausdrücklich erlaubt hast, auch wenn Claude Code oder Codex auf deinem Computer schon angemeldet ist. In den Einstellungen trennst du sie jederzeit. An die KI geht nur etwas, wenn du eine KI-Funktion startest. Erkannte persönliche Angaben werden vorher ersetzt, und dein Profil geht erst mit, wenn du es geprüft und freigegeben hast. Die Freigabe gilt, bis sich die Kurzfassung ändert. Die Erkennung findet nicht alles, deshalb lohnt sich dein Blick auf die Vorschau.
 
 ## Ehrlich gesagt
 

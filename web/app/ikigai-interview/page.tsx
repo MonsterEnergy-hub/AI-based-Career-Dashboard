@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, LoaderCircle, Save, Sparkles, ShieldCheck } from "lucide-react";
 import { apiRequest } from "../../lib/api";
+import AiConnect from "../ai-connect";
 import "./ikigai-interview.css";
 import { demographics, questions } from "../../lib/ikigai-questions";
 
@@ -80,6 +81,8 @@ export default function IkigaiInterviewPage() {
   const [synthesisBusy, setSynthesisBusy] = useState(false);
   const [synthesisError, setSynthesisError] = useState("");
   const [pausing, setPausing] = useState(false);
+  const [connected, setConnected] = useState<string[] | null>(null);
+  const [connections, setConnections] = useState(0);
 
   // Nach 45 Sekunden ohne Eingabe kurz Mut machen, statt zu drängen.
   useEffect(() => {
@@ -109,7 +112,13 @@ export default function IkigaiInterviewPage() {
     apiRequest<{ models: string[]; recommendation?: { model?: string | null } }>(`/providers/${provider}/models`)
       .then((data) => { setModels(data.models ?? []); setModel(data.recommendation?.model ?? data.models?.[0] ?? ""); })
       .catch(() => setModels([]));
-  }, [provider]);
+  }, [provider, connections]);
+
+  useEffect(() => {
+    apiRequest<{ id: string; connected: boolean }[]>("/providers", {}, { timeoutMs: 25_000 })
+      .then((rows) => setConnected(rows.filter((row) => row.connected).map((row) => row.id)))
+      .catch(() => setConnected(null));
+  }, [connections]);
 
   const answeredCount = useMemo(() => Object.values(answers).filter((v) => v.trim()).length, [answers]);
   const progress = step < 0 ? 0 : Math.round(((step + 1) / questions.length) * 100);
@@ -245,6 +254,13 @@ export default function IkigaiInterviewPage() {
         {step >= 0 && <div className="ikigai-footer-nav"><button type="button" onClick={() => setStep(0)} disabled={saving}>Zur ersten Frage</button><span>Du kannst Antworten jederzeit über Zurück ändern.</span><button type="button" onClick={() => setStep(questions.length - 1)} disabled={saving}>Zur letzten Frage</button></div>}
       </>}
     </section>
+
+    {profile?.ikigai?.interview?.completed && connected && (!connected.length || connections > 0) && <section className="ikigai-panel ikigai-synthesis-panel">
+      <span className="ikigai-kicker">GESCHAFFT · NÄCHSTER SCHRITT</span>
+      <h2 className="ikigai-synthesis-title">Mit welcher KI möchtest du dich verbinden?</h2>
+      <p>Deine Antworten sind gespeichert. Für die Auswertung unten brauchst du Claude oder Gemini. ChatGPT hilft dir bei Chat und Stellensuche. Du kannst das auch später in den Einstellungen nachholen.</p>
+      <AiConnect onConnected={(id) => { setConnections((value) => value + 1); if (id !== "codex") setProvider(id); }}/>
+    </section>}
 
     {profile?.ikigai?.interview?.completed && <section className="ikigai-panel ikigai-synthesis-panel">
       <span className="ikigai-kicker">NÄCHSTER SCHRITT · KI-SYNTHESE</span>

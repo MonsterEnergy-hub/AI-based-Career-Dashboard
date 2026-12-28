@@ -4,6 +4,16 @@ import pytest
 
 from app.db.session import get_db
 from app.main import app
+from app.services import ai_consent
+
+
+@pytest.fixture(autouse=True)
+def isolated_ai_consent(monkeypatch, tmp_path_factory):
+    """Nie die echte Freigabedatei anfassen; bestehende Tests laufen mit erlaubten Verbindungen."""
+    path = tmp_path_factory.mktemp("freigaben") / "ki-freigaben.json"
+    monkeypatch.setattr(ai_consent, "_path", lambda: path)
+    for provider in ("claude_code", "codex", "openai", "anthropic", "gemini"):
+        ai_consent.allow(provider)
 
 
 @pytest.fixture(autouse=True)
