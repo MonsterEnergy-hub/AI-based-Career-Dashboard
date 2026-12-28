@@ -1707,7 +1707,8 @@
  "Interessen": "Interests",
  "Werte": "Values",
  "Frühere Antworten aus dem Karriereprofil": "Earlier answers from the career profile",
- "Region, Ausbildung, Berufserfahrung und Sprachen nehmen wir aus deinem": "We take region, education, work experience and languages from your",
- ", soweit sie dort stehen.": ", where you have entered them.",
- "Alle Angaben sind freiwillig. Die Region brauchen wir für die Stellensuche.": "All details are optional. We need the region for the job search."
+ "Alle Angaben sind freiwillig. Die Region brauchen wir für die Stellensuche.": "All details are optional. We need the region for the job search.",
+ "Was schon in deinem Karriereprofil steht, ist ausgefüllt. Was du hier änderst, gilt auch dort.": "What is already in your career profile is filled in. What you change here also applies there.",
+ "Eine Angabe pro Zeile, z. B. Bachelor, Muster Hochschule, 2020": "One entry per line, e.g. Bachelor, Sample University, 2020",
+ "Eine Station pro Zeile, z. B. Projektleitung, Beispiel AG, 2021–2024": "One position per line, e.g. Project lead, Sample Ltd, 2021–2024"
 }

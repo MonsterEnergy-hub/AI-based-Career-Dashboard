@@ -100,7 +100,7 @@ Die neun Effizienzpunkte werden mit folgenden Schutzmechanismen umgesetzt und ge
 
 ### G. CareerOS UX-Redesign, Karriereprofil und Einstellungen
 - [ ] Karriereprofil mit neuen und bereits vorhandenen Daten öffnen und speichern; vorhandene Stationen behalten Firma und Zeitraum, das Ikigai bleibt unverändert.
-- [ ] Region, Ausbildung, Erfahrung und Sprachen im Profil eintragen; der Ikigai-Fragebogen darf sie nicht nochmals fragen.
+- [ ] Region, Ausbildung, Erfahrung und Sprachen im Profil eintragen; der Ikigai-Fragebogen muss sie ausgefüllt zeigen, und Änderungen dort müssen im Profil stehen.
 - [ ] Ikigai: Kurzform abschliessen, zur Langform wechseln und zurück. Die Antworten beider Formen und eine vorhandene Auswertung bleiben erhalten.
 - [ ] Prüfen, dass Ikigai-Fragen als Reflexion und nicht als Diagnose/Eignungstest beschrieben werden.
 - [ ] Nach erfolgreichem Abschluss direkt auf der KI-Onboarding-Seite landen.
@@ -149,3 +149,4 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 - Automatisch: `test_automatic_reading_needs_the_standing_permission` in `backend/tests/test_profile_import.py`.
 - Von Hand: Beide Möglichkeiten unter Einstellungen wählen, je eine Datei hochladen. Bei «Nur ausgewählte» darf kein KI-Aufruf entstehen. Bei «Alles automatisch» lässt sich das Warten abbrechen.
 - Von Hand: Profil-Vorschau im Chat ansehen, bevor du sie freigibst. Stehen alle Angaben mit verständlicher Überschrift da, auch bei «Nur Ikigai, ohne Lebenslauf»?
+- Von Hand: Skill installieren und mit `/careeros:careeros` starten. Kommt zuerst nur die Wahl Kurzform oder Langform, danach Region, Ausbildung, Berufserfahrung und Sprachen?

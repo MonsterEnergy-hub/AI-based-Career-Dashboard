@@ -20,3 +20,4 @@
 .ikigai-forms button:focus-visible,.ikigai-choose button:focus-visible,.ikigai-options label:focus-within,.ikigai-own input:focus-visible{outline:3px solid #8fb39c;outline-offset:2px}
 @media(max-width:650px){.ikigai-choose,.ikigai-options{grid-template-columns:1fr}.ikigai-forms{display:flex}.ikigai-forms button{flex:1;padding:0 8px}}
 .ikigai-deepen button{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#273a34;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}.ikigai-deepen button:focus-visible{outline:3px solid #8fb39c;outline-offset:2px}
+.ikigai-context-grid textarea{min-height:84px;border:1px solid #dcded8;background:#fbfbf8;padding:10px 12px;font:inherit;font-size:13px;line-height:1.5;resize:vertical;outline:none}.ikigai-context-grid textarea:focus{border-color:#8d765a;box-shadow:0 0 0 3px #8d765a1a}.ikigai-context-grid{align-items:start}

@@ -4,8 +4,8 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, LoaderCircle, Save } from "lucide-react";
 import { apiRequest } from "../../lib/api";
+import { commas, lines, names, split, stations, type Entry } from "../../lib/profile-entries";
 
-type Entry = string | Record<string, unknown>;
 type Assessment = { dimension?: string; value?: number };
 type Profile = {
   full_name?: string | null; professional_summary?: string | null; work_history?: Entry[]; education?: Entry[]; skills?: Entry[]; languages?: Entry[];
@@ -23,20 +23,6 @@ const PRIORITIES = [
   { key: "autonomy", label: "Selbstständigkeit und Gestaltungsspielraum" }, { key: "collaboration", label: "Zusammenarbeit im Team" },
   { key: "learning", label: "Lernen und Entwicklung" }, { key: "stability", label: "Planbarkeit und Stabilität" }, { key: "impact", label: "Sichtbarer Beitrag und Wirkung" },
 ];
-
-/** Eine Zeile pro Eintrag, gleich zusammengesetzt wie im Programmkern (profile_import.text_of). */
-const show = (entry: Entry) => {
-  if (typeof entry === "string") return entry.replace(/\s+/g, " ").trim();
-  const name = [entry.title ?? entry.qualification ?? entry.name, entry.employer ?? entry.institution].filter(Boolean).join(", ");
-  return String(entry.description || (entry.period ? `${name} (${entry.period})` : name)).replace(/\s+/g, " ").trim();
-};
-const lines = (entries: Entry[] = []) => entries.map(show).filter(Boolean).join("\n");
-const commas = (entries: Entry[] = []) => entries.map(show).filter(Boolean).join(", ");
-const split = (text: string, by: RegExp = /[,;\n]/) => text.split(by).map((item) => item.trim()).filter(Boolean);
-/** Unveränderte Einträge behalten ihre Einzelheiten, etwa Firma und Zeitraum aus dem Lebenslauf. */
-const merge = (parts: string[], before: Entry[] = []): Entry[] => parts.map((part) => before.find((entry) => show(entry) === part) ?? part);
-const stations = (text: string, before?: Entry[]) => merge(split(text, /\n/), before).map((entry) => typeof entry === "string" ? { description: entry } : entry);
-const names = (text: string, before: Entry[] = []) => text === commas(before) ? before : merge(split(text), before);
 
 export default function ProfilePage() {
   const [form, setForm] = useState<Form>(EMPTY);

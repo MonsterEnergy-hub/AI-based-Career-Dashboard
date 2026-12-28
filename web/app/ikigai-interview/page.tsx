@@ -7,6 +7,7 @@ import { apiRequest } from "../../lib/api";
 import { t } from "../../lib/i18n";
 import AiConnect from "../ai-connect";
 import "./ikigai-interview.css";
+import { commas, lines, names, stations, type Entry } from "../../lib/profile-entries";
 import { demographics, questions } from "../../lib/ikigai-questions";
 import { isAnswered, progressOf, readShortAnswers, shortQuestions, type Form, type ShortAnswer } from "../../lib/ikigai-short";
 import ShortQuestionFields from "./short-question";
@@ -61,12 +62,13 @@ type PreviewResponse = {
 type SynthesisResponse = { synthesis: SynthesisResult };
 
 const emptyAnswers = () => Object.fromEntries(questions.map((_, i) => ["q" + String(i + 1).padStart(2, "0"), ""])) as Record<string, string>;
-/** Was im Karriereprofil steht, fragt der Fragebogen nicht nochmals. */
-const inProfile = (profile: Profile | null, key: string) => {
-  const value = { region: profile?.preferences?.location, education_context: profile?.education, experience_context: profile?.work_history, languages_context: profile?.languages }[key];
-  return Array.isArray(value) ? value.length > 0 : Boolean(value);
-};
-const SHORT_CONTEXT = ["region", "current_situation", "experience_context"];
+/** Diese Angaben gehören dem Karriereprofil. Der Fragebogen zeigt und ändert dieselben Daten. */
+const fromProfile = (profile: Profile | null): Record<string, string> => Object.fromEntries(Object.entries({
+  region: String(profile?.preferences?.location ?? ""), education_context: lines(profile?.education as Entry[]),
+  experience_context: lines(profile?.work_history as Entry[]), languages_context: commas(profile?.languages as Entry[]),
+}).filter(([, value]) => value));
+const MULTILINE = ["education_context", "experience_context"];
+const SHORT_CONTEXT = ["region", "current_situation", "education_context", "experience_context", "languages_context"];
 const FORMS: Record<Form, { name: string; detail: string }> = {
   short: { name: "Kurzform", detail: `${shortQuestions.length} Fragen zum Ankreuzen. Gut für den Einstieg, in wenigen Minuten gemacht.` },
   long: { name: "Langform", detail: `${questions.length} offene Fragen. Für ein genaueres Bild, in deinem Tempo und mit Pausen.` },
@@ -121,7 +123,7 @@ export default function IkigaiInterviewPage() {
       setProfile(data);
       setSynthesis(data?.ikigai?.synthesis?.result ?? null);
       const interview = data?.ikigai?.interview ?? {};
-      setContext({ ...(interview.demographics ?? {}) });
+      setContext({ ...(interview.demographics ?? {}), ...fromProfile(data) });
       setAnswers({ ...emptyAnswers(), ...(interview.answers ?? {}) });
       setShort(readShortAnswers(interview.short?.answers));
       const params = new URLSearchParams(window.location.search);
@@ -198,13 +200,13 @@ export default function IkigaiInterviewPage() {
     const payload = {
       full_name: profile?.full_name ?? null,
       professional_summary: profile?.professional_summary ?? null,
-      work_history: (profile?.work_history ?? []).map((item) => typeof item === "string" ? { description: item } : item),
-      education: (profile?.education ?? []).map((item) => typeof item === "string" ? { description: item } : item),
+      work_history: stations(context.experience_context ?? "", profile?.work_history as Entry[]),
+      education: stations(context.education_context ?? "", profile?.education as Entry[]),
       skills: profile?.skills ?? [],
-      languages: profile?.languages ?? [],
+      languages: names(context.languages_context ?? "", profile?.languages as Entry[]),
       interests: profile?.interests ?? [],
       values: profile?.values ?? [],
-      preferences: profile?.preferences ?? {},
+      preferences: { ...(profile?.preferences ?? {}), location: (context.region ?? "").trim() },
       ikigai: nextIkigai,
       likert_assessments: profile?.likert_assessments ?? [],
       change_note: final ? "Ikigai-Interview abgeschlossen" : "Ikigai-Interview Entwurf gespeichert",
@@ -298,9 +300,10 @@ export default function IkigaiInterviewPage() {
           <span className="ikigai-section-label">KONTEXT · FREIWILLIGE ANGABEN</span>
           <h2>Welche Rahmenbedingungen soll deine Karriereplanung berücksichtigen?</h2>
           <p>Diese Angaben helfen, Vorschläge realistisch einzuordnen. {form === "long" ? "Alter und Lebensumstände sind freiwillig." : "Alle Angaben sind freiwillig. Die Region brauchen wir für die Stellensuche."} Lass Felder leer, die du nicht teilen möchtest.</p>
-          {asked.some((item) => inProfile(profile, item.key)) && <p>Region, Ausbildung, Berufserfahrung und Sprachen nehmen wir aus deinem <Link href="/profil">Karriereprofil</Link>, soweit sie dort stehen.</p>}
+          <p>Was schon in deinem Karriereprofil steht, ist ausgefüllt. Was du hier änderst, gilt auch dort.</p>
           <div className="ikigai-context-grid">
-            {asked.filter((item) => !inProfile(profile, item.key)).map((item) => <label key={item.key}>{item.label}<input value={context[item.key] ?? ""} onChange={(e) => setContext((old) => ({ ...old, [item.key]: e.target.value }))} placeholder={item.placeholder}/></label>)}
+            {asked.map((item) => { const field = { value: context[item.key] ?? "", placeholder: item.placeholder, onChange: (e: { target: { value: string } }) => setContext((old) => ({ ...old, [item.key]: e.target.value })) };
+              return <label key={item.key}>{item.label}{MULTILINE.includes(item.key) ? <textarea rows={3} {...field}/> : <input {...field}/>}</label>; })}
           </div>
           <div className="ikigai-privacy-note">Deine Antworten bleiben zunächst in deinem lokalen CareerOS-Profil. Eine Übertragung an einen KI-Anbieter erfolgt nicht automatisch, sondern erst nach einer separaten Vorschau und deiner Freigabe.</div>
         </div> : form === "short" ? <div className="ikigai-question" key={currentShort.key}>

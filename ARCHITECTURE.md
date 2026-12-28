@@ -167,5 +167,10 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 
 ## Ein Karriereprofil (28.12.2026)
 - `/profil` ist das einzige Profilformular, `/karrierepfad` leitet dorthin. Es schickt kein `ikigai` mit; das gehört dem Fragebogen. Unveränderte Stationen behalten Firma, Titel und Zeitraum aus dem Lebenslauf.
-- Region, Ausbildung, Erfahrung und Sprachen werden nur einmal gefragt: Der Fragebogen blendet sie aus, wenn sie im Profil stehen, und die Auswertung nimmt dann die Angabe aus dem Profil. Umgekehrt füllt das Profil leere Felder aus dem Fragebogen vor.
+- Region, Ausbildung, Erfahrung und Sprachen gehören dem Profil. Fragebogen und Profilseite zeigen und speichern dieselben Daten (`web/lib/profile-entries.ts`); die Auswertung nimmt die Angabe aus dem Profil.
 - Die vier Ikigai-Antworten des alten Formulars (`what_i_love` usw.) bleiben gespeichert, stehen in der Ikigai-Detailansicht und gelten für die KI, solange der Fragebogen leer ist. Interessen, Werte und Arbeitsumfeld stehen neu in der Kurzfassung für Chat und Suche.
+
+## CareerOS als Claude-Skill (28.12.2026)
+- `.claude-plugin/marketplace.json` macht das Repository zum Marktplatz, `skill/` ist das Plugin. Es enthält nur Text: kein Programm, keine Hooks, keine Daten. CareerOS bleibt unabhängig davon.
+- `SKILL.md` steuert den Ablauf; Fragen, Kompass, Suche, Weiterbildung und Lebenslauf liegen daneben und werden erst bei Bedarf gelesen, damit wenig Tokens anfallen. `backend/tests/test_skill.py` hält Fragen und Master-Prompts mit dem Programm gleich.
+- Der persönliche Kompass entsteht erst nach einer Vorschau und liegt nur beim Nutzer, nie in diesem Repository.

@@ -57,7 +57,7 @@ Wenn das Dashboard geöffnet ist, für den Test nur synthetische Daten verwenden
 ## 3. Testaufgaben
 
 1. **Karriereprofil:** `http://127.0.0.1:3000/profil` öffnen, Beispieldaten eintragen und speichern. Seite neu laden: Alle Angaben müssen noch da sein.
-2. **Ikigai:** Den Fragebogen ausfüllen. Was schon im Karriereprofil steht, darf er nicht nochmals fragen. Prüfen, ob die Fragen verständlich sind und nicht wie ein Test oder eine Diagnose wirken.
+2. **Ikigai:** Den Fragebogen ausfüllen. Was schon im Karriereprofil steht, muss ausgefüllt sein. Prüfen, ob die Fragen verständlich sind und nicht wie ein Test oder eine Diagnose wirken.
 3. **KI-Links:** ChatGPT, Claude und Gemini öffnen. Browser-Link und technische CareerOS-API-Verbindung müssen klar unterschieden sein.
 4. **Verbindungsstatus:** Ohne echten API-Schlüssel prüfen, ob „Nicht verbunden“ verständlich ist. Für einen Reset-Test kann optional ein ausdrücklich ungültiger Testwert wie `ux-reset-test-key-123456` gespeichert werden. Die anschliessende API-Prüfung muss dann erwartungsgemäss fehlschlagen; es darf kein Status „Verbindung geprüft“ erscheinen. Niemals einen echten privaten Schlüssel mit uns teilen.
 5. **Text einfügen:** Unter Einstellungen → Master-Wissen einen synthetischen Beispieltext per Strg+V und über die Zwischenablage-Schaltfläche einfügen, ändern und speichern.

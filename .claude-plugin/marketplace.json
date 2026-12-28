@@ -1,0 +1,14 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "career-dashboard",
+  "description": "CareerOS als Claude-Skill: Ikigai-Gespräch, Stellensuche, Weiterbildungen und Lebenslauf im Chat.",
+  "owner": { "name": "MonsterEnergy-hub", "url": "https://github.com/MonsterEnergy-hub" },
+  "plugins": [
+    {
+      "name": "careeros",
+      "description": "Führt dich durch dein Ikigai und sucht danach Stellen, die zu dir passen.",
+      "source": "./skill",
+      "category": "productivity"
+    }
+  ]
+}
