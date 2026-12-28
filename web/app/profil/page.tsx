@@ -23,6 +23,8 @@ export default function ProfilePage() {
   });
   const [status, setStatus] = useState<"loading" | "ready" | "saving" | "saved" | "error">("loading");
   const [message, setMessage] = useState("");
+  // Angaben, die dieses Formular nicht zeigt, bleiben beim Speichern erhalten.
+  const [kept, setKept] = useState<Record<string, unknown>>({});
 
   useEffect(() => {
     apiRequest<{
@@ -43,6 +45,7 @@ export default function ProfilePage() {
       };
     } | null>("/profile")
       .then((data) => {
+        setKept(data?.preferences ?? {});
         if (data) setForm({
           full_name: data.full_name ?? "",
           professional_summary: data.professional_summary ?? "",
@@ -77,6 +80,7 @@ export default function ProfilePage() {
       interests: form.interests.split(",").map((v) => v.trim()).filter(Boolean),
       values: form.values.split(",").map((v) => v.trim()).filter(Boolean),
       preferences: {
+        ...kept,
         location: form.location,
         work_model: form.work_model,
         employment_percent: form.employment_percent,
@@ -108,6 +112,7 @@ export default function ProfilePage() {
       <div className="profile-intro"><span className="eyebrow">DEIN FUNDAMENT</span><h1>Dein Karriereprofil</h1><p>Wir beginnen mit den wichtigsten Informationen. Du kannst dein Profil jederzeit ergänzen und verfeinern.</p></div>
       <form className="profile-form" onSubmit={saveProfile}>
         <section className="form-section"><span className="eyebrow">01 / BERUFLICHER HINTERGRUND</span><h2>Was sollten wir über dich wissen?</h2>
+          <p className="provider-storage">Lieber nicht abtippen? <Link href="/einstellungen/wissen">Aus Lebenslauf, Zeugnis oder Website übernehmen</Link></p>
           <label>Dein Name<input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} placeholder="Vor- und Nachname" /></label>
           <label>Beruflicher Überblick<textarea rows={5} value={form.professional_summary} onChange={(e) => setForm({ ...form, professional_summary: e.target.value })} placeholder="Erzähle kurz von deiner Erfahrung, deinen bisherigen Rollen und dem, was dich auszeichnet." /></label>
           <label>Deine Kompetenzen <span className="field-hint">Mit Komma trennen</span><input value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} placeholder="z. B. Projektmanagement, Beratung, Kommunikation" /></label>

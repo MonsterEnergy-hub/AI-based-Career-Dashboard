@@ -200,6 +200,7 @@ export default function CareerPathPage() {
 
       {loading ? <div className="career-loading"><LoaderCircle className="spin" size={20}/> Dein vorhandenes Profil wird geladen …</div> : <>
         {step === 0 && <div className="career-form-grid">
+          <p className="career-field-wide provider-storage">Lieber nicht abtippen? <Link href="/einstellungen/wissen">Aus Lebenslauf, Zeugnis oder Website übernehmen</Link></p>
           <label>Wie dürfen wir dich nennen?<input value={form.full_name} onChange={(e) => update("full_name", e.target.value)} placeholder="Dein Name (optional)"/></label>
           <label className="career-field-wide">Erzähl kurz von deinem beruflichen Weg<textarea rows={4} value={form.professional_summary} onChange={(e) => update("professional_summary", e.target.value)} placeholder="Welche Rollen, Erfahrungen oder Projekte haben dich geprägt? Was kannst du besonders gut?"/></label>
           <label>Berufserfahrung <span className="field-hint">Eine Station pro Zeile · Rolle, Arbeitgeber und Zeitraum</span><textarea rows={4} value={form.work_history} onChange={(e) => update("work_history", e.target.value)} placeholder={"z. B. Projektleitung, Beispiel AG, 2021–2024\nKundenberatung, Muster GmbH, 2018–2021"}/></label>

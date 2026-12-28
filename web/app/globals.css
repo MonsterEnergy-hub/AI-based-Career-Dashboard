@@ -466,3 +466,22 @@ div.ai-connect .ai-connect-choices button:hover{border-color:var(--accent)}div.a
 .language-switch.language-switch button[lang]{border:0;border-radius:7px;padding:6px 12px;min-height:32px;background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}
 .language-switch.language-switch button[lang][aria-pressed=true]{background:#1d2420;color:#fff}
 #welcome-title:focus{outline:none}
+
+/* Angaben aus Unterlagen ins Profil übernehmen */
+.import-card{margin-top:22px;scroll-margin-top:16px;outline:none}
+.import-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.import-list{border:0;padding:0;margin:20px 0 0;min-width:0}
+.import-list legend{font-size:13px;font-weight:700;color:#35483b;margin-bottom:8px;padding:0}
+.import-row{display:grid;grid-template-columns:20px minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,.9fr);gap:8px;align-items:center;margin-bottom:8px}
+.import-row small{grid-column:2/-1;color:#718075;font-size:11px}
+.import-row.off>input:not([type="checkbox"]){opacity:.55}
+.import-ai{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.import-ai pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f7f5;padding:12px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px}
+.import-confirm{display:flex;align-items:center;gap:8px;font-size:13px;margin:12px 0}
+.import-link{display:flex;gap:9px}
+.import-link input{flex:1;min-width:0}
+@media(max-width:640px){
+  .import-row{grid-template-columns:20px minmax(0,1fr);padding-bottom:10px;border-bottom:1px solid var(--line)}
+  .import-row>input:not([type="checkbox"]),.import-row small{grid-column:2}
+  .import-link{flex-direction:column}
+}

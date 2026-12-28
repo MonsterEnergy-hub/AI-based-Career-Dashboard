@@ -11,7 +11,7 @@ type Summary = { period_days: number; requests: number; reported_input_tokens: n
 
 const number = (value: number) => new Intl.NumberFormat(locale).format(value);
 const usd = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 4 }).format(value);
-const taskName: Record<string, string> = { job_evaluation: "Stellenbewertung", cv_optimization: "CV-Optimierung" };
+const taskName: Record<string, string> = { job_evaluation: "Stellenbewertung", cv_optimization: "CV-Optimierung", profile_import: "Angaben aus Unterlagen" };
 
 export default function AIUsagePage() {
   const [data, setData] = useState<Summary | null>(null);

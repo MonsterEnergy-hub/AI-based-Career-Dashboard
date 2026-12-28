@@ -19,6 +19,9 @@ PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("postal_address", re.compile(r"\b(?!19\d{2}\b|20\d{2}\b)[1-9]\d{3}\s+[A-ZÀ-Ý][a-zà-ÿ'’-]+(?:\s+[A-ZÀ-Ý][a-zà-ÿ'’-]+)?\b")),
 )
 
+# «01.2020 - 03.2023» ist der Zeitraum einer Station, keine Telefonnummer. Ganze Daten bleiben geschützt (Geburtsdatum).
+_MONTH_RANGE = re.compile(r"(?:0?[1-9]|1[0-2])[./](?:19|20)\d{2}\s*-\s*(?:0?[1-9]|1[0-2])[./](?:19|20)\d{2}")
+
 
 @dataclass(frozen=True)
 class Finding:
@@ -35,7 +38,8 @@ def redact_personal_data(text: str, personal_values: dict[str, list[str]] | None
 
     matches: list[tuple[int, int, str, str]] = []
     for category, pattern in PATTERNS:
-        matches.extend((m.start(), m.end(), category, m.group(0)) for m in pattern.finditer(text))
+        matches.extend((m.start(), m.end(), category, m.group(0)) for m in pattern.finditer(text)
+                       if not (category == "phone" and _MONTH_RANGE.fullmatch(m.group(0).strip("() "))))
 
     for category, values in (personal_values or {}).items():
         for value in values:

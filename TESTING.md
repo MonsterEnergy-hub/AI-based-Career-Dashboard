@@ -130,3 +130,7 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 ## Englische Fassung
 - Automatisch: `npm run lint` prüft die Texte der Oberfläche, `backend/tests/test_language.py` Fehlermeldungen, Vorlagen und KI-Aufträge.
 - Von Hand mit echtem Konto auf Englisch: Chat, Stellensuche, Ikigai-Auswertung und Lebenslauf. Kommen Erklärungen auf Englisch, und behält der Lebenslauf seine eigene Sprache?
+
+## Profil aus Unterlagen
+- Automatisch: `backend/tests/test_profile_import.py` prüft Lebenslauf, LinkedIn-PDF, Arbeitszeugnis, Website, gesperrte Adressen, Übernahme ohne Überschreiben und die KI-Vorschau.
+- Von Hand: eigenen Lebenslauf, ein Zeugnis und das LinkedIn-PDF hochladen, eine eigene Website lesen. Stimmen Rolle, Firma und Zeitraum? Erscheinen die Stationen nach der Freigabe in der Kurzfassung im Chat?

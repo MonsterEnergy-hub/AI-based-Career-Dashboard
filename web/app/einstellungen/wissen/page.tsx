@@ -2,9 +2,10 @@
 
 import { ChangeEvent, ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, ClipboardPaste, FileUp, Save, ShieldCheck, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, CheckCircle2, ClipboardPaste, FileUp, Globe, Save, ShieldCheck, Trash2, Upload, UserCheck } from "lucide-react";
 import { apiRequest } from "../../../lib/api";
 import { locale, t } from "../../../lib/i18n";
+import ProfileImport from "./profile-import";
 
 type Finding = { category: string; placeholder: string; start: number; end: number };
 type KnowledgeItem = {
@@ -15,6 +16,15 @@ type KnowledgeItem = {
 type CommitteeMember = { role_key: string; name: string; perspective: string; instructions: string; enabled: boolean; sort_order: number };
 type MasterRule = { rule_key: string; title: string; instructions: string; enabled: boolean };
 type State = { items: KnowledgeItem[]; committee: CommitteeMember[]; rules: MasterRule[]; profile_reviewed_for_ai: boolean };
+
+const SOURCE_TYPES: Record<string, string> = {
+  employment_reference: "Arbeitszeugnis", cv: "Lebenslauf", certificate: "Zertifikat / Weiterbildung", project: "Projekt / Leistung",
+  ikigai: "Ikigai / Motivation", website: "Eigene Website", manual: "Eigene Notiz",
+};
+/** Diese Unterlagen enthalten meist Stationen; ihr Vorschlag fürs Profil öffnet sich von selbst. */
+const WITH_STATIONS = ["cv", "employment_reference", "certificate", "website"];
+const guessType = (filename: string) => /zeugnis|reference|zwischenzeugnis/i.test(filename) ? "employment_reference"
+  : /lebenslauf|resume|résumé|curriculum|(?:^|[^a-z])cv(?:[^a-z]|$)|^profile/i.test(filename) ? "cv" : null;
 
 function highlightedText(content: string, findings: Finding[]) {
   const ordered = [...findings].sort((a, b) => a.start - b.start);
@@ -33,7 +43,9 @@ function highlightedText(content: string, findings: Finding[]) {
 export default function MasterKnowledgePage() {
   const [data, setData] = useState<State>({ items: [], committee: [], rules: [], profile_reviewed_for_ai: false });
   const [title, setTitle] = useState("");
-  const [sourceType, setSourceType] = useState("employment_reference");
+  const [sourceType, setSourceType] = useState("cv");
+  const [link, setLink] = useState("");
+  const [importing, setImporting] = useState<{ id: string; title: string; run: number } | null>(null);
   const [content, setContent] = useState("");
   const [privateValues, setPrivateValues] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -41,6 +53,9 @@ export default function MasterKnowledgePage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pasteMessage, setPasteMessage] = useState("");
+
+  // Jeder Klick liest neu, auch bei derselben Unterlage.
+  const startImport = (item: KnowledgeItem) => setImporting((current) => ({ id: item.id, title: item.title, run: (current?.run ?? 0) + 1 }));
 
   async function refresh() {
     const result = await apiRequest<State>("/master-knowledge");
@@ -81,7 +96,7 @@ export default function MasterKnowledgePage() {
   async function addText() {
     setBusy("add"); setError(""); setMessage("");
     try {
-      await apiRequest("/master-knowledge/items", {
+      const item = await apiRequest<KnowledgeItem>("/master-knowledge/items", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title, source_type: sourceType, content,
@@ -90,6 +105,7 @@ export default function MasterKnowledgePage() {
       });
       setTitle(""); setContent(""); setPrivateValues("");
       await refresh(); setMessage("Wissenseintrag lokal gespeichert. Bitte prüfe die markierten Stellen.");
+      if (WITH_STATIONS.includes(item.source_type)) startImport(item);
     } catch (e) { setError(e instanceof Error ? e.message : "Speichern fehlgeschlagen."); }
     finally { setBusy(""); }
   }
@@ -103,12 +119,24 @@ export default function MasterKnowledgePage() {
       form.append("source_type", sourceType);
       form.append("private_values", JSON.stringify(privateValues.trim() ? { private: privateValues.split("\n").map((v) => v.trim()).filter(Boolean) } : {}));
       form.append("file", file);
-      await apiRequest("/master-knowledge/items/upload", { method: "POST", body: form }, { timeoutMs: 60_000 });
+      const item = await apiRequest<KnowledgeItem>("/master-knowledge/items/upload", { method: "POST", body: form }, { timeoutMs: 60_000 });
       setTitle(""); setPrivateValues(""); setFile(null);
       const input = document.getElementById("master-knowledge-file") as HTMLInputElement | null;
       if (input) input.value = "";
       await refresh(); setMessage("Dokument lokal importiert. Bitte prüfe die markierten Stellen und die KI-Fassung.");
+      if (WITH_STATIONS.includes(item.source_type)) startImport(item);
     } catch (e) { setError(e instanceof Error ? e.message : "Dokumentimport fehlgeschlagen."); }
+    finally { setBusy(""); }
+  }
+
+  async function openLink() {
+    setBusy("link"); setError(""); setMessage("");
+    try {
+      const item = await apiRequest<KnowledgeItem>("/profile-import/link", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: link.trim() }),
+      }, { timeoutMs: 40_000 });
+      setLink(""); await refresh(); setMessage("Seite gelesen und lokal gespeichert."); startImport(item);
+    } catch (e) { setError(e instanceof Error ? e.message : "Die Seite konnte nicht gelesen werden."); }
     finally { setBusy(""); }
   }
 
@@ -185,12 +213,15 @@ export default function MasterKnowledgePage() {
       <p className="provider-storage">{data.profile_reviewed_for_ai ? "Freigegeben. Änderungen am Karriereprofil setzen diese Freigabe automatisch zurück." : "Noch nicht freigegeben. Solange bleibt das Karriereprofil aus jedem KI-Kontext ausgeschlossen."}</p>
     </section>
     <section className="provider-setting-card">
-      <div className="profile-intro"><span className="eyebrow">01 / WISSEN HINZUFÜGEN</span><h2>Lebenslauf, Arbeitszeugnisse und weitere Belege</h2><p>Importiere PDF-, DOCX- oder TXT-Dateien oder füge Text ein. Originale bleiben lokal. Für die KI wird eine getrennte, bereinigte Fassung erstellt.</p></div>
+      <div className="profile-intro"><span className="eyebrow">01 / WISSEN HINZUFÜGEN</span><h2>Lebenslauf, Arbeitszeugnisse und weitere Belege</h2><p>Importiere PDF-, DOCX- oder TXT-Dateien oder füge Text ein. CareerOS erkennt darin deine Stationen und schlägt sie dir fürs Profil vor. Originale bleiben lokal. Für die KI wird eine getrennte, bereinigte Fassung erstellt.</p></div>
       <label className="provider-key-label">Bezeichnung<input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="z. B. Arbeitszeugnis Firma ABC 2021–2024"/></label>
       <label className="provider-key-label">Art der Quelle<select value={sourceType} onChange={(e) => setSourceType(e.target.value)}><option value="employment_reference">Arbeitszeugnis</option><option value="cv">Lebenslauf</option><option value="certificate">Zertifikat / Weiterbildung</option><option value="project">Projekt / Leistung</option><option value="ikigai">Ikigai / Motivation</option><option value="manual">Eigene Notiz</option></select></label>
       <label className="provider-key-label">Weitere private Angaben, die lokal entfernt werden sollen <span className="field-hint">Eine Angabe pro Zeile, z. B. eine private E-Mail oder eine zusätzliche Namensvariante. Diese Werte werden nicht an KI-Anbieter gesendet.</span><textarea rows={3} value={privateValues} onChange={(e) => setPrivateValues(e.target.value)} placeholder={"private.email@example.com\nPersönliche Adresse"}/></label>
-      <label className="provider-key-label">Dokument auswählen<input id="master-knowledge-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(e: ChangeEvent<HTMLInputElement>) => setFile(e.target.files?.[0] ?? null)}/></label>
+      <label className="provider-key-label">Dokument auswählen<input id="master-knowledge-file" type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" onChange={(e: ChangeEvent<HTMLInputElement>) => { const next = e.target.files?.[0] ?? null; setFile(next); const type = next && guessType(next.name); if (type) setSourceType(type); }}/></label>
       <div className="provider-actions"><button className="primary-button" disabled={!file || Boolean(busy)} onClick={() => void uploadFile()}><Upload size={15}/>{busy === "upload" ? "Importiere…" : "Dokument lokal importieren"}</button></div>
+      <label className="provider-key-label" htmlFor="import-link">Eigene Website oder LinkedIn <span className="field-hint">CareerOS öffnet die Seite einmal, wenn du auf «Seite lesen» klickst. Bei LinkedIn geht das nicht direkt: Öffne dort dein Profil, wähle «Mehr» und «Als PDF speichern» und lade die Datei oben als Lebenslauf hoch.</span></label>
+      <div className="import-link"><input id="import-link" type="url" inputMode="url" value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && link.trim().length > 3 && !busy) void openLink(); }} placeholder="https://meine-seite.ch/lebenslauf"/><button type="button" className="secondary-button" disabled={link.trim().length < 4 || Boolean(busy)} onClick={() => void openLink()}><Globe size={14}/> {busy === "link" ? "Lese …" : "Seite lesen"}</button></div>
+      {error && <p className="status-error" role="alert">{error}</p>}
       <section className="paste-workspace">
         <div className="paste-workspace-heading"><div><span className="eyebrow">TEXT DIREKT EINFÜGEN</span><h3>Deinen Text hier einfügen</h3><p>Füge Inhalte aus deinem Lebenslauf, einem Arbeitszeugnis oder einer eigenen Notiz ein. Du kannst den Text vor dem Speichern prüfen und bearbeiten.</p></div><ClipboardPaste size={22}/></div>
         <label className="provider-key-label">Textinhalt<textarea className="paste-editor" rows={10} value={content} onChange={(e) => { setContent(e.target.value); setPasteMessage(""); }} placeholder="Hier klicken und mit Strg+V (Windows) oder ⌘+V (Mac) einfügen …"/></label>
@@ -200,14 +231,16 @@ export default function MasterKnowledgePage() {
       <p className="provider-storage"><ShieldCheck size={14}/> Die Originaldatei und der Originaltext bleiben auf deinem Gerät. Die KI erhält später ausschliesslich freigegebene, bereinigte Inhalte.</p>
     </section>
 
+    {importing && <ProfileImport key={importing.run} itemId={importing.id} title={importing.title} onClose={() => setImporting(null)} onApplied={() => void refresh()}/>}
+
     <section className="provider-setting-card" style={{ marginTop: 22 }}>
       <div className="profile-intro"><span className="eyebrow">02 / LOKALE WISSENSQUELLEN</span><h2>Prüfen und freigeben</h2><p>Gelb markierte Textstellen wurden lokal als mögliche persönliche Angaben erkannt. Kontrolliere zusätzlich den gesamten Inhalt – automatische Erkennung ist nie vollständig.</p></div>
       {data.items.length === 0 && <p className="provider-storage">Noch keine Wissensquellen hinzugefügt.</p>}
       {data.items.map((item) => <article key={item.id} style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 18, marginTop: 18 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "start", flexWrap: "wrap" }}><div><h3>{item.title}</h3><p className="provider-storage">{item.original_filename || item.source_type} · {item.findings.length} erkannte Markierung(en)</p></div><span className={item.reviewed_for_ai ? "provider-state connected" : "provider-state"}>{item.reviewed_for_ai ? "Für KI freigegeben" : "Prüfung ausstehend"}</span></div>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "start", flexWrap: "wrap" }}><div><h3>{item.title}</h3><p className="provider-storage">{item.original_filename || SOURCE_TYPES[item.source_type] || item.source_type} · {item.findings.length} erkannte Markierung(en)</p></div><span className={item.reviewed_for_ai ? "provider-state connected" : "provider-state"}>{item.reviewed_for_ai ? "Für KI freigegeben" : "Prüfung ausstehend"}</span></div>
         <h4>Original – gelb markierte mögliche persönliche Daten</h4><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "var(--surface-muted, #f6f6f6)", padding: 12, borderRadius: 8, maxHeight: 260, overflow: "auto" }}>{highlightedText(item.original_content, item.findings)}</pre>
         <h4>Bereinigte Fassung für KI</h4><pre style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", background: "var(--surface-muted, #f6f6f6)", padding: 12, borderRadius: 8, maxHeight: 220, overflow: "auto" }}>{item.ai_safe_content}</pre>
-        <div className="provider-actions"><button className="primary-button" disabled={Boolean(busy) || item.reviewed_for_ai} onClick={() => void review(item)}><CheckCircle2 size={15}/>{busy === item.id ? "Prüfe…" : "Manuell geprüft und für KI freigeben"}</button><button className="secondary-button" disabled={Boolean(busy)} onClick={() => void toggle(item)}>{item.active ? "Für Bewerbungen deaktivieren" : "Für Bewerbungen aktivieren"}</button><button className="secondary-button" disabled={Boolean(busy)} onClick={() => void remove(item)}><Trash2 size={14}/> Löschen</button></div>
+        <div className="provider-actions"><button className="primary-button" disabled={Boolean(busy) || item.reviewed_for_ai} onClick={() => void review(item)}><CheckCircle2 size={15}/>{busy === item.id ? "Prüfe…" : "Manuell geprüft und für KI freigeben"}</button><button className="secondary-button" disabled={Boolean(busy)} onClick={() => startImport(item)}><UserCheck size={14}/> Ins Profil übernehmen</button><button className="secondary-button" disabled={Boolean(busy)} onClick={() => void toggle(item)}>{item.active ? "Für Bewerbungen deaktivieren" : "Für Bewerbungen aktivieren"}</button><button className="secondary-button" disabled={Boolean(busy)} onClick={() => void remove(item)}><Trash2 size={14}/> Löschen</button></div>
       </article>)}
     </section>
 

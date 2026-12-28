@@ -57,6 +57,7 @@ CareerOS takes over what can be taken over. That leaves you more energy for the 
 - **You use CareerOS in English or German.** On first start it follows your browser's language. You can switch in the welcome window, in the gear menu and in the settings. Your data stays the same, and new AI answers come in the language you chose. Texts that were saved earlier keep their language.
 - **You decide which AI joins in the first time you open it.** A short welcome window explains CareerOS and asks whether you want to connect to Claude, ChatGPT or Gemini. If you click “Later”, the question comes up again after the Ikigai questionnaire, and you can do it in the settings at any time. Gemini needs its own API key and cannot search for jobs.
 - **You know what you are looking for.** 12 tick-box questions (short version) or 50 open questions (long version) lead you to your Ikigai and to search terms you can use directly on LinkedIn, Indeed or jobs.ch.
+- **You don't retype your career.** Under “References and AI panel” (in the gear menu), upload your CV or an employment reference, or enter the link to your own website. CareerOS recognises positions, education, skills and languages on your computer, without AI. You check and correct them, and only then do they go into your profile. Once you approve the profile afterwards, the job search uses your positions. If the recognition fails, your AI can read the cleaned text, which you see beforehand. From LinkedIn you use the PDF: open your profile, “More”, “Save to PDF”, upload.
 - **You always see the next step.** Below the two scales there is exactly one task: fill in your Ikigai, approve your profile, connect your subscription or search.
 - **You are guided in.** As long as your Ikigai is missing, its block invites you to fill it in. A short window says what Ikigai is and what it is not. You choose between the short and the long version, switch at any time and can do the long one after the short one. The answers from both are kept. The ⓘ next to the headings explains what an area is and where you change it.
 - **You see your Ikigai in detail and can take it with you.** A click on the circles opens the evaluation and your answers. You can copy everything as text, or as a package for another CareerOS.
@@ -256,7 +257,8 @@ CareerOS is a preview, not a finished product yet. You should know this beforeha
 - **The AI can be wrong.** The score is an assessment, not a measurement. Always check ads, prices and dates with the provider.
 - **Not everything has been tried in everyday use.** The start and the Windows program are tested automatically, the connections to Claude and ChatGPT not yet with real accounts.
 - **Windows warns you at the first start,** because the program is not signed. There is no ready-made program for the Mac yet.
-- **CareerOS does not read LinkedIn and Indeed automatically.** You get search terms and direct links.
+- **CareerOS does not read LinkedIn and Indeed automatically.** You get search terms and direct links. You bring in your own LinkedIn profile as a PDF.
+- **Not every CV is recognised correctly,** especially with several columns. CareerOS cannot read scanned documents without text. Check the suggestion before you add it.
 
 ## What Ikigai is, and what it is not
 

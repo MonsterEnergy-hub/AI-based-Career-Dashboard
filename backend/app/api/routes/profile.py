@@ -43,10 +43,8 @@ def save_profile(payload: CareerProfileInput, db: Session = Depends(get_db)):
         db.flush()
         profile.version = 1
     else:
-        # Preserve newer structured data when older clients omit these fields.
-        for key in ("ikigai", "likert_assessments"):
-            if key not in payload.model_fields_set:
-                values.pop(key, None)
+        # Was ein Formular nicht mitschickt, bleibt stehen, zum Beispiel die Berufsstationen.
+        values = {key: value for key, value in values.items() if key in payload.model_fields_set}
         changed = any(getattr(profile, key) != value for key, value in values.items())
         if changed:
             profile.version += 1

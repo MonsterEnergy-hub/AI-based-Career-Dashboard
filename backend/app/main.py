@@ -20,6 +20,7 @@ from app.api.routes.ai_usage import router as ai_usage_router
 from app.api.routes.ikigai import router as ikigai_router
 from app.api.routes.assistant import router as assistant_router
 from app.api.routes.trainings import router as trainings_router
+from app.api.routes.profile_import import router as profile_import_router
 from app.api.routes.settings import router as settings_router
 from app.services.language import LanguageMiddleware
 from app.db.base import Base
@@ -65,6 +66,7 @@ app.include_router(ai_usage_router, prefix="/api")
 app.include_router(ikigai_router, prefix="/api")
 app.include_router(assistant_router, prefix="/api")
 app.include_router(trainings_router, prefix="/api")
+app.include_router(profile_import_router, prefix="/api")
 app.include_router(settings_router, prefix="/api")
 
 app.add_middleware(LanguageMiddleware)

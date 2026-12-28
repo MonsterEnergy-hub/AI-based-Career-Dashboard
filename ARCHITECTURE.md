@@ -19,6 +19,7 @@ Browser → lokale FastAPI → Service/Validierung → Repository → lokale SQL
 Nur explizit internetabhängige Funktionen kommunizieren mit externen Diensten:
 - KI-Aufgaben senden die dafür notwendigen Eingaben an den vom Nutzer gewählten KI-Anbieter.
 - Stellen- und Unternehmensrecherche ruft erlaubte öffentliche Quellen ab.
+- «Seite lesen» öffnet auf Klick einmal die Web-Adresse, die der Nutzer eingegeben hat.
 - Provider-Verbindungstests kommunizieren mit dem jeweiligen Anbieter.
 
 Persönliche Bewerbungsdaten, Dokumente und lokale Datenbank werden nicht automatisch an GitHub oder andere Nutzer übertragen. Bei einer KI-Aufgabe muss vor dem Senden sensibler Dokumentinhalte klar erkennbar sein, dass diese zur Verarbeitung an den ausgewählten Anbieter übertragen werden.
@@ -121,3 +122,11 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Die Sprache liegt im Browser (`careeros-language`), sonst entscheidet die Browsersprache. Ein Wechsel lädt die Seite neu. `LanguageGate` zeigt Inhalte erst im Browser, weil die Sprache beim Bauen noch nicht bekannt ist.
 - Jede Anfrage schickt `Accept-Language`. Bei Englisch hängt `prepare_ai_prompt` allen KI-Aufträgen dieselbe kurze Sprachanweisung an, und die Vorlagen der Master-Prompts kommen auf Englisch. Selbst gespeicherte Master-Prompts bleiben, wie sie sind. Fehlermeldungen bleiben im Programmkern deutsch und werden in der Oberfläche übersetzt.
 - `npm run lint` und `test_language.py` melden fehlende Übersetzungen.
+
+## Profil aus eigenen Unterlagen (28.12.2026)
+- `app/services/profile_import.py` erkennt Stationen, Ausbildung, Kompetenzen und Sprachen mit festen Regeln, ohne KI. Das Ergebnis ist nur ein Vorschlag. `POST /api/profile-import/{id}/apply` ergänzt das Profil, überschreibt nichts, legt eine Profilversion an und hebt die KI-Freigabe auf. Gleiche Firma mit gleichem Startjahr gilt als dieselbe Station, damit Lebenslauf und Zeugnis sich nicht doppeln.
+- Auf Wunsch liest Claude oder ChatGPT die Unterlage. Gesendet wird genau die gezeigte bereinigte Fassung, nach Bestätigung und mit Prüfsumme. `build_master_context` geht hier bewusst nicht mit: Zum Abschreiben braucht es kein Profil, und es spart Tokens.
+- `app/services/website_import.py` liest eine Adresse nur auf Klick, ohne Anmeldung und ohne Folgeseiten. Erlaubt sind öffentliche Adressen über http(s) auf den üblichen Ports. Verbunden wird mit der zuvor geprüften IP-Adresse, auch nach jeder Weiterleitung, damit keine Seite ins eigene Netz führt. Die Adresse steht nur im lokalen Feld `original_filename`, weil sie den Namen enthalten kann.
+- LinkedIn verlangt eine Anmeldung und wird nicht geöffnet. Der Weg führt über «Als PDF speichern».
+- Die Profil-Kurzfassung enthält neu `stationen`, `ausbildung` und `sprachen`, je Station eine Zeile. `PUT /api/profile` lässt Felder stehen, die ein Formular nicht mitschickt; vorher löschte das Profilformular die Stationen.
+- Zeiträume wie «01.2020 - 03.2023» gelten nicht mehr als Telefonnummer. Ganze Daten wie ein Geburtsdatum werden weiterhin ersetzt.

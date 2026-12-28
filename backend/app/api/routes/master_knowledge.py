@@ -75,7 +75,7 @@ def _create_item(db: Session, *, title: str, source_type: str, content: str,
                  original_filename: str | None = None, file_bytes: bytes | None = None) -> MasterKnowledgeItem:
     if len(content) > 200_000:
         raise HTTPException(status_code=413, detail="Der extrahierte Text darf maximal 200.000 Zeichen umfassen.")
-    if source_type not in {"employment_reference", "cv", "certificate", "project", "ikigai", "manual"}:
+    if source_type not in {"employment_reference", "cv", "certificate", "project", "ikigai", "website", "manual"}:
         raise HTTPException(status_code=422, detail="Unbekannte Art der Wissensquelle.")
     known = _known_private_values(db, private_values or {})
     scan = redact_personal_data(content, personal_values=known)
