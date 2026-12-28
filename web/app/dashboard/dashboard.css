@@ -54,3 +54,4 @@
 .training-start{display:grid;gap:10px;justify-items:start;background:#fff;border-radius:11px;padding:14px}.training-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin:2px 0;font-size:14px}.training-facts dt{color:var(--soft);font-size:13px}.training-facts dd{margin:0;overflow-wrap:anywhere}
 .job-actions .dash-secondary[aria-pressed=true]{border-color:var(--ink);background:var(--field)}
 @media(max-width:640px){.chat-head .segmented{width:100%}.chat-head .segmented button{flex:1 1 auto;justify-content:center;padding:5px 6px;font-size:13px}}
+.dash .search-rules{margin-bottom:14px}

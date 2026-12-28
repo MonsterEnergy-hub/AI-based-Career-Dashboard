@@ -1,12 +1,56 @@
-# CareerOS
+<p align="center">
+  <img src="docs/titelbild.png" width="100%" alt="CareerOS: Finde die Arbeit, die zu dir passt. Daneben vier Kreise mit Ikigai in der Mitte.">
+</p>
 
-**Du suchst nicht irgendeinen Job. Du suchst den, der zu dir passt.**
+<p align="center">
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/releases/latest/download/CareerOS-Windows.zip"><img src="docs/download-windows.png" width="330" alt="CareerOS für Windows herunterladen"></a>
+</p>
 
-Kennst du das? Zwölf offene Tabs, drei Lebenslauf-Versionen, und bei wem wolltest du nochmals nachfassen? CareerOS bringt Ordnung hinein, damit du deine Energie für das Gespräch hast, auf das es ankommt.
+<p align="center">
+  Gratis · Deine Daten liegen auf deinem Computer · <a href="#mac-app-terminal">Anleitung für den Mac</a>
+</p>
+
+# Wobei vergisst du die Zeit?
+
+Nimm dir ruhig einen Moment für die Antwort. Die meisten Jobsuchen beginnen mit einem Jobtitel. Deine darf mit dir beginnen.
+
+Vielleicht sind bei dir gerade zwölf Tabs offen, drei Versionen vom Lebenslauf im Umlauf, und bei einer Firma wolltest du dich längst wieder melden. Das heisst nicht, dass du unorganisiert bist. Eine Stelle zu suchen, ist Arbeit, und du machst sie neben allem anderen.
+
+CareerOS nimmt dir davon ab, was sich abnehmen lässt. So bleibt dir mehr Kraft für das, was nur du kannst: im Gespräch du selbst sein.
 
 ![CareerOS-Dashboard mit Ikigai, Suchbegriffen und Life Ticker, gefüllt mit Beispieldaten](docs/dashboard.png)
 
-## Was du davon hast
+## In drei Schritten zu deiner Suche
+
+<table>
+<tr>
+<td width="33%" valign="top"><h3>1. Erzähl von dir</h3>12 Fragen zum Ankreuzen, in wenigen Minuten. Magst du mehr erzählen, gibt es 50 offene Fragen. Wechseln kannst du jederzeit.</td>
+<td width="33%" valign="top"><h3>2. Lass suchen</h3>Aus deinem Ikigai werden Suchbegriffe. Claude oder ChatGPT findet Stellen und erklärt dir, warum sie passen könnten.</td>
+<td width="33%" valign="top"><h3>3. Bleib dran</h3>Du siehst, wo du im Rennen bist. Eine Woche nach der Bewerbung erinnert dich das Dashboard ans Nachfassen.</td>
+</tr>
+</table>
+
+## Das hast du davon
+
+<table>
+<tr>
+<td width="36%" valign="middle"><h3>Du weisst, warum eine Stelle passt</h3>Jeder Treffer bekommt einen Score von 1 bis 10 und eine Begründung in klaren Worten.<br><br>Das letzte Wort hast du: Deine eigene Bewertung fliesst in die nächste Suche ein.</td>
+<td width="64%"><img src="docs/stelle.png" alt="Stellenkarte mit Score 9 von 10, Begründung und eigener Bewertung, Beispieldaten"></td>
+</tr>
+<tr>
+<td width="36%" valign="middle"><h3>Du siehst, was dich weiterbringt</h3>Verlangen deine Wunschstellen etwas, das in deinem Profil fehlt? CareerOS sucht Kurse und Abschlüsse dafür.<br><br>Dauer, Aufwand und Kosten stehen dabei, sofern die KI sie findet. So kannst du in Ruhe abwägen, bevor du Geld ausgibst.</td>
+<td width="64%"><img src="docs/weiterbildung.png" alt="Weiterbildungskarte mit Einschätzung, Dauer, Kosten und Start, Beispieldaten"></td>
+</tr>
+<tr>
+<td width="36%" valign="middle"><h3>Du findest Worte für das, was dich antreibt</h3>«Was sind Ihre Stärken?» fällt leichter, wenn du vorher in Ruhe darüber nachgedacht hast.<br><br>Es gibt keine falschen Antworten. Auch «Das weiss ich noch nicht» zählt.</td>
+<td width="64%"><img src="docs/kurzform.png" alt="Frage der Ikigai-Kurzform mit Antworten zum Ankreuzen"></td>
+</tr>
+</table>
+
+**Und dein Lebenslauf?** CareerOS passt ihn an jede Stelle an und belegt jeden Vorschlag mit deinen Unterlagen. Du entscheidest, was hineinkommt.
+
+<details>
+<summary><strong>Alle Funktionen im Detail</strong></summary>
 
 - **Du entscheidest beim ersten Öffnen, welche KI mitmacht.** Ein kurzes Willkommensfenster erklärt CareerOS und fragt, ob du dich mit Claude, ChatGPT oder Gemini verbinden möchtest. Klickst du auf «Später», kommt die Frage nach dem Ikigai-Fragebogen nochmals, und in den Einstellungen geht es jederzeit. Gemini braucht einen eigenen API-Schlüssel und kann keine Stellen suchen.
 - **Du weisst, wonach du suchst.** 12 Fragen zum Ankreuzen (Kurzform) oder 50 offene Fragen (Langform) führen dich zu deinem Ikigai und zu Suchbegriffen, die du direkt auf LinkedIn, Indeed oder jobs.ch verwendest.
@@ -21,13 +65,49 @@ Kennst du das? Zwölf offene Tabs, drei Lebenslauf-Versionen, und bei wem wollte
 - **Du vergisst niemanden.** Der Life Ticker zeigt, was dich interessiert, wo du im Rennen bist und wann es Zeit ist, dich wieder zu melden: eine Woche nach der Bewerbung.
 - **Du bleibst du.** CareerOS passt deinen Lebenslauf an jede Stelle an: Stationen umordnen, ausbauen, kürzen. Jeder Vorschlag ist mit deinen Unterlagen belegt. Du entscheidest, was hineinkommt.
 
+</details>
+
 ## Installieren
 
-**Windows:** Nimm das [fertige Programm](#windows-fertiges-programm-empfohlen). **Mac:** Folge den Befehlen gleich hier unten.
+**Windows:** Nimm das [fertige Programm](#windows-fertiges-programm-empfohlen). **Mac:** Folge den [Befehlen für das Terminal](#mac-app-terminal).
 
-Öffne für Befehle das Terminal und füge die Blöcke **einzeln** ein. Warte jeweils, bis wieder die Eingabezeile erscheint. Claude braucht ein Pro-Abo oder höher. ChatGPT ist freiwillig.
+Für die KI-Funktionen brauchst du zusätzlich **Claude Code**, ein kleines Programm auf deinem Computer, und ein Claude-Abo (Pro oder höher). Die Claude-App und Claude Code im Web genügen dafür nicht. ChatGPT ist freiwillig.
 
-Du brauchst **Claude Code**, ein kleines Programm auf deinem Computer. Die Claude-App ist nicht nötig. Claude Code im Web genügt nicht, weil CareerOS nur mit dem Programm auf deinem Computer sprechen kann. Konto und Abo sind dieselben.
+### Windows: fertiges Programm (empfohlen)
+
+Python und Node.js brauchst du dafür nicht.
+
+**1. CareerOS herunterladen:** [CareerOS-Windows.zip](https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/releases/latest/download/CareerOS-Windows.zip). Klicke mit der rechten Maustaste auf die Datei und wähle «Alle extrahieren».
+
+**2. Starten:** Öffne im entpackten Ordner `CareerOS` die Datei `CareerOS.exe` mit einem Doppelklick. Ein kleines Fenster geht auf und dein Dashboard öffnet sich im Browser. Lass das Fenster offen, solange du CareerOS benutzt. Zum Beenden schliesst du es.
+
+Windows zeigt beim ersten Mal wahrscheinlich «Der Computer wurde durch Windows geschützt», weil das Programm nicht signiert ist. Hast du es über den Link oben geladen, klicke auf «Weitere Informationen» und dann auf «Trotzdem ausführen».
+
+**3. Einmalig für die KI-Funktionen:** Öffne die App «PowerShell» und installiere Claude Code:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+
+Melde dich danach an (siehe [Anmelden](#anmelden-so-klappt-es)):
+
+```powershell
+& "$HOME\.local\bin\claude.exe" auth login
+```
+
+Starte CareerOS danach neu. Für ChatGPT brauchst du stattdessen oder zusätzlich Codex:
+
+```powershell
+irm https://chatgpt.com/codex/install.ps1 | iex
+```
+
+Schliesse PowerShell, öffne es neu und wähle bei der Anmeldung «Sign in with ChatGPT»:
+
+```powershell
+codex login
+```
+
+**Neue Fassung:** Schliesse CareerOS, lade die ZIP-Datei nochmals herunter und ersetze den Ordner. Dein Profil und deine Bewerbungen bleiben erhalten, weil sie [an einem anderen Ort](#deine-daten-gehören-dir) liegen. Das gilt auch, wenn du bisher die Variante mit Python benutzt hast.
 
 ### Mac (App «Terminal»)
 
@@ -74,45 +154,31 @@ curl -fsSL https://chatgpt.com/codex/install.sh | sh
 codex login
 ```
 
-### Windows: fertiges Programm (empfohlen)
+### Anmelden: so klappt es
 
-Python und Node.js brauchst du dafür nicht.
+1. Nach `claude auth login` öffnet sich der Browser. Melde dich an und klicke auf «Autorisieren».
+2. Zeigt der Browser einen Code, kopiere ihn **ganz** (mit dem `#` in der Mitte), füge ihn bei `Paste code here` ein und drücke Enter. Gib den Code niemandem weiter.
+3. Füge erst danach den nächsten Block ein. Sonst landen deine Befehle im Code-Feld. Passiert das, brich mit `Ctrl+C` ab.
+4. Prüfen: `claude auth status` zeigt `"loggedIn": true`.
 
-**1. CareerOS herunterladen:** [CareerOS-Windows.zip](https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/releases/latest/download/CareerOS-Windows.zip). Klicke mit der rechten Maustaste auf die Datei und wähle «Alle extrahieren».
+### Schon installiert? So bekommst du die neue Fassung
 
-**2. Starten:** Öffne im entpackten Ordner `CareerOS` die Datei `CareerOS.exe` mit einem Doppelklick. Ein kleines Fenster geht auf und dein Dashboard öffnet sich im Browser. Lass das Fenster offen, solange du CareerOS benutzt. Zum Beenden schliesst du es.
+CareerOS aktualisiert sich nicht von selbst. Deine Daten bleiben in jedem Fall erhalten.
 
-Windows zeigt beim ersten Mal wahrscheinlich «Der Computer wurde durch Windows geschützt», weil das Programm nicht signiert ist. Hast du es über den Link oben geladen, klicke auf «Weitere Informationen» und dann auf «Trotzdem ausführen».
+- **Fertiges Windows-Programm:** CareerOS schliessen, ZIP-Datei neu herunterladen, alten Ordner ersetzen.
+- **Mit Python und Node.js (Mac oder Windows):** CareerOS beenden und nur Schritt 2 deiner Anleitung nochmals ausführen. Claude Code und die Anmeldung bleiben bestehen.
 
-**3. Einmalig für die KI-Funktionen:** Öffne die App «PowerShell» und installiere Claude Code:
+### Gut zu wissen
 
-```powershell
-irm https://claude.ai/install.ps1 | iex
-```
+- Fang mit dem Ikigai an, der Rest baut darauf auf.
+- Mit Python und Node.js dauert der erste Start einige Minuten, auch wenn scheinbar nichts passiert. Fertig ist es bei `CareerOS läuft unter http://127.0.0.1:3000`. Lass das Terminal offen, mit `Ctrl+C` beendest du CareerOS.
+- Wird dein Desktop mit iCloud oder OneDrive synchronisiert, nimm besser einen Ordner ausserhalb. Sonst werden Tausende Dateien hochgeladen.
+- Klemmt etwas? Hier ist die [ausführliche Anleitung](INSTALLATION_MACOS.md), Technisches steht im [Anhang](#anhang-technische-details).
 
-Melde dich danach an (siehe [Anmelden](#anmelden-so-klappt-es)):
+<details>
+<summary><strong>Windows mit Python und Node.js (für alle, die den Quellcode selbst starten wollen)</strong></summary>
 
-```powershell
-& "$HOME\.local\bin\claude.exe" auth login
-```
-
-Starte CareerOS danach neu. Für ChatGPT brauchst du stattdessen oder zusätzlich Codex:
-
-```powershell
-irm https://chatgpt.com/codex/install.ps1 | iex
-```
-
-Schliesse PowerShell, öffne es neu und wähle bei der Anmeldung «Sign in with ChatGPT»:
-
-```powershell
-codex login
-```
-
-**Neue Fassung:** Schliesse CareerOS, lade die ZIP-Datei nochmals herunter und ersetze den Ordner. Dein Profil und deine Bewerbungen bleiben erhalten, weil sie [an einem anderen Ort](#deine-daten-gehören-dir) liegen. Das gilt auch, wenn du bisher die Variante mit Python benutzt hast.
-
-### Windows mit Python und Node.js (App «PowerShell»)
-
-Nur nötig, wenn du den Quellcode selbst starten willst.
+Führe die Befehle in der App «PowerShell» aus.
 
 **1. Einmalig vorbereiten.** Den letzten Befehl brauchst du, weil Windows `claude` sonst oft nicht findet.
 
@@ -156,34 +222,38 @@ npm.cmd install -g @openai/codex
 codex.cmd login
 ```
 
-### Anmelden: so klappt es
-
-1. Nach `claude auth login` öffnet sich der Browser. Melde dich an und klicke auf «Autorisieren».
-2. Zeigt der Browser einen Code, kopiere ihn **ganz** (mit dem `#` in der Mitte), füge ihn bei `Paste code here` ein und drücke Enter. Gib den Code niemandem weiter.
-3. Füge erst danach den nächsten Block ein. Sonst landen deine Befehle im Code-Feld. Passiert das, brich mit `Ctrl+C` ab.
-4. Prüfen: `claude auth status` zeigt `"loggedIn": true`.
-
-### Danach
-
-Dein Profil und deine Bewerbungen liegen nicht im Ordner `CareerOS`, sondern im [Anwendungsdatenordner](#deine-daten-gehören-dir) deines Computers. Wird dein Desktop mit iCloud oder OneDrive synchronisiert, nimm besser einen Ordner ausserhalb, sonst werden beim Installieren Tausende Dateien hochgeladen.
-
-Mit Python und Node.js dauert der erste Start einige Minuten, auch wenn scheinbar nichts passiert. Fertig ist es bei `CareerOS läuft unter http://127.0.0.1:3000`, dann öffnet sich dein Dashboard. Lass das Terminal offen, mit `Ctrl+C` beendest du CareerOS. Fang mit dem Ikigai an, der Rest baut darauf auf. Klemmt etwas? Hier ist die [ausführliche Anleitung](INSTALLATION_MACOS.md), Technisches steht im [Anhang](#anhang-technische-details).
-
-## Was es kostet
-
-CareerOS ist gratis. Für die KI-Funktionen nutzt es dein bezahltes Claude-Abo (Pro oder höher) oder, für Chat, Stellensuche und Weiterbildungen, dein ChatGPT-Abo, ganz ohne API-Schlüssel. Ikigai-Auswertung und Lebenslauf laufen vorerst nur mit Claude. Anfragen zählen zu deinem Abo-Kontingent. Diese Verbindung ist für deine persönliche Nutzung gedacht. Möchtest du CareerOS anderen als Dienst anbieten, brauchst du API-Schlüssel.
+</details>
 
 ## Deine Daten gehören dir
 
-Profil, Lebenslauf und Bewerbungen liegen auf deinem Computer (Mac: `~/Library/Application Support/CareerOS`, Windows: `%LOCALAPPDATA%\CareerOS\CareerOS`). CareerOS verwendet eine KI erst, wenn du die Verbindung ausdrücklich erlaubt hast, auch wenn Claude Code oder Codex auf deinem Computer schon angemeldet ist. In den Einstellungen trennst du sie jederzeit. An die KI geht nur etwas, wenn du eine KI-Funktion startest. Erkannte persönliche Angaben werden vorher ersetzt, und dein Profil geht erst mit, wenn du es geprüft und freigegeben hast. Die Freigabe gilt, bis sich die Kurzfassung ändert. Die Erkennung findet nicht alles, deshalb lohnt sich dein Blick auf die Vorschau.
+Eine Jobsuche ist etwas Persönliches. Darum gilt:
+
+| | |
+|---|---|
+| **Bei dir** | Profil, Lebenslauf und Bewerbungen liegen auf deinem Computer. Mac: `~/Library/Application Support/CareerOS`, Windows: `%LOCALAPPDATA%\CareerOS\CareerOS` |
+| **Erst fragen** | CareerOS verwendet eine KI erst, wenn du die Verbindung erlaubt hast. In den Einstellungen trennst du sie jederzeit. |
+| **Nur auf Klick** | An die KI geht nur etwas, wenn du eine KI-Funktion startest. Dein Profil geht erst mit, wenn du es geprüft und freigegeben hast. |
+| **Bereinigt** | Erkannte persönliche Angaben werden vorher ersetzt. Die Erkennung findet nicht alles, deshalb lohnt sich dein Blick auf die Vorschau. |
+
+## Was es kostet
+
+CareerOS ist gratis. Die KI-Funktionen laufen über dein bestehendes Abo, ganz ohne API-Schlüssel, und zählen zu deinem Kontingent:
+
+| | Claude (Pro oder höher) | ChatGPT |
+|---|:---:|:---:|
+| Chat, Stellensuche, Weiterbildungen | ✓ | ✓ |
+| Ikigai-Auswertung, Lebenslauf | ✓ | noch nicht |
+
+Fragebogen und Life Ticker funktionieren ganz ohne KI. Suchbegriffe entstehen aus der Ikigai-Auswertung oder aus deinen eigenen Zielrollen. Gemini geht nur mit eigenem API-Schlüssel, der kosten kann, und sucht keine Stellen. Die Abo-Verbindung ist für deine persönliche Nutzung gedacht. Möchtest du CareerOS anderen als Dienst anbieten, brauchst du API-Schlüssel.
 
 ## Ehrlich gesagt
 
-CareerOS ist eine Vorschau, noch kein fertiges Produkt.
+CareerOS ist eine Vorschau, noch kein fertiges Produkt. Das solltest du vorher wissen:
 
-- Der Start wird auf macOS und Windows automatisch getestet, die Verbindungen zu Claude und ChatGPT noch nicht mit echten Konten.
-- Das fertige Windows-Programm wird bei jeder neuen Fassung automatisch gebaut und getestet. Es ist nicht signiert, deshalb warnt Windows. Ein fertiges Programm für den Mac gibt es noch nicht.
-- LinkedIn und Indeed liest CareerOS nicht automatisch aus. Du bekommst Suchbegriffe und Direktlinks.
+- **Die KI kann sich irren.** Der Score ist eine Einschätzung, keine Messung. Prüfe Inserate, Preise und Termine immer beim Anbieter.
+- **Noch nicht alles ist im Alltag erprobt.** Start und Windows-Programm werden automatisch getestet, die Verbindungen zu Claude und ChatGPT noch nicht mit echten Konten.
+- **Windows warnt beim ersten Start,** weil das Programm nicht signiert ist. Ein fertiges Programm für den Mac gibt es noch nicht.
+- **LinkedIn und Indeed liest CareerOS nicht automatisch aus.** Du bekommst Suchbegriffe und Direktlinks.
 
 ## Was Ikigai ist, und was nicht
 
@@ -273,6 +343,7 @@ CareerOS ist eine **Local-First-Desktop-Anwendung mit internetabhängigen Funkti
 - Die 8 Gewichte unter **Einstellungen → Suche** gelten für die Einzelbewertung unter «Jobs», nicht für den Score der Dashboard-Suche
 - Unternehmen manuell erfassen und Dubletten anhand normalisiertem Namen vermeiden
 - Öffentliche Stellen-Feeds von Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio und Teamtailor abrufen; Stellen werden dedupliziert und Unternehmen zugeordnet
+- Suche nach Weiterbildungen mit Ikigai, Zielstellen und Gremium; eigene Liste mit Bewerten, Merken und Ausblenden
 - Zugriffsprotokoll mit Kennzeichnung von Einschränkungen (z. B. HTTP 403/429)
 - KI-Verbindungen für OpenAI, Claude und Gemini mit lokalem Schlüsselbund und Verbindungstest
 - Erklärbare KI-Stellenbewertung (1–10) mit dynamischer Modellauswahl, freigegebenem Master-Wissen, Ikigai/Likert-Signalen und früheren persönlichen Bewertungen; persönliche Bewertung (1–5) bleibt unabhängig
@@ -355,14 +426,14 @@ Nach einer Abhängigkeitsänderung müssen Lockfile, Audit und CI gemeinsam gepr
 - `.gitignore` schützt die üblichen Laufzeitdateien; vor jedem Release zusätzlich den Paketinhalt prüfen.
 - ZIP-Dateien enthalten nur Anwendungscode und notwendige Installationsdateien, keine Nutzerdaten oder Geheimnisse.
 - Releases und Installationspakete werden getrennt für macOS und Windows erstellt und auf den Zielsystemen getestet.
-- Die geplante Endnutzer-Version soll Node.js und Python mitliefern bzw. in die Anwendung einbetten, sodass keine manuelle Installation erforderlich ist.
+- Das fertige Windows-Programm bringt Python und die gebaute Oberfläche mit. Für macOS ist das noch geplant.
 
 </details>
 
 <details>
 <summary><strong>Projektstatus</strong></summary>
 
-CareerOS eignet sich für eine technisch begleitete Vorschau mit Testdaten und ist noch keine fertige Endnutzer-Version. Automatische Prüfungen starten die App auf macOS und Windows; Tests auf echten Geräten stehen noch aus. Python und Node.js müssen separat installiert sein.
+CareerOS eignet sich für eine technisch begleitete Vorschau mit Testdaten und ist noch keine fertige Endnutzer-Version. Automatische Prüfungen starten die App auf macOS und Windows; Tests auf echten Geräten stehen noch aus. Das fertige Windows-Programm braucht weder Python noch Node.js; auf dem Mac müssen beide separat installiert sein.
 
 </details>
 

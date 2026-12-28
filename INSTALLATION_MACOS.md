@@ -73,7 +73,7 @@ Im Frontend-Terminal bleiben `npm ci`, `npm run build` und `npm run start` gleic
 
 ## KI-Anbieter verbinden
 
-Ohne API-Schlüssel: Verbinde Claude oder ChatGPT mit deinem Abo, die Befehle stehen im [README](README.md#installieren-befehle-zum-kopieren). API-Schlüssel von OpenAI, Anthropic oder Google Gemini sind freiwillig und werden vom Anbieter separat abgerechnet. Sie liegen im Schlüsselbund deines Betriebssystems.
+Ohne API-Schlüssel: Verbinde Claude oder ChatGPT mit deinem Abo, die Befehle stehen im [README](README.md#installieren). API-Schlüssel von OpenAI, Anthropic oder Google Gemini sind freiwillig und werden vom Anbieter separat abgerechnet. Sie liegen im Schlüsselbund deines Betriebssystems.
 
 ## Lokale Daten und Backups
 
