@@ -5,9 +5,8 @@ export type Synthesis = {
 };
 export type Profile = {
   full_name?: string | null;
-  ai_reviewed_for_context?: boolean;
   ikigai?: ({
-    interview?: { answers?: Record<string, string>; completed?: boolean } & Record<string, unknown>;
+    interview?: { answers?: Record<string, string>; completed?: boolean; short?: { completed?: boolean } } & Record<string, unknown>;
     synthesis?: { result?: Synthesis | null } | null;
   } & Record<string, unknown>) | null;
 };

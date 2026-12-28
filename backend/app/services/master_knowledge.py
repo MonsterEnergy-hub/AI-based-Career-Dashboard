@@ -222,13 +222,14 @@ def _combine_private_values(item_values: dict, profile_values: dict[str, list[st
 
 def build_master_context(
     db: Session, *, query: str | None = None,
-    knowledge_budget_chars: int = DEFAULT_KNOWLEDGE_BUDGET_CHARS,
+    knowledge_budget_chars: int = DEFAULT_KNOWLEDGE_BUDGET_CHARS, local_preview: bool = False,
 ) -> dict:
     """Build shared profile context and optionally retrieve relevant approved source excerpts."""
     profile = db.scalar(select(CareerProfile).order_by(CareerProfile.created_at).limit(1))
     profile_context = None
     known_private_values: dict[str, list[str]] = {}
-    if profile and profile.ai_reviewed_for_context:
+    # local_preview zeigt dem Nutzer, was er freigeben würde; dieses Ergebnis geht nie an eine KI.
+    if profile and (profile.ai_reviewed_for_context or local_preview):
         if profile.full_name:
             known_private_values["name"] = [profile.full_name]
         preferences = dict(profile.preferences or {})

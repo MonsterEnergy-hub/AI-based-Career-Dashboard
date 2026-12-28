@@ -17,7 +17,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from app.services import ai_consent
+from app.services import ai_consent, cli_process, progress
 
 PROVIDER_ID = "claude_code"
 MODELS = ["haiku", "sonnet", "opus"]
@@ -25,6 +25,7 @@ MODELS = ["haiku", "sonnet", "opus"]
 DEFAULT_MODELS = {"job_evaluation": "haiku", "cv_optimization": "sonnet", "chat": "sonnet"}
 ALLOWED_TOOLS = {"WebSearch"}
 MAX_OUTPUT = 512_000
+MAX_STREAM = 8_000_000  # Mit Websuche enthält der Verlauf auch die Suchergebnisse.
 STATUS_TTL_SECONDS = 60
 
 _BLOCKED_EXACT = {"CLAUDE_CONFIG_PROFILE", "CLAUDECODE"}
@@ -46,11 +47,8 @@ def _binary() -> str | None:
     return shutil.which("claude")
 
 
-def _run(arguments: list[str], *, stdin: str, timeout: float, cwd: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        arguments, input=stdin, capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=timeout, cwd=cwd, env=subscription_environment(), check=False,
-    )
+def _run(arguments: list[str], *, stdin: str, timeout: float, cwd: str, on_line=None) -> subprocess.CompletedProcess:
+    return cli_process.run(arguments, input=stdin, timeout=timeout, cwd=cwd, env=subscription_environment(), on_line=on_line)
 
 
 def _read_status() -> dict:
@@ -88,6 +86,16 @@ def status(*, refresh: bool = False) -> dict:
     return value
 
 
+def _report(line: str) -> None:
+    """Suchbegriffe aus dem laufenden Verlauf für die Fortschrittsanzeige."""
+    if '"tool_use"' not in line:
+        return
+    message = json.loads(line).get("message") or {}
+    for part in message.get("content") or []:
+        if part.get("type") == "tool_use" and part.get("name") == "WebSearch":
+            progress.step("search", str((part.get("input") or {}).get("query") or ""))
+
+
 def _complete_sync(system: str, user: str, model: str, tools: tuple[str, ...], timeout: float) -> dict:
     current = status(refresh=True)
     if not current["connected"]:
@@ -98,7 +106,7 @@ def _complete_sync(system: str, user: str, model: str, tools: tuple[str, ...], t
         system_file = Path(folder) / "system.txt"
         system_file.write_text(system, encoding="utf-8")
         arguments = [
-            _binary() or "claude", "-p", "--output-format", "json", "--model", model,
+            _binary() or "claude", "-p", *(("--output-format", "stream-json", "--verbose") if tools else ("--output-format", "json")), "--model", model,
             "--system-prompt-file", str(system_file), "--restricted", "--safe-mode",
             "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
             "--tools", ",".join(tools),
@@ -106,15 +114,17 @@ def _complete_sync(system: str, user: str, model: str, tools: tuple[str, ...], t
         if tools:
             arguments += ["--allowedTools", ",".join(tools)]
         try:
-            result = _run(arguments, stdin=user, timeout=timeout, cwd=folder)
+            result = _run(arguments, stdin=user, timeout=timeout, cwd=folder, on_line=_report if tools else None)
         except subprocess.TimeoutExpired:
             raise RuntimeError("Claude hat nicht rechtzeitig geantwortet. Bitte versuche es mit einer kleineren Anfrage.") from None
         except OSError:
             raise RuntimeError("Claude Code konnte nicht gestartet werden.") from None
-    if len(result.stdout) > MAX_OUTPUT:
+    # Im Verlauf ist die letzte Zeile die Antwort.
+    answer = next((line for line in reversed(result.stdout.splitlines()) if line.strip()), "") if tools else result.stdout
+    if len(result.stdout) > (MAX_STREAM if tools else MAX_OUTPUT) or len(answer) > MAX_OUTPUT:
         raise RuntimeError("Die Antwort von Claude überschreitet das Sicherheitslimit.")
     try:
-        data = json.loads(result.stdout)
+        data = json.loads(answer)
     except ValueError:
         raise RuntimeError("Claude Code hat keine auswertbare Antwort geliefert.") from None
     if not isinstance(data, dict) or data.get("is_error") or not isinstance(data.get("result"), str):

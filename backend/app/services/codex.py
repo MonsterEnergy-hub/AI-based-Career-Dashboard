@@ -19,7 +19,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from app.services import ai_consent
+from app.services import ai_consent, cli_process, progress
 
 PROVIDER_ID = "codex"
 ALLOWED_TOOLS = {"WebSearch"}
@@ -52,11 +52,8 @@ def _binary() -> str | None:
     return shutil.which("codex")
 
 
-def _run(arguments: list[str], *, stdin: str, timeout: float, cwd: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        arguments, input=stdin, capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=timeout, cwd=cwd, env=subscription_environment(), check=False,
-    )
+def _run(arguments: list[str], *, stdin: str, timeout: float, cwd: str, on_line=None) -> subprocess.CompletedProcess:
+    return cli_process.run(arguments, input=stdin, timeout=timeout, cwd=cwd, env=subscription_environment(), on_line=on_line)
 
 
 def _read_status() -> dict:
@@ -159,6 +156,14 @@ def _parse(output: str) -> tuple[str, dict]:
     return text, usage
 
 
+def _report(line: str) -> None:
+    """Suchbegriffe aus dem laufenden Verlauf für die Fortschrittsanzeige."""
+    if '"web_search"' in line:
+        item = json.loads(line).get("item") or {}
+        if item.get("query"):
+            progress.step("search", str(item["query"]))
+
+
 def _complete_sync(system: str, user: str, model: str, tools: tuple[str, ...], timeout: float) -> dict:
     current = status(refresh=True)
     if not current["connected"]:
@@ -185,7 +190,7 @@ def _complete_sync(system: str, user: str, model: str, tools: tuple[str, ...], t
                 "--model", model, "--web-search", "live" if "WebSearch" in tools else "disabled",
                 *_disabled(folder), *(part for setting in settings for part in ("-c", setting)), "-",
             ]
-            result = _run(arguments, stdin=user, timeout=timeout, cwd=str(workspace))
+            result = _run(arguments, stdin=user, timeout=timeout, cwd=str(workspace), on_line=_report)
         except subprocess.TimeoutExpired:
             raise RuntimeError("ChatGPT hat nicht rechtzeitig geantwortet. Bitte versuche es mit einer kleineren Anfrage.") from None
         except OSError:

@@ -55,3 +55,6 @@
 .job-actions .dash-secondary[aria-pressed=true]{border-color:var(--ink);background:var(--field)}
 @media(max-width:640px){.chat-head .segmented{width:100%}.chat-head .segmented button{flex:1 1 auto;justify-content:center;padding:5px 6px;font-size:13px}}
 .dash .search-rules{margin-bottom:14px}
+.run-status{background:#fff;border-radius:11px;padding:14px;font-size:14px}.run-status p{margin:0 0 8px}.run-status ul{margin:0 0 10px;padding-left:18px;color:var(--soft)}.run-status li{overflow-wrap:anywhere}
+.basis{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}.basis select{flex:1;font-size:14px}.context-check .dash-primary,.context-check>.dash-secondary{margin:10px 0}
+.chat{overflow-y:auto}.chat-scroll{min-height:120px}

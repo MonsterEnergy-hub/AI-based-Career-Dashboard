@@ -70,11 +70,11 @@ export default function Dashboard() {
 
   // Immer nur der eine nächste Schritt.
   function nextStep() {
-    if (!profile?.ikigai?.synthesis?.result) return <>Nächster Schritt: <Link href="/ikigai-interview">Ikigai ausfüllen</Link>, dann trifft die Suche besser.</>;
-    if (!profile.ai_reviewed_for_context) return <>Nächster Schritt: <Link href="/einstellungen/wissen">Profil prüfen und freigeben</Link>.</>;
+    const interview = profile?.ikigai?.interview;
+    if (!profile?.ikigai?.synthesis?.result && !interview?.completed && !interview?.short?.completed) return <>Nächster Schritt: <Link href="/ikigai-interview">Ikigai ausfüllen</Link>, dann trifft die Suche besser.</>;
     if (!chatStatus) return "";
     if (!chatStatus.connected) return <>Nächster Schritt: <Link href="/einstellungen">mit Claude oder ChatGPT verbinden</Link>.</>;
-    if (!chatStatus.approved) return "Nächster Schritt: Kurzfassung unten im KI-Chat unter «Stellen» ansehen und freigeben.";
+    if (!chatStatus.approved) return "Nächster Schritt: Kurzfassung unten im KI-Chat ansehen und auf «Geprüft, mitsenden» klicken.";
     return "Alles bereit. Starte deine Suche.";
   }
 

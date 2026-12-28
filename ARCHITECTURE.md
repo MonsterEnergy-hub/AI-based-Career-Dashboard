@@ -134,3 +134,12 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - LinkedIn verlangt eine Anmeldung und wird nicht geöffnet. Der Weg führt über «Als PDF speichern».
 - Die Profil-Kurzfassung enthält neu `stationen`, `ausbildung` und `sprachen`, je Station eine Zeile. `PUT /api/profile` lässt Felder stehen, die ein Formular nicht mitschickt; vorher löschte das Profilformular die Stationen.
 - Zeiträume wie «01.2020 - 03.2023» gelten nicht mehr als Telefonnummer. Ganze Daten wie ein Geburtsdatum werden weiterhin ersetzt.
+
+## Suche mit Grundlage, gelesene Inserate und Abbrechen (28.12.2026)
+- `basis` bestimmt im Backend, was mitgeht: `profile` die Kurzfassung, `ikigai` dieselbe ohne Überblick, Stationen, Ausbildung und Kompetenzen, `none` nichts aus dem Profil, auch keine gezeigten Stellen und bekannten Arbeitgeber. Weiterbildungen suchen immer mit der ganzen Kurzfassung, weil sie Lücken zu Zielstellen suchen.
+- Vorher ging der Chat ohne Freigabe still ohne Profil los. Jetzt zeigt er die Kurzfassung und wartet auf «Geprüft, mitsenden» oder die Wahl «Ohne Profil». `POST /api/assistant/context/approve` gibt nur die Fassung mit der passenden Prüfsumme frei. `local_preview` in `build_master_context` dient nur dieser Anzeige und geht nie an eine KI.
+- Ohne KI-Auswertung des Ikigai zählen die Antworten des Fragebogens selbst.
+- `app/services/ad_reader.py` öffnet gefundene Inserate über `website_import` und lässt sie in einem zweiten KI-Aufruf ohne Werkzeuge beurteilen. Das kostet zusätzliche Tokens, dafür beruht der Score auf dem Inserat statt auf dem Suchergebnis. Je Inserat gehen höchstens 2500 Zeichen mit.
+- Fremder Seitentext und Websuche gehen nie im selben Aufruf mit: Eine präparierte Seite könnte sonst Profilangaben in eine Suchanfrage schleusen. Enthält eine Chatnachricht einen lesbaren Link, fällt die Websuche für diese Antwort weg.
+- `app/services/cli_process.py` ersetzt `subprocess.run`. Unter Windows beendete das Zeitlimit nur `claude.cmd`, der eigentliche Prozess hielt die Ausgabe offen, und die Anfrage hing weiter. Jetzt endet der ganze Prozessbaum, auch beim Abbrechen.
+- `app/services/progress.py` hält den Fortschritt laufender Anfragen nur im Arbeitsspeicher. Claude Code läuft dafür bei Websuchen mit `stream-json`.

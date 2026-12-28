@@ -15,7 +15,7 @@ from app.api.routes.opportunities import normalize_url
 from app.db.session import get_db
 from app.models.assistant_conversation import AssistantConversation
 from app.models.training import Training
-from app.services import claude_code, codex, trainings
+from app.services import claude_code, codex, progress, trainings
 from app.services.ai_orchestrator import prepare_ai_prompt, response_text
 from app.services.ai_usage import normalize_usage, record_usage
 from app.services.dashboard_chat import master_instructions, private_values, search_context
@@ -86,7 +86,12 @@ def _summary(new: list[Training], known: int, note: str) -> str:
 @router.post("/search")
 async def search_trainings(data: JobSearchInput, db: Session = Depends(get_db)):
     """Läuft nur auf Klick und nur mit dem freigegebenen Profil; Treffer bleiben ungeprüft."""
-    context = _approved_context(db, data.context_digest)
+    with progress.track(data.run_id):
+        return await _search_trainings(data, db)
+
+
+async def _search_trainings(data: JobSearchInput, db: Session) -> dict:
+    context = _approved_context(db, data.context_digest or "")
     conversation = db.get(AssistantConversation, data.conversation_id) if data.conversation_id else None
     if data.conversation_id and conversation is None:
         raise HTTPException(status_code=404, detail="Chatverlauf nicht gefunden.")

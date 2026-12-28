@@ -168,7 +168,7 @@ def test_apply_creates_a_profile_and_the_search_sees_the_stations():
         {"title": "Praktikantin", "employer": "Stadt Beispielwil", "period": "2012–2014"},
         {"title": "Projektleiterin", "employer": "Beispiel AG", "period": "seit 03.2019"}]})
     assert client.get("/api/profile").json()["version"] == 1
-    assert client.get("/api/assistant/context").json()["context"] is None
+    assert client.get("/api/assistant/context").json()["available"] is False
     client.post("/api/master-knowledge/profile/review", json={"confirmed_by_user": True})
     context = client.get("/api/assistant/context").json()["context"]
     assert context["stationen"] == ["Projektleiterin, Beispiel AG (seit 03.2019)", "Praktikantin, Stadt Beispielwil (2012–2014)"]

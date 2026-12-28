@@ -4,6 +4,7 @@ from __future__ import annotations
 import ipaddress
 import re
 import socket
+from html import unescape  # noqa: F401 (auch für ad_reader)
 from html.parser import HTMLParser
 from time import monotonic
 from urllib.parse import urljoin, urlsplit
@@ -17,6 +18,10 @@ LINKEDIN = ("LinkedIn zeigt Profile nur nach einer Anmeldung, deshalb kann Caree
             "Öffne dein LinkedIn-Profil, klicke auf «Mehr» oder «Ressourcen» und dann auf «Als PDF speichern». Lade die Datei hier als Lebenslauf hoch.")
 NOT_PUBLIC = "Bitte gib eine öffentliche Web-Adresse an, zum Beispiel https://meine-seite.ch."
 UNREACHABLE = "Die Seite ist nicht erreichbar. Bitte prüfe die Adresse."
+
+
+class Gone(ValueError):
+    """Die Seite gibt es nicht mehr."""
 
 
 def normalize(url: str) -> str:
@@ -120,8 +125,8 @@ def html_to_text(source: str) -> str:
     return "\n".join(result)
 
 
-def fetch(url: str, transport: httpx.BaseTransport | None = None) -> tuple[str, str, bytes]:
-    """Liefert (Adresse, Art, Inhalt); Art ist «pdf» oder «text»."""
+def load(url: str, transport: httpx.BaseTransport | None = None) -> tuple[str, str, str | bytes]:
+    """Liefert (Adresse, Art, Inhalt); Art ist «pdf», «html» oder «text»."""
     url, deadline = normalize(url), monotonic() + MAX_SECONDS
     for _ in range(MAX_REDIRECTS + 1):
         if is_linkedin(url):
@@ -135,6 +140,8 @@ def fetch(url: str, transport: httpx.BaseTransport | None = None) -> tuple[str, 
             continue
         if status in (401, 403, 429):
             raise ValueError("Die Seite lässt sich nicht automatisch lesen. Kopiere den Text dort und füge ihn hier ein.")
+        if status in (404, 410):
+            raise Gone(UNREACHABLE)
         if status != 200:
             raise ValueError(UNREACHABLE)
         kind = headers.get("content-type", "").split(";")[0].strip().lower()
@@ -147,10 +154,18 @@ def fetch(url: str, transport: httpx.BaseTransport | None = None) -> tuple[str, 
             source = content.decode(charset, errors="replace")
         except LookupError:
             source = content.decode("utf-8", errors="replace")
-        text = source if kind == "text/plain" else html_to_text(source)
-        if len(text) < 80:
-            raise ValueError("Auf der Seite steht kein lesbarer Text. Kopiere ihn dort und füge ihn hier ein.")
-        if len(text) > MAX_TEXT:
-            raise ValueError("Die Seite enthält zu viel Text. Gib die Unterseite mit deinem Lebenslauf an.")
-        return url, "text", text.encode()
+        return url, "text" if kind == "text/plain" else "html", source
     raise ValueError(UNREACHABLE)
+
+
+def fetch(url: str, transport: httpx.BaseTransport | None = None) -> tuple[str, str, bytes]:
+    """Eine Seite als Unterlage lesen: (Adresse, «pdf» oder «text», Inhalt)."""
+    url, kind, content = load(url, transport)
+    if kind == "pdf":
+        return url, kind, content
+    text = content if kind == "text" else html_to_text(content)
+    if len(text) < 80:
+        raise ValueError("Auf der Seite steht kein lesbarer Text. Kopiere ihn dort und füge ihn hier ein.")
+    if len(text) > MAX_TEXT:
+        raise ValueError("Die Seite enthält zu viel Text. Gib die Unterseite mit deinem Lebenslauf an.")
+    return url, "text", text.encode()

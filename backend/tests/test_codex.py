@@ -33,7 +33,7 @@ def fake_cli(monkeypatch, login="Logged in using ChatGPT", items=None, calls=Non
         events = [*(items or []), answer, {"type": "turn.completed", "usage": {"input_tokens": 10, "cached_input_tokens": 4, "output_tokens": 2}}]
         return subprocess.CompletedProcess(arguments, 0, "\n".join(map(json.dumps, events)), "")
     monkeypatch.setattr(codex.shutil, "which", lambda _: "/usr/bin/codex")
-    monkeypatch.setattr(codex.subprocess, "run", run)
+    monkeypatch.setattr(codex.cli_process, "run", run)
 
 
 def test_codex_runs_without_keys_tools_or_content_on_the_command_line(monkeypatch):
@@ -79,14 +79,14 @@ def test_chat_and_search_work_with_chatgpt(monkeypatch):
     digest = client.get("/api/assistant/context").json()["digest"]
     reply = client.post("/api/assistant/chat", json={"provider": "codex", "model": "gpt-x-terra", "messages": [{"role": "user", "content": "Hallo"}]})
     assert reply.status_code == 200, reply.text
-    fake = codex.subprocess.run
+    fake = codex.cli_process.run
 
     def search(arguments, **kwargs):
         done = fake(arguments, **kwargs)
         if arguments[1] == "exec":
             done.stdout = json.dumps({"type": "item.completed", "item": {"type": "agent_message", "text": json.dumps({"jobs": [hit]})}})
         return done
-    monkeypatch.setattr(codex.subprocess, "run", search)
+    monkeypatch.setattr(codex.cli_process, "run", search)
     found = client.post("/api/assistant/job-search", json={"provider": "codex", "model": "gpt-x-terra", "query": "Kurse", "context_digest": digest})
     assert found.status_code == 200, found.text
     assert found.json()["new"] == 1 and client.get("/api/jobs").json()[0]["source_name"].startswith("ChatGPT-Websuche")

@@ -137,3 +137,7 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 ## Profil aus Unterlagen
 - Automatisch: `backend/tests/test_profile_import.py` prüft Lebenslauf, LinkedIn-PDF, Arbeitszeugnis, Website, gesperrte Adressen, Übernahme ohne Überschreiben und die KI-Vorschau.
 - Von Hand: eigenen Lebenslauf, ein Zeugnis und das LinkedIn-PDF hochladen, eine eigene Website lesen. Stimmen Rolle, Firma und Zeitraum? Erscheinen die Stationen nach der Freigabe in der Kurzfassung im Chat?
+
+## Suche mit Grundlage und gelesene Inserate
+- Automatisch: `backend/tests/test_search_basis.py` prüft Freigabe im Chat, die drei Grundlagen, gelesene und geschlossene Inserate, Links im Chat, Zeitlimit und Abbrechen.
+- Von Hand mit echtem Konto unter Windows: je eine Suche mit «Ikigai und Lebenslauf», «Nur Ikigai» und «Ohne Profil», einmal abbrechen (läuft im Task-Manager kein `claude` weiter?), eine Karriereseite in den Chat kopieren. Stimmen Score und Begründung mit dem Inserat überein?

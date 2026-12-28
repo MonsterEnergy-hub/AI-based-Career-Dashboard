@@ -46,7 +46,7 @@ def fake_cli(monkeypatch, auth, answer="Hallo", calls=None):
         out = auth if arguments[1] == "auth" else {"type": "result", "is_error": False, "result": answer, "usage": {"input_tokens": 9, "output_tokens": 3}}
         return subprocess.CompletedProcess(arguments, 0, json.dumps(out), "")
     monkeypatch.setattr(claude_code.shutil, "which", lambda _: "/usr/bin/claude")
-    monkeypatch.setattr(claude_code.subprocess, "run", run)
+    monkeypatch.setattr(claude_code.cli_process, "run", run)
 
 
 SUBSCRIPTION = {"loggedIn": True, "authMethod": "claude.ai", "subscriptionType": "pro"}
