@@ -98,7 +98,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 ## Erlaubnis je KI-Verbindung (28.12.2026)
 - `app/services/ai_consent.py` speichert im Datenordner (`ki-freigaben.json`), welche KI der Nutzer erlaubt hat. Ohne Erlaubnis startet weder Claude Code noch Codex, auch nicht zur Statusabfrage, und Schlüssel aus Umgebungsvariablen bleiben unbenutzt. Ein selbst eingegebener API-Schlüssel gilt als Erlaubnis.
 - `PUT` und `DELETE /api/providers/{id}/consent` erteilen und entziehen sie. Zurücksetzen der Einstellungen und Löschen aller Daten entziehen alle. Backups enthalten sie nicht.
-- `web/app/ai-connect.tsx` ist die gemeinsame Auswahl für Willkommensfenster, Fragebogen-Ende und `/ki-onboarding`. Ob das Fenster schon erschienen ist, merkt sich nur der Browser.
+- `web/app/ai-connect.tsx` ist die gemeinsame Auswahl für Willkommensfenster und Fragebogen-Ende. Ob das Fenster schon erschienen ist, merkt sich nur der Browser.
 
 ## Ein Schwerpunkt pro Stellensuche (28.12.2026)
 - Höchstens 6 Websuchen reichen nicht für Rankings, zehn Bewerbersysteme und vier Jobplattformen zugleich. Jede Suche bearbeitet deshalb nur `fokus`; die drei Schwerpunkte wechseln sich ab. Nennt der Suchauftrag selbst eine Quelle, geht er vor.
@@ -164,3 +164,8 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 ## Lesbare Profil-Vorschau und kürzere Chat-Regeln (28.12.2026)
 - `profile-preview.tsx` zeigt die Kurzfassung mit Überschriften statt JSON. Leere Felder fehlen, unbekannte erscheinen mit ihrem Rohnamen, damit nie etwas ungesehen mitgeht. Bei «Nur Ikigai» trägt jeder Teil aus dem Lebenslauf den Hinweis «bleibt hier»; die Freigabe gilt weiterhin für die ganze Kurzfassung.
 - `master_instructions(for_chat=True)` lässt unveränderte Standardrollen weg, ausser den vier in `CHAT_ROLES`. Geänderte Rollen gehen immer mit; sind nur andere aktiv, gelten diese. Die Wahrheitsregel verweist im Chat nicht mehr auf das Master-Wissen, weil es dort nicht mitgeht.
+
+## Ein Karriereprofil (28.12.2026)
+- `/profil` ist das einzige Profilformular, `/karrierepfad` leitet dorthin. Es schickt kein `ikigai` mit; das gehört dem Fragebogen. Unveränderte Stationen behalten Firma, Titel und Zeitraum aus dem Lebenslauf.
+- Region, Ausbildung, Erfahrung und Sprachen werden nur einmal gefragt: Der Fragebogen blendet sie aus, wenn sie im Profil stehen, und die Auswertung nimmt dann die Angabe aus dem Profil. Umgekehrt füllt das Profil leere Felder aus dem Fragebogen vor.
+- Die vier Ikigai-Antworten des alten Formulars (`what_i_love` usw.) bleiben gespeichert, stehen in der Ikigai-Detailansicht und gelten für die KI, solange der Fragebogen leer ist. Interessen, Werte und Arbeitsumfeld stehen neu in der Kurzfassung für Chat und Suche.

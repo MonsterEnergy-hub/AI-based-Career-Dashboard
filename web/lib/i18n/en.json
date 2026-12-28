@@ -1693,5 +1693,21 @@
  "Frage {0}": "Question {0}",
  "bleibt hier": "stays here",
  "Kurzfassung deines Profils": "Short version of your profile",
- "Im Chat gehen nur vier Standardrollen mit: Senior Recruiter, Berufspsychologie, Karrierestrategie und Qualitätssicherung. Rollen, die du änderst, gehen immer mit.": "In chat, only four default roles are included: Senior Recruiter, Berufspsychologie, Karrierestrategie and Qualitätssicherung. Roles you edit are always included."
+ "Im Chat gehen nur vier Standardrollen mit: Senior Recruiter, Berufspsychologie, Karrierestrategie und Qualitätssicherung. Rollen, die du änderst, gehen immer mit.": "In chat, only four default roles are included: Senior Recruiter, Berufspsychologie, Karrierestrategie and Qualitätssicherung. Roles you edit are always included.",
+ "Alles über dich an einem Ort. Jedes Feld ist freiwillig. Was dich antreibt, steht in deinem": "Everything about you in one place. Every field is optional. What drives you is in your",
+ "Ikigai-Fragebogen": "Ikigai questionnaire",
+ "Was du mitbringst": "What you bring",
+ "Was du suchst": "What you are looking for",
+ "Genauer festlegen: Branchen, Werte, Lohn und Prioritäten": "More detail: industries, values, salary and priorities",
+ "Einige Felder sind aus deinem Ikigai-Fragebogen vorausgefüllt. Speichere, damit sie gelten.": "Some fields are pre-filled from your Ikigai questionnaire. Save to apply them.",
+ "Gespeichert. Prüfe im KI-Chat die Kurzfassung, damit die Suche die neuen Angaben nutzt.": "Saved. Check the short version in the AI chat so that the search uses the new details.",
+ "Keine Angabe": "Not specified",
+ "1 · weniger wichtig": "1 · less important",
+ "5 · sehr wichtig": "5 · very important",
+ "Interessen": "Interests",
+ "Werte": "Values",
+ "Frühere Antworten aus dem Karriereprofil": "Earlier answers from the career profile",
+ "Region, Ausbildung, Berufserfahrung und Sprachen nehmen wir aus deinem": "We take region, education, work experience and languages from your",
+ ", soweit sie dort stehen.": ", where you have entered them.",
+ "Alle Angaben sind freiwillig. Die Region brauchen wir für die Stellensuche.": "All details are optional. We need the region for the job search."
 }

@@ -120,6 +120,7 @@ def search_context(context: dict) -> dict:
         "sprachen": context["sprachen"],
         "kompetenzen": context["kompetenzen"][:12],
         "praeferenzen": context["praeferenzen"],
+        **{key: context[key] for key in ("interessen", "werte") if context.get(key)},
         "ikigai": {key: value[:180] for key, value in views.items() if isinstance(value, str)} or _answers(ikigai),
         "richtungen": [{"titel": row.get("title"), "rollen": row.get("role_examples")} for row in directions[:4] if isinstance(row, dict)],
         "bewertete_stellen": context["bewertete_stellen"],
@@ -151,14 +152,19 @@ def compact_context(db: Session, *, local_preview: bool = False) -> dict | None:
         "sprachen": _list(profile.get("languages") or [])[:8],
         "praeferenzen": {key: preferences[key] for key in (
             "target_roles", "preferred_industries", "excluded_industries", "exclude_terms", "location",
-            "locations", "work_model", "employment_percent", "search_language", "search_weights",
+            "locations", "work_model", "employment_percent", "search_language", "search_weights", "preferred_environment",
         ) if preferences.get(key)},
+        "interessen": _list(profile.get("interests") or [])[:12],
+        "werte": _list(profile.get("values") or [])[:12],
         "ikigai": _compact_ikigai(profile.get("ikigai")),
         "bewertete_stellen": [
             {"titel": job.title, "firma": job.company.name, "ki_1_10": job.ai_fit_score, "persoenlich_1_5": job.user_rating}
             for job in rated
         ],
     }
+    # Früher stand das Arbeitsumfeld beim Ikigai.
+    if "preferred_environment" not in preferences and (environment := (profile.get("ikigai") or {}).get("preferred_environment")):
+        compact["praeferenzen"]["preferred_environment"] = environment
     if not compact["praeferenzen"].get("location") and (region := _region(profile)):
         compact["praeferenzen"]["location"] = region
     return _sanitize(compact, private_values(db))

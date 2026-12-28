@@ -61,6 +61,11 @@ type PreviewResponse = {
 type SynthesisResponse = { synthesis: SynthesisResult };
 
 const emptyAnswers = () => Object.fromEntries(questions.map((_, i) => ["q" + String(i + 1).padStart(2, "0"), ""])) as Record<string, string>;
+/** Was im Karriereprofil steht, fragt der Fragebogen nicht nochmals. */
+const inProfile = (profile: Profile | null, key: string) => {
+  const value = { region: profile?.preferences?.location, education_context: profile?.education, experience_context: profile?.work_history, languages_context: profile?.languages }[key];
+  return Array.isArray(value) ? value.length > 0 : Boolean(value);
+};
 const SHORT_CONTEXT = ["region", "current_situation", "experience_context"];
 const FORMS: Record<Form, { name: string; detail: string }> = {
   short: { name: "Kurzform", detail: `${shortQuestions.length} Fragen zum Ankreuzen. Gut für den Einstieg, in wenigen Minuten gemacht.` },
@@ -150,6 +155,7 @@ export default function IkigaiInterviewPage() {
   const current = questions[Math.max(0, Math.min(step, questions.length - 1))];
   const currentShort = shortQuestions[Math.max(0, Math.min(step, shortQuestions.length - 1))];
   const state = progressOf(profile?.ikigai?.interview);
+  const asked = demographics.filter((item) => form === "long" || SHORT_CONTEXT.includes(item.key));
   const outdated = Boolean(profile?.ikigai?.synthesis?.outdated);
 
   function choose(next: Form) {
@@ -291,9 +297,10 @@ export default function IkigaiInterviewPage() {
         {step === -1 ? <div className="ikigai-question">
           <span className="ikigai-section-label">KONTEXT · FREIWILLIGE ANGABEN</span>
           <h2>Welche Rahmenbedingungen soll deine Karriereplanung berücksichtigen?</h2>
-          <p>Diese Angaben helfen, Vorschläge realistisch einzuordnen. {form === "long" ? "Alter und Lebensumstände sind freiwillig." : "Alle drei sind freiwillig. Die Region brauchen wir für die Stellensuche."} Lass Felder leer, die du nicht teilen möchtest.</p>
+          <p>Diese Angaben helfen, Vorschläge realistisch einzuordnen. {form === "long" ? "Alter und Lebensumstände sind freiwillig." : "Alle Angaben sind freiwillig. Die Region brauchen wir für die Stellensuche."} Lass Felder leer, die du nicht teilen möchtest.</p>
+          {asked.some((item) => inProfile(profile, item.key)) && <p>Region, Ausbildung, Berufserfahrung und Sprachen nehmen wir aus deinem <Link href="/profil">Karriereprofil</Link>, soweit sie dort stehen.</p>}
           <div className="ikigai-context-grid">
-            {demographics.filter((item) => form === "long" || SHORT_CONTEXT.includes(item.key)).map((item) => <label key={item.key}>{item.label}<input value={context[item.key] ?? ""} onChange={(e) => setContext((old) => ({ ...old, [item.key]: e.target.value }))} placeholder={item.placeholder}/></label>)}
+            {asked.filter((item) => !inProfile(profile, item.key)).map((item) => <label key={item.key}>{item.label}<input value={context[item.key] ?? ""} onChange={(e) => setContext((old) => ({ ...old, [item.key]: e.target.value }))} placeholder={item.placeholder}/></label>)}
           </div>
           <div className="ikigai-privacy-note">Deine Antworten bleiben zunächst in deinem lokalen CareerOS-Profil. Eine Übertragung an einen KI-Anbieter erfolgt nicht automatisch, sondern erst nach einer separaten Vorschau und deiner Freigabe.</div>
         </div> : form === "short" ? <div className="ikigai-question" key={currentShort.key}>

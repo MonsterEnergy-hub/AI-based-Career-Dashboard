@@ -58,15 +58,13 @@ def _compact_ikigai(data: dict | None) -> dict:
                 item = value.strip()[:350]
                 bounded[str(key)[:30]] = item
                 budget -= len(item)
-        return {"interview_answer_sample": bounded, "note": "Gekürzte Antworten; keine Volltranskription."}
+        if bounded:
+            return {"interview_answer_sample": bounded, "note": "Gekürzte Antworten; keine Volltranskription."}
 
     # Older profiles store the four Ikigai perspectives directly at the top level.
-    legacy_keys = ("enjoy", "strengths", "world_needs", "paid_for")
-    legacy = {
-        key: source[key] for key in legacy_keys
-        if key in source and source[key] not in (None, "", [], {})
-    }
-    return legacy
+    # Das frühere Karriereprofil fragte dasselbe unter anderen Namen ab.
+    legacy = {"enjoy": "what_i_love", "strengths": "what_i_am_good_at", "world_needs": "what_world_needs", "paid_for": "what_can_be_paid_for"}
+    return {key: source.get(key) or source[older] for key, older in legacy.items() if source.get(key) or source.get(older)}
 
 
 def build_search_prompt(profile: CareerProfile, platform: str, additional: str | None = None, previous_ratings: list[dict] | None = None, master_context: dict | None = None) -> str:

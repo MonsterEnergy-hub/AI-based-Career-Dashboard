@@ -48,11 +48,14 @@ def _build_payload(db: Session) -> tuple[CareerProfile, dict, list[dict]]:
     # Career-relevant demographic context is included for realistic options.
     # Free-text life circumstances are kept local because they may contain sensitive details.
     demographics = interview.get("demographics") or {}
+    # Steht es im Karriereprofil, gilt das; der Fragebogen fragt es dann nicht mehr und die alte Angabe könnte überholt sein.
+    in_profile = {"region": (profile.preferences or {}).get("location"), "education_context": profile.education,
+                  "experience_context": profile.work_history, "languages_context": profile.languages}
     safe_demographics = {
         key: demographics.get(key) for key in (
             "age_range", "region", "current_situation", "education_context",
             "experience_context", "languages_context", "mobility_context",
-        ) if isinstance(demographics.get(key), str) and demographics.get(key).strip()
+        ) if not in_profile.get(key) and isinstance(demographics.get(key), str) and demographics.get(key).strip()
     }
     safe_source = {
         "career_profile": {

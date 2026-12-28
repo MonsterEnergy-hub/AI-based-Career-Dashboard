@@ -36,7 +36,7 @@ export default function HeaderControls({ onAddRule, onEditPrompt, onTemplate, on
       <button type="button" onClick={() => act(onAddRule)}>Regel ergänzen</button>
       <button type="button" onClick={() => act(onTemplate)}>Kopiervorlage</button>
       <Info topic="user" as="h3"/>
-      <Link href="/karrierepfad">Karriereprofil</Link>
+      <Link href="/profil">Karriereprofil</Link>
       <Link href="/lebenslauf">Lebenslauf</Link>
       <Link href="/einstellungen/suche">Suche und Gewichtung</Link>
       <Link href="/einstellungen/wissen">Deine Unterlagen</Link>

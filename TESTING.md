@@ -98,11 +98,10 @@ Die neun Effizienzpunkte werden mit folgenden Schutzmechanismen umgesetzt und ge
 - Die Windows-/macOS-Smoke-Tests sind automatisierte Runner-Tests. Ein abschliessender Test auf deinem eigenen Laptop bleibt vor der Freigabe der lokalen Version nötig.
 
 
-### G. CareerOS UX-Redesign, Karrierepfad und Einstellungen
-- [ ] Geführten Karrierepfad mit neuen und bereits vorhandenen Profildaten öffnen; vorhandene Daten müssen vorausgefüllt bleiben.
-- [ ] Alle fünf Schritte vor- und zurückgehen; Eingaben dürfen beim Wechsel nicht verloren gehen.
+### G. CareerOS UX-Redesign, Karriereprofil und Einstellungen
+- [ ] Karriereprofil mit neuen und bereits vorhandenen Daten öffnen und speichern; vorhandene Stationen behalten Firma und Zeitraum, das Ikigai bleibt unverändert.
+- [ ] Region, Ausbildung, Erfahrung und Sprachen im Profil eintragen; der Ikigai-Fragebogen darf sie nicht nochmals fragen.
 - [ ] Ikigai: Kurzform abschliessen, zur Langform wechseln und zurück. Die Antworten beider Formen und eine vorhandene Auswertung bleiben erhalten.
-- [ ] Vier Ikigai-Felder ausfüllen und speichern; sie müssen im Profil unter `ikigai` lokal erhalten bleiben.
 - [ ] Prüfen, dass Ikigai-Fragen als Reflexion und nicht als Diagnose/Eignungstest beschrieben werden.
 - [ ] Nach erfolgreichem Abschluss direkt auf der KI-Onboarding-Seite landen.
 - [ ] Beim ersten Öffnen erscheint das Willkommensfenster genau einmal. Nach «Später» bietet der abgeschlossene Ikigai-Fragebogen die Verbindung nochmals an.

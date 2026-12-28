@@ -41,6 +41,7 @@ function sections(ikigai: Data): Section[] {
     { title: "Arbeitsumfeld", lines: lines(result.work_environment) },
     { title: "Unverzichtbar", lines: lines(result.non_negotiables) },
     { title: "Nächste Schritte", lines: lines(result.next_steps) },
+    { title: "Frühere Antworten aus dem Karriereprofil", lines: labeled([["Was du liebst", ikigai.what_i_love], ["Worin du gut bist", ikigai.what_i_am_good_at], ["Was die Welt braucht", ikigai.what_world_needs], ["Wofür du bezahlt wirst", ikigai.what_can_be_paid_for]]) },
     { title: "Rahmenbedingungen", lines: labeled(demographics.map((item) => [item.label, context[item.key]])) },
     { title: "Deine Antworten in der Kurzform", lines: Object.values(readShortAnswers(record(interview.short).answers)).filter(isAnswered).map((answer) => `${t(answer.question)}\n${answerText({ ...answer, choices: answer.choices.map(t) })}`) },
     { title: "Deine Antworten in der Langform", lines: questions.flatMap((question, index) => {

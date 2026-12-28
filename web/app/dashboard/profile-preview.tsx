@@ -1,7 +1,7 @@
 /** Zeigt die Kurzfassung vollständig und lesbar. Unbekannte Felder erscheinen mit ihrem Rohnamen, nie gar nicht. */
 const LABELS: Record<string, string> = {
   beruflicher_ueberblick: "Beruflicher Überblick", stationen: "Stationen", ausbildung: "Ausbildung", kompetenzen: "Kompetenzen", sprachen: "Sprachen",
-  praeferenzen: "Rahmenbedingungen", ikigai: "Ikigai", bewertete_stellen: "Bewertete Stellen",
+  praeferenzen: "Rahmenbedingungen", interessen: "Interessen", werte: "Werte", preferred_environment: "Arbeitsumfeld", ikigai: "Ikigai", bewertete_stellen: "Bewertete Stellen",
   target_roles: "Zielrollen", preferred_industries: "Bevorzugte Branchen", excluded_industries: "Ausgeschlossene Branchen", exclude_terms: "Ausgeschlossene Begriffe",
   location: "Region", locations: "Regionen", work_model: "Arbeitsmodell", employment_percent: "Pensum", search_language: "Suchsprache", search_weights: "Gewichtung von 1 bis 5",
   skills: "Kompetenzen", culture: "Kultur", salary: "Lohn", industry: "Branche", growth: "Entwicklung",
