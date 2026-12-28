@@ -19,6 +19,7 @@ Die grossen Grundlagendokumente nur in den Abschnitten lesen, die eine Änderung
 - Bei Änderungen an `backend/app/services/codex.py`: `python scripts/check_codex_sandbox.py`
 
 ## Stand
+Das Projekt heisst seit dem 28.12.2026 «AI-based Career Dashboard» (Repository `AI-based-Career-Dashboard`), das Programm weiterhin CareerOS.
 Der Nutzer arbeitet unter Windows. Installation und Start sind dort gelungen.
 Die KI-Funktionen sind noch nicht vollständig mit einem echten Konto bestätigt.
 

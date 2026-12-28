@@ -3,10 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/releases/latest/download/CareerOS-Windows.zip"><img src="docs/download-windows.png" width="330" alt="CareerOS für Windows herunterladen"></a>
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/CareerOS-Windows.zip"><img src="docs/download-windows.png" width="330" alt="CareerOS für Windows herunterladen"></a>
 </p>
 
 <p align="center">
+  <strong>CareerOS, dein AI-based Career Dashboard</strong><br>
   Gratis · Deine Daten liegen auf deinem Computer · <a href="#mac-app-terminal">Anleitung für den Mac</a><br>
   <strong>Deutsch</strong> · <a href="README.en.md">English</a>
 </p>
@@ -79,7 +80,7 @@ Für die KI-Funktionen brauchst du zusätzlich **Claude Code**, ein kleines Prog
 
 Python und Node.js brauchst du dafür nicht.
 
-**1. CareerOS herunterladen:** [CareerOS-Windows.zip](https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/releases/latest/download/CareerOS-Windows.zip). Klicke mit der rechten Maustaste auf die Datei und wähle «Alle extrahieren».
+**1. CareerOS herunterladen:** [CareerOS-Windows.zip](https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/CareerOS-Windows.zip). Klicke mit der rechten Maustaste auf die Datei und wähle «Alle extrahieren».
 
 **2. Starten:** Öffne im entpackten Ordner `CareerOS` die Datei `CareerOS.exe` mit einem Doppelklick. Ein kleines Fenster geht auf und dein Dashboard öffnet sich im Browser. Lass das Fenster offen, solange du CareerOS benutzt. Zum Beenden schliesst du es.
 
@@ -135,7 +136,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 
 ```bash
 mkdir -p ~/Desktop/CareerOS && cd ~/Desktop/CareerOS
-curl -L -o careeros.zip https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/archive/refs/heads/main.zip
+curl -L -o careeros.zip https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/archive/refs/heads/main.zip
 tar -xf careeros.zip --strip-components=1
 bash launch.command
 ```
@@ -205,7 +206,7 @@ Kommt «Die Benennung "claude" wurde nicht … erkannt», ist Claude Code nicht 
 $ordner = Join-Path ([Environment]::GetFolderPath("Desktop")) "CareerOS"
 New-Item -ItemType Directory -Force $ordner | Out-Null
 cd $ordner
-Invoke-WebRequest -Uri https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/archive/refs/heads/main.zip -OutFile careeros.zip
+Invoke-WebRequest -Uri https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/archive/refs/heads/main.zip -OutFile careeros.zip
 tar.exe -xf careeros.zip --strip-components=1
 .\start-windows.bat
 ```

@@ -3,10 +3,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/releases/latest/download/CareerOS-Windows.zip"><img src="docs/download-windows.en.png" width="330" alt="Download CareerOS for Windows"></a>
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/CareerOS-Windows.zip"><img src="docs/download-windows.en.png" width="330" alt="Download CareerOS for Windows"></a>
 </p>
 
 <p align="center">
+  <strong>CareerOS, your AI-based Career Dashboard</strong><br>
   Free · Your data stays on your computer · <a href="#mac-terminal-app">Instructions for Mac</a><br>
   <a href="README.md">Deutsch</a> · <strong>English</strong>
 </p>
@@ -79,7 +80,7 @@ For the AI features you also need **Claude Code**, a small program on your compu
 
 You don't need Python or Node.js for this.
 
-**1. Download CareerOS:** [CareerOS-Windows.zip](https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/releases/latest/download/CareerOS-Windows.zip). Right-click the file and choose “Extract All”.
+**1. Download CareerOS:** [CareerOS-Windows.zip](https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/CareerOS-Windows.zip). Right-click the file and choose “Extract All”.
 
 **2. Start:** In the extracted folder `CareerOS`, double-click `CareerOS.exe`. A small window opens and your dashboard appears in the browser. Keep the window open for as long as you use CareerOS. Close it to quit.
 
@@ -135,7 +136,7 @@ echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc
 
 ```bash
 mkdir -p ~/Desktop/CareerOS && cd ~/Desktop/CareerOS
-curl -L -o careeros.zip https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/archive/refs/heads/main.zip
+curl -L -o careeros.zip https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/archive/refs/heads/main.zip
 tar -xf careeros.zip --strip-components=1
 bash launch.command
 ```
@@ -205,7 +206,7 @@ If you see “The term 'claude' is not recognized”, Claude Code is not install
 $folder = Join-Path ([Environment]::GetFolderPath("Desktop")) "CareerOS"
 New-Item -ItemType Directory -Force $folder | Out-Null
 cd $folder
-Invoke-WebRequest -Uri https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/archive/refs/heads/main.zip -OutFile careeros.zip
+Invoke-WebRequest -Uri https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/archive/refs/heads/main.zip -OutFile careeros.zip
 tar.exe -xf careeros.zip --strip-components=1
 .\start-windows.bat
 ```
