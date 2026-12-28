@@ -13,11 +13,14 @@ from app.models.job import Job
 from app.models.master_knowledge import MasterKnowledgeItem
 from app.models.profile import CareerProfile
 from app.services.job_evaluation import payload_digest
-from app.services.master_knowledge import _sanitize, build_master_context, ensure_defaults
+from app.services.master_knowledge import DEFAULT_RULES, _sanitize, build_master_context, ensure_defaults
 from app.services.prompt_generator import _compact_ikigai, _list
 
 MAX_FOUND_JOBS = 8
 SEARCH_LINK_TERMS = 8
+# Im Chat ohne Wirkung: Master-Wissen geht dort nicht mit, und Daten bereinigt CareerOS lokal vor dem Senden.
+NOT_FOR_CHAT = {text for key, _, text in DEFAULT_RULES if key in ("master_knowledge", "privacy")}
+_ABOUT_JOBS = re.compile(r"\b(?:\w*jobs?|\w*stellen?|stellen\w+|\w*inserate?n?|arbeitgeber\w*|karriereseiten?|vakan\w+)\b", re.IGNORECASE)
 
 
 def private_values(db: Session) -> dict[str, list[str]]:
@@ -31,11 +34,18 @@ def private_values(db: Session) -> dict[str, list[str]]:
     return values
 
 
-def master_instructions(db: Session, *, with_roles: bool = True) -> str:
-    """Aktive Regeln und Rollen aus den Einstellungen; enthält keine Profildaten."""
+def about_jobs(messages: list[dict]) -> bool:
+    """Geht es im Gespräch um Stellen? Nur dann lohnen sich Suchregeln und gezeigte Inserate."""
+    return any(_ABOUT_JOBS.search(row["content"]) for row in messages if row["role"] == "user")
+
+
+def master_instructions(db: Session, *, with_roles: bool = True, for_chat: bool = False) -> str:
+    """Aktive Regeln und Rollen aus den Einstellungen; enthält keine Profildaten.
+    Im Chat fallen wirkungslose Vorgaben weg, ausser der Nutzer hat ihren Text selbst geändert."""
     ensure_defaults(db)
     context = build_master_context(db, query="", knowledge_budget_chars=0)
-    rules = "\n".join(f"- {rule['title']}: {rule['instructions']}" for rule in context["rules"])
+    rules = "\n".join(f"- {rule['title']}: {rule['instructions']}" for rule in context["rules"]
+                      if not (for_chat and rule["instructions"] in NOT_FOR_CHAT))
     roles = "\n".join(f"- {role['role']} ({role['perspective']})" for role in context["committee"])
     text = f"\n\nVerbindliche Master-Regeln des Nutzers:\n{rules}"
     return text + f"\n\nSimulierte Fachperspektiven:\n{roles}" if with_roles else text

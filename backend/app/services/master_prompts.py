@@ -39,6 +39,17 @@ DEFAULT_PROMPTS = {
 }
 
 
+def chat_rules(prompt: str) -> str:
+    """Suchregeln für den Chat: ohne den Punkt zum Wechsel der Schwerpunkte, der nur für die Stellensuche gilt."""
+    kept, skipping = [], False
+    for line in prompt.splitlines():
+        if not line.startswith((" ", "\t")):
+            skipping = "fokus" in line
+        if not skipping:
+            kept.append(line)
+    return "\n".join(kept).strip()
+
+
 def active_prompt(db: Session, kind: str) -> str:
     """Zuletzt gespeicherte Fassung des Nutzers, sonst die Vorlage."""
     saved = db.scalar(select(SearchPrompt).where(SearchPrompt.platform == kind)

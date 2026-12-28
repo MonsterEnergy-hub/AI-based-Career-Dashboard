@@ -25,9 +25,9 @@ from app.models.assistant_conversation import AssistantConversation
 from app.models.company import Company
 from app.models.job import Job
 from app.models.profile import CareerProfile
-from app.services.dashboard_chat import SEARCH_PROMPT, approval_digest, compact_context, master_instructions, parse_found_jobs, private_values, search_context, version_b_export, related_terms, search_range, search_terms
+from app.services.dashboard_chat import SEARCH_PROMPT, about_jobs, approval_digest, compact_context, master_instructions, parse_found_jobs, private_values, search_context, version_b_export, related_terms, search_range, search_terms
 from app.services.master_knowledge import _sanitize
-from app.services.master_prompts import active_prompt
+from app.services.master_prompts import active_prompt, chat_rules
 from app.services.seen_jobs import find_same_ad, seen_for_prompt, slug, without_tracking
 from sqlalchemy import select
 
@@ -269,7 +269,7 @@ async def assistant_chat(data: ChatInput, db: Session = Depends(get_db)):
         "Marktdaten. Stelle gezielte Rückfragen, wenn wichtige Angaben fehlen. Weise darauf hin, "
         "wenn eine Aussage eine Hypothese statt einer belegten Tatsache ist. Persönliche Angaben nimmst du "
         "ausschliesslich aus dem nachfolgenden Chatverlauf und, falls vorhanden, der freigegebenen Profil-Kurzfassung."
-    ) + master_instructions(db)
+    ) + master_instructions(db, for_chat=True)
     # Nur die Abo-Verbindungen haben im Chat eine Websuche.
     web = ("WebSearch",) if data.provider in ("claude_code", "codex") else ()
     if web:
@@ -292,6 +292,14 @@ async def assistant_chat(data: ChatInput, db: Session = Depends(get_db)):
     payload = {"conversation": messages, "conversation_summary": conversation.summary if conversation else "", "context_scope": scope}
     if approved_context:
         payload["profil_kurzfassung"] = approved_context
+        # Suchregeln und gezeigte Stellen sind persönlich: nur mit freigegebenem Profil und nur, wenn es um Stellen geht.
+        if web and about_jobs(messages):
+            payload["suchregeln"] = chat_rules(active_prompt(db, "search"))
+            payload["bereits_gezeigt"] = seen_for_prompt(db)
+            system_prompt += (
+                "\nSuchst du nach Stellen, folge den suchregeln des Nutzers. Unter bereits_gezeigt stehen Inserate als "
+                "«Titel | Firma | Ort», die der Nutzer schon kennt: Schlage sie nicht als neu vor, beantworte aber Fragen dazu. "
+                "Andere Stellen derselben Firma und gleiche Titel anderswo sind neu.")
     payload = _sanitize(payload, private_values(db))
     try:
         system, user, full_prompt, _ = prepare_ai_prompt("job_evaluation", system_prompt, payload)

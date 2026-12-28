@@ -1,9 +1,12 @@
 import json
 
+from sqlalchemy import select
+
+from app.models.master_knowledge import MasterRule
 from app.services import search_memory
-from app.services.dashboard_chat import SEARCH_PROMPT
-from app.services.master_prompts import DEFAULT_PROMPTS
-from test_claude_code import SUBSCRIPTION, clean, client, fake_cli, override_get_db, profile  # noqa: F401
+from app.services.dashboard_chat import SEARCH_PROMPT, master_instructions
+from app.services.master_prompts import DEFAULT_PROMPTS, chat_rules
+from test_claude_code import SUBSCRIPTION, TestingSession, clean, client, fake_cli, override_get_db, profile  # noqa: F401
 
 HIT = {"title": "Projektleiterin", "company": "A AG", "location": "Zürich", "score": 3, "url": "https://a.ch/1"}
 FEED = [{"title": "Projektleiterin Bildung (w/m/d)", "url": "https://jobs.lever.co/b/1", "location": "Zürich"},
@@ -47,6 +50,45 @@ def test_one_focus_per_search_also_holds_for_a_saved_master_prompt():
     # Jeder Schwerpunkt aus dem Code ist in der Vorlage beschrieben.
     for name in ("Rankings und neue Arbeitgeber:", "Karriereseiten und Bewerbersysteme:", "Jobplattformen:"):
         assert name in DEFAULT_PROMPTS["search"]
+
+
+def test_chat_knows_search_rules_and_shown_jobs_only_when_useful(monkeypatch):
+    profile()
+    calls = []
+    fake_cli(monkeypatch, SUBSCRIPTION, calls=calls, answer=json.dumps({"jobs": [HIT]}))
+    digest = client.get("/api/assistant/context").json()["digest"]
+    client.post("/api/assistant/job-search", json={"query": "Bildung", "context_digest": digest})
+
+    def ask(text, approved=digest):
+        body = {"provider": "claude_code", "model": "sonnet", "context_digest": approved, "messages": [{"role": "user", "content": text}]}
+        assert client.post("/api/assistant/chat", json=body).status_code == 200
+        return calls[-1][1]["input"]
+
+    sent = ask("Welche Stellen sind noch offen?")
+    assert "Projektleiterin | A AG | Zürich" in sent and "Bewerte streng" in sent and "fokus" not in sent
+    for other in (ask("Was sind meine Stärken?"), ask("Welche Stellen sind noch offen?", None)):
+        assert "bereits_gezeigt" not in other and "suchregeln" not in other
+
+
+def test_chat_rules_drop_only_the_focus_step():
+    rules = chat_rules(DEFAULT_PROMPTS["search"])
+    assert "fokus" not in rules and "Workday" not in rules
+    assert "1. Zeig mir" in rules and "3. Leite" in rules and "6. Bewerte" in rules
+    assert chat_rules("Nur Zürich.\n- Kein Verkauf") == "Nur Zürich.\n- Kein Verkauf"
+
+
+def test_chat_leaves_out_rules_without_effect_unless_edited():
+    db = TestingSession()
+    everything, chat = master_instructions(db), master_instructions(db, for_chat=True)
+    assert "Datenschutz vor jeder" in everything and "Datenschutz vor jeder" not in chat and "Master-Wissen verbindlich" not in chat
+    assert "Ikigai und Motivation" in chat and "Wahrheitsgetreue" in chat
+    rule = db.scalar(select(MasterRule).where(MasterRule.rule_key == "privacy"))
+    original, rule.instructions = rule.instructions, "Nenne nie meinen Arbeitgeber."
+    db.commit()
+    assert "Nenne nie meinen Arbeitgeber." in master_instructions(db, for_chat=True)
+    rule.instructions = original
+    db.commit()
+    db.close()
 
 
 def test_chat_may_search_the_web(monkeypatch):

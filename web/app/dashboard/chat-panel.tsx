@@ -177,7 +177,7 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
 
     {error && <p className="dash-error" role="alert">{error}</p>}
     <details className="context-check" ref={approval}><summary>{useProfile ? "Profil wird mitgesendet" : mode === "search" ? "Für die Suche zuerst Profil freigeben" : "Profil wird nicht mitgesendet"}</summary>
-      {context?.available ? <><p className="dash-muted">Höchstens diese bereinigte Kurzfassung geht mit deiner Anfrage mit, bei der Stellensuche nur ein Teil davon. Neue Stellenbewertungen (Titel, Firma, Note) kommen automatisch dazu. Prüfe, ob noch etwas Persönliches darin steht.</p><pre>{JSON.stringify(context.context, null, 2)}</pre>
+      {context?.available ? <><p className="dash-muted">Höchstens diese bereinigte Kurzfassung geht mit deiner Anfrage mit, bei der Stellensuche nur ein Teil davon. Neue Stellenbewertungen (Titel, Firma, Note) kommen automatisch dazu, bei Fragen zu Stellen auch deine Suchregeln und die zuletzt gezeigten Inserate (Titel, Firma, Ort). Prüfe, ob noch etwas Persönliches darin steht.</p><pre>{JSON.stringify(context.context, null, 2)}</pre>
         <label><input type="checkbox" checked={useProfile} onChange={(event) => approve(event.target.checked ? context.digest : null)}/> Geprüft, mitsenden</label></>
         : <p className="dash-muted">Gib zuerst dein Karriereprofil unter <Link href="/einstellungen/wissen">Master-Wissen</Link> frei.</p>}
     </details>

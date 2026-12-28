@@ -93,3 +93,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 ## Ein Schwerpunkt pro Stellensuche (28.12.2026)
 - Höchstens 6 Websuchen reichen nicht für Rankings, zehn Bewerbersysteme und vier Jobplattformen zugleich. Jede Suche bearbeitet deshalb nur `fokus`; die drei Schwerpunkte wechseln sich ab. Nennt der Suchauftrag selbst eine Quelle, geht er vor.
 - Die Regel steht fest im Systemprompt und gilt so auch für selbst gespeicherte Master-Prompts. Bekannte Rankings und Arbeitgeber gehen nur mit, wenn der Schwerpunkt sie braucht.
+
+## Chat mit Suchregeln und gezeigten Inseraten (28.12.2026)
+- Suchregeln (ohne Schwerpunktwechsel) und die letzten 25 gezeigten Inserate gehen nur mit, wenn das Profil freigegeben ist, das Gespräch von Stellen handelt (Stichwörter in den letzten Nutzernachrichten, ohne KI) und die Verbindung im Web suchen kann.
+- Die Vorgaben «Master-Wissen» und «Datenschutz» entfallen im Chat: Master-Wissen geht dort nicht mit, und bereinigt wird lokal im Code. Hat der Nutzer ihren Text geändert, gehen sie mit.
