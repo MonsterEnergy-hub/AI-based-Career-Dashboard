@@ -15,6 +15,7 @@ import "./dashboard.css";
 export default function Dashboard() {
   const [version, setVersion] = useState<Version>("a");
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [ready, setReady] = useState(false);
   const [search, setSearch] = useState<{ terms: string[]; location: string }>({ terms: [], location: "" });
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
@@ -31,6 +32,7 @@ export default function Dashboard() {
   const loadProfile = useCallback(async () => {
     const [nextProfile, nextSearch] = await Promise.all([apiRequest<Profile | null>("/profile"), apiRequest<{ terms: string[]; location: string }>("/ikigai/search-terms")]);
     setProfile(nextProfile); setSearch(nextSearch); setReviewKey((value) => value + 1);
+    setReady(true);
   }, []);
   useEffect(() => {
     try { if (localStorage.getItem("careeros-version") === "b") setVersion("b"); } catch { /* Auswahl ist nur Komfort */ }
@@ -89,7 +91,7 @@ export default function Dashboard() {
     {error && <p className="dash-error" role="alert">{error}</p>}
     {version === "b" ? <VersionB/> : <>
       <SearchRules range={range} nextStep={nextStep()} onStart={(value) => { setRange(value); setSearchRequest((current) => current + 1); }}/>
-      <IkigaiPanel profile={profile} terms={search.terms} location={search.location}/>
+      <IkigaiPanel ready={ready} profile={profile} terms={search.terms} location={search.location}/>
       <LifeTicker applications={applications} onMove={(item, status) => void move(item, status)}/>
       <div className="dash-columns">
         <ChatPanel range={range} onStatus={setChatStatus} searchRequest={searchRequest} jobs={jobs} applications={applications} reloadJobs={async () => { await Promise.all([loadJobs(), loadProfile()]); }} reviewKey={String(reviewKey)} onCategory={(job, status) => void categorize(job, status)} onRate={(job, value) => void rate(job, value)}/>

@@ -1,4 +1,5 @@
 "use client";
+import Info from "./info";
 import { useState } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
@@ -26,7 +27,7 @@ export default function LifeTicker({ applications, onMove }: { applications: App
   }
 
   return <section className="dash-card ticker" aria-label="Life Ticker">
-    <div className="ticker-row"><h2>Life Ticker</h2>
+    <div className="ticker-row"><Info topic="ticker"/>
       {CATEGORIES.map((item) => {
         const count = applications.filter((row) => row.status === item.status).length;
         return <button key={item.status} type="button" aria-expanded={open === item.status} className={item.status === "Zu kontaktieren" && count ? "due" : ""} onClick={() => setOpen(open === item.status ? null : item.status)}><strong>{count}</strong>{item.label}</button>;

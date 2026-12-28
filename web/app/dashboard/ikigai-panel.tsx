@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Info from "./info";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Copy, Check } from "lucide-react";
@@ -25,24 +26,33 @@ function asText(value: unknown): string {
   return "";
 }
 
-export default function IkigaiPanel({ profile, terms, location }: { profile: Profile | null; terms: string[]; location: string }) {
+export default function IkigaiPanel({ profile, ready, terms, location }: { profile: Profile | null; ready: boolean; terms: string[]; location: string }) {
   const [selected, setSelected] = useState<Key>("love");
   const [copied, setCopied] = useState("");
   const router = useRouter();
+  const intro = useRef<HTMLDialogElement>(null);
   const result = profile?.ikigai?.synthesis?.result;
   const answers = Object.values(profile?.ikigai?.interview?.answers ?? {}).filter((value) => typeof value === "string" && value.trim()).length;
   const texts = Object.fromEntries(FIELDS.map((field) => [field.key, asText(result?.four_perspectives?.[field.key]) || asText(profile?.ikigai?.[field.legacy])]));
   const filled = Object.values(texts).some(Boolean);
   const active = FIELDS.find((field) => field.key === selected) ?? FIELDS[0];
 
+  // Solange das Ikigai fehlt, lädt der ganze Block zum Ausfüllen ein.
+  const invite = ready && !filled && !profile?.ikigai?.interview?.completed;
+  const open = () => { if (invite) intro.current?.showModal(); else router.push("/ikigai"); };
+
   async function copy(term: string) {
     try { await navigator.clipboard.writeText(term); setCopied(term); setTimeout(() => setCopied(""), 1600); }
     catch { setCopied(""); }
   }
 
-  return <section className={"dash-card ikigai-card" + (filled ? "" : " is-empty")} aria-labelledby="ikigai-title">
+  return <section className={"dash-card ikigai-card" + (filled ? "" : " is-empty") + (invite ? " invite" : "")} aria-labelledby="ikigai-title"
+    onClick={(event) => { if (invite && !(event.target as HTMLElement).closest("a, button, dialog")) open(); }}>
+    {invite && <div className="invite-track"><button type="button" className="invite-banner" onClick={open}>
+      {answers > 0 ? `Schon ${answers} von 50 beantwortet. Mach weiter, dann suche ich gezielter für dich.` : "Erzähl mir, wer du bist. Dann suche ich gezielter für dich."} <ArrowRight size={16} aria-hidden="true"/>
+    </button></div>}
     <svg className="ikigai-figure" viewBox="0 0 260 240" role="link" tabIndex={0} aria-label="Dein Ikigai in der Detailansicht öffnen"
-      onClick={() => router.push("/ikigai")} onKeyDown={(event) => { if (event.key === "Enter") router.push("/ikigai"); }}>
+      onClick={(event) => { event.stopPropagation(); open(); }} onKeyDown={(event) => { if (event.key === "Enter") open(); }}>
       {FIELDS.map((field) => <circle key={field.key} cx={field.x} cy={field.y} r="68" className={"petal petal-" + field.key + (filled && selected === field.key ? " selected" : "")}/>)}
       {FIELDS.map((field) => <text key={field.key} x={field.tx} y={field.ty} textAnchor="middle" className="petal-label">
         {field.label.split(" ").reduce<string[]>((lines, word) => {
@@ -54,8 +64,8 @@ export default function IkigaiPanel({ profile, terms, location }: { profile: Pro
       <text x="130" y="124" textAnchor="middle" className="ikigai-core">Ikigai</text>
     </svg>
     <div className="ikigai-detail">
-      <h2 id="ikigai-title">Dein Ikigai</h2>
-      <Link href="/ikigai" className="ikigai-more">Alles ansehen und kopieren</Link>
+      <Info topic="ikigai" id="ikigai-title"/>
+      {!invite && <Link href="/ikigai" className="ikigai-more">Alles ansehen und kopieren</Link>}
       {filled ? <>
         <div className="ikigai-tabs" role="group" aria-label="Perspektive wählen">{FIELDS.map((field) => <button key={field.key} type="button" aria-pressed={selected === field.key} onClick={() => setSelected(field.key)}><i className={"dot dot-" + field.key}/>{field.label}</button>)}</div>
         <p className="ikigai-text">{texts[active.key] || "Zu dieser Perspektive gibt es noch keine Auswertung."}</p>
@@ -64,7 +74,7 @@ export default function IkigaiPanel({ profile, terms, location }: { profile: Pro
         <Link href="/ikigai-interview" className="dash-primary">{profile?.ikigai?.interview?.completed ? "Auswertung starten" : "Fragebogen fortsetzen"} <ArrowRight size={16}/></Link>
       </> : <>
         <p className="ikigai-text">Noch leer. Beantworte 50 Fragen zu Interessen, Stärken und Rahmenbedingungen wie Alter und Region. Daraus entstehen dein Ikigai und passende Suchbegriffe.</p>
-        <Link href="/ikigai-interview" className="dash-primary">Fragebogen starten <ArrowRight size={16}/></Link>
+        <button type="button" className="dash-primary" onClick={open}>Fragebogen starten <ArrowRight size={16}/></button>
       </>}
     </div>
     <div className="ikigai-terms">
@@ -75,5 +85,14 @@ export default function IkigaiPanel({ profile, terms, location }: { profile: Pro
       </li>)}</ul>}
       <span className="sr-only" role="status">{copied ? copied + " kopiert" : ""}</span>
     </div>
+    <dialog ref={intro} className="dash-dialog" aria-labelledby="ikigai-intro-title">
+      <h3 id="ikigai-intro-title">Denk daran: Ikigai ist eine Philosophie, kein wissenschaftlicher Fragebogen.</h3>
+      <p>Die Fragen helfen dir beim Nachdenken. Es gibt keine richtigen oder falschen Antworten, und du kannst später weitermachen.</p>
+      <div className="intro-forms">
+        <div><strong>Langform</strong><span>50 offene Fragen</span><Link href="/ikigai-interview" className="dash-primary">Beginnen <ArrowRight size={16}/></Link></div>
+        <div className="soon"><strong>Kurzform</strong><span>Kommt bald</span><button type="button" disabled>Noch nicht verfügbar</button></div>
+      </div>
+      <form method="dialog" className="button-row"><Link href="/ikigai">Vorhandenes Ikigai einfügen</Link><button type="submit">Schliessen</button></form>
+    </dialog>
   </section>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import Info from "./info";
 import { Fragment, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUp, Plus, Search, MessageCircle } from "lucide-react";
@@ -143,7 +144,7 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
   const searchBlocked = mode === "search" && (!canSearch || !useProfile);
 
   return <section className="dash-card chat" aria-labelledby="chat-title">
-    <header className="chat-head"><h2 id="chat-title">KI-Chat</h2>
+    <header className="chat-head"><Info topic="chat" id="chat-title"/>
       <div className="segmented" role="group" aria-label="Modus">
         <button type="button" aria-pressed={mode === "chat"} onClick={() => setMode("chat")}><MessageCircle size={15}/> Chat</button>
         <button type="button" aria-pressed={mode === "search"} onClick={() => setMode("search")}><Search size={15}/> Stellen</button>

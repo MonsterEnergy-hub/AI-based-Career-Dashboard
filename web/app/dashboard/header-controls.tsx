@@ -1,4 +1,5 @@
 "use client";
+import Info from "./info";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Settings } from "lucide-react";
@@ -28,18 +29,18 @@ export default function HeaderControls({ version, onVersion, onAddRule, onEditPr
     </div>
     <button type="button" className="icon-button gear" aria-label="Einstellungen" aria-expanded={open} onClick={() => { setOpen(!open); setConfirm(false); }}><Settings size={21}/></button>
     {open && <div className="settings-menu">
-      <h3>Ikigai</h3>
+      <Info topic="ikigai" as="h3"/>
       <Link href="/ikigai">Detailansicht und Kopieren</Link>
       <Link href="/ikigai-interview?neu=1">Neu ausfüllen</Link>
       <Link href="/ikigai-interview">Antworten ändern</Link>
       {confirm ? <div className="confirm"><p>Alle Antworten und die Auswertung endgültig löschen, auch aus früheren Profilversionen?</p>
         <div className="button-row"><button type="button" className="danger" onClick={() => void onDeleteIkigai().then(() => act(() => setConfirm(false)))}>Endgültig löschen</button><button type="button" onClick={() => setConfirm(false)}>Behalten</button></div></div>
         : <button type="button" onClick={() => setConfirm(true)}>Löschen</button>}
-      <h3>Master-Prompt</h3>
+      <Info topic="prompt" as="h3"/>
       <button type="button" onClick={() => act(onEditPrompt)}>Ändern</button>
       <button type="button" onClick={() => act(onAddRule)}>Regel ergänzen</button>
       <button type="button" onClick={() => act(onTemplate)}>Kopiervorlage</button>
-      <h3>Benutzer</h3>
+      <Info topic="user" as="h3"/>
       <Link href="/karrierepfad">Karriereprofil</Link>
       <Link href="/lebenslauf">Lebenslauf</Link>
       <Link href="/einstellungen/suche">Suche und Gewichtung</Link>

@@ -1,4 +1,5 @@
 "use client";
+import Info from "./info";
 import { useEffect, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { apiRequest } from "../../lib/api";
@@ -64,7 +65,7 @@ export default function PromptPanel({ adding, onAddingDone, editRequest }: { add
   });
 
   return <section className="dash-card prompt" id="master-prompt" aria-labelledby="prompt-title">
-    <header className="chat-head"><h2 id="prompt-title">Master-Prompt</h2>
+    <header className="chat-head"><Info topic="prompt" id="prompt-title"/>
       {own.length > 0 && <select aria-label="Version" value={activeId} onChange={(event) => show(own.find((item) => item.id === event.target.value), template)}>{own.map((item) => <option key={item.id} value={item.id}>Version {item.version}</option>)}{template && <option value="">Vorlage</option>}</select>}
     </header>
     <div className="segmented prompt-kinds" role="group" aria-label="Welcher Master-Prompt">{KINDS.filter((item) => item.id !== "general" || kind === "general").map((item) => <button key={item.id} type="button" aria-pressed={kind === item.id} onClick={() => openKind(item.id)}>{item.label}</button>)}</div>
