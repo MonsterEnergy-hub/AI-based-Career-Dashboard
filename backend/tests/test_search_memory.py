@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 from app.models.master_knowledge import MasterRule
 from app.services import search_memory
-from app.services.dashboard_chat import SEARCH_PROMPT, master_instructions
+from app.services.dashboard_chat import SEARCH_PROMPT, master_instructions, split_chat_jobs
 from app.services.master_prompts import DEFAULT_PROMPTS, chat_rules
 from test_claude_code import SUBSCRIPTION, TestingSession, clean, client, fake_cli, override_get_db, profile  # noqa: F401
 
@@ -100,3 +100,25 @@ def test_chat_may_search_the_web(monkeypatch):
     assert reply.status_code == 200
     arguments = calls[-1][0]
     assert arguments[arguments.index("--tools") + 1] == "WebSearch" and "--allowedTools" in arguments
+
+
+def test_jobs_from_the_chat_become_cards_and_return_with_the_conversation(monkeypatch):
+    profile()
+    calls = []
+    job = {"title": "Kursleiterin", "company": "Chat AG", "location": "Bern", "url": "https://chat.example.com/1", "score": 7, "reason": "Passt, Pensum offen."}
+    fake_cli(monkeypatch, SUBSCRIPTION, calls=calls, answer="Eine passt gut.\n```stellen\n" + json.dumps({"jobs": [job, {"title": "Ohne Link"}]}) + "\n```")
+    conversation = client.post("/api/assistant/conversations").json()["id"]
+    body = {"provider": "claude_code", "model": "sonnet", "conversation_id": conversation, "messages": [{"role": "user", "content": "Welche Stellen sind offen?"}]}
+    reply = client.post("/api/assistant/chat", json=body).json()
+    assert len(reply["job_ids"]) == 1 and reply["answer"].startswith("Eine passt gut.") and "```" not in reply["answer"]
+    # Dieselbe Stelle nochmals: dieselbe Karte, kein zweiter Eintrag.
+    assert client.post("/api/assistant/chat", json=body).json()["job_ids"] == reply["job_ids"]
+    assert client.get("/api/assistant/conversations/" + conversation).json()["messages"][1]["ids"] == reply["job_ids"]
+    # Die KI erhält für Rückfragen den Text, aber keine internen Kennungen.
+    assert "Kursleiterin" in calls[-1][1]["input"] and reply["job_ids"][0] not in calls[-1][1]["input"]
+
+
+def test_unreadable_job_block_is_reported():
+    text, jobs = split_chat_jobs("Hier:\n```stellen\n{kaputt")
+    assert jobs == [] and text.startswith("Hier:") and "nicht als Karten" in text
+    assert split_chat_jobs("Nur Text") == ("Nur Text", [])

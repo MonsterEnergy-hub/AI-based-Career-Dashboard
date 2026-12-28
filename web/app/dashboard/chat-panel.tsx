@@ -107,8 +107,13 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
       .catch((reason: unknown) => { if (current) setError(errorText(reason, "Modelle konnten nicht geladen werden.")); });
     return () => { current = false; };
   }, [provider, providers]);
-  // Nur im Chatfenster scrollen, nie die ganze Seite: Chat ans Ende, Stellenliste zum besten Treffer.
-  useEffect(() => { const box = scroller.current; if (box) box.scrollTop = mode === "chat" ? box.scrollHeight : 0; }, [lines, busy, mode, found]);
+  // Nur im Chatfenster scrollen, nie die ganze Seite: zum Anfang der neusten Antwort, beim Warten ans Ende, Stellenliste zum besten Treffer.
+  useEffect(() => {
+    const box = scroller.current;
+    if (!box) return;
+    const answer = busy ? undefined : [...box.querySelectorAll(".bubble.assistant")].at(-1);
+    box.scrollTop = mode !== "chat" ? 0 : answer ? box.scrollTop + answer.getBoundingClientRect().top - box.getBoundingClientRect().top - 14 : box.scrollHeight;
+  }, [lines, busy, mode, found]);
 
   async function openConversation(id: string) {
     setError(""); setMode("chat");
@@ -124,10 +129,11 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
     if (!id) { id = (await apiRequest<{ id: string }>("/assistant/conversations", { method: "POST" })).id; setConversationId(id); }
     setLines((current) => [...current, { role: "user", content: text }]); setInput("");
     try {
-      const result = await apiRequest<{ answer: string }>("/assistant/chat", json("POST", {
+      const result = await apiRequest<{ answer: string; job_ids: string[] }>("/assistant/chat", json("POST", {
         provider, model, conversation_id: id, messages: [{ role: "user", content: text }], context_digest: digest, basis, run_id,
       }), { timeoutMs: 500_000 });
-      setLines((current) => [...current, { role: "assistant", content: result.answer }]);
+      if (result.job_ids.length) await reloadJobs();
+      setLines((current) => [...current, { role: "assistant", content: result.answer, ids: result.job_ids }]);
       setConversations(await apiRequest<Conversation[]>("/assistant/conversations"));
     } catch (reason) { setLines((current) => current.slice(0, -1)); setInput(text); throw reason; }
   }
@@ -202,6 +208,8 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
   const inRange = (job: Job) => job.ai_fit_score === null || (job.ai_fit_score >= range.score_min && job.ai_fit_score <= range.score_max);
   const card = (job: Job) => <JobCard key={job.id} job={job} application={known.get(job.id)} onCategory={onCategory} onRate={onRate}/>;
   const byId = (ids: string[] = []) => ids.map((id) => jobs.find((job) => job.id === id)).filter((job): job is Job => Boolean(job));
+  /** Was darunter als Karte steht, braucht es im Text nicht nochmals. */
+  const withoutCards = (line: Line) => { const cards = byId(line.ids); return line.content.split("\n").filter((row) => !cards.some((job) => row.endsWith(" · " + job.original_url))).join("\n"); };
   const folded = (list: Job[]) => list.length > 0 && <details className="hidden-jobs"><summary>{list.length === 1 ? "1 ausgeblendete Stelle ansehen" : list.length + " ausgeblendete ansehen"}</summary>{list.map(card)}</details>;
   const unfiled = jobs.filter((job) => !known.has(job.id));
   const shown = found.length ? byId(found) : unfiled.filter(inRange).slice(0, 10);
@@ -234,7 +242,7 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
       {mode === "chat" ? <>
         {lines.length === 0 && !busy && <p className="chat-empty">Frag zum Beispiel: «Welche Rolle passt zu meinen Stärken?»</p>}
         {lines.map((line, index) => <Fragment key={index}>
-          <div className={"bubble " + line.role}>{line.role === "assistant" ? <RichText text={line.content}/> : line.content}</div>
+          <div className={"bubble " + line.role}>{line.role === "assistant" ? <RichText text={withoutCards(line)}/> : line.content}</div>
           {byId(line.ids).map(card)}
           {trainings.filter((item) => line.trainings?.includes(item.id)).map(trainingCard)}
           {folded(byId(line.hidden))}

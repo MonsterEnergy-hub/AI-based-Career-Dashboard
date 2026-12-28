@@ -12,6 +12,7 @@ from app.models.job import Job
 from app.models.master_knowledge import MasterKnowledgeItem
 from app.models.profile import CareerProfile
 from app.services.job_evaluation import payload_digest
+from app.services.language import say
 from app.services.master_knowledge import DEFAULT_RULES, _sanitize, build_master_context, ensure_defaults
 from app.services.profile_import import text_of, last_year
 from app.services.prompt_generator import _compact_ikigai, _list
@@ -223,6 +224,32 @@ SEARCH_PROMPT = (
     "diese kommen in den nächsten Suchen dran und sind keine Lücke. Nennt der suchauftrag selbst eine Quelle, geht er vor. "
     "bereich nennt, welche Scores ich sehen will und welche meiner Bewertungen als Vorbild dienen. Schreibe Schweizer Hochdeutsch."
 )
+
+
+# Dieselben Felder wie bei der Stellensuche, damit parse_found_jobs beides liest.
+CHAT_JOBS_PROMPT = (
+    "\nEmpfiehlst du konkrete offene Stellen, zeigt CareerOS sie als Karten. Schreib dann nur 1 bis 3 Sätze Einordnung, keine Tabelle und keine Liste der Stellen, "
+    "und hänge ganz am Schluss genau einen Block an: ```stellen\n{\"jobs\": [...]}\n``` "
+    f"mit höchstens {MAX_FOUND_JOBS} Objekten: title, company, company_summary (1 Satz), location, job_summary (1-2 Sätze), employment_percent, work_model, "
+    "url, score (Ganzzahl 1-10), reason (was passt und was fehlt oder unsicher ist, 1-2 Sätze). Unbekanntes bleibt leer."
+)
+_JOBS_BLOCK = re.compile(r"```stellen\s*(.*?)(?:```|\Z)", re.DOTALL)
+
+
+def split_chat_jobs(answer: str) -> tuple[str, list[dict]]:
+    """Antworttext und Stellen trennen. Ein unlesbarer Block verschwindet nicht stillschweigend."""
+    match = _JOBS_BLOCK.search(answer)
+    if not match:
+        return answer, []
+    text = _JOBS_BLOCK.sub("", answer).strip()
+    try:
+        jobs = parse_found_jobs(match[1])[0]
+    except RuntimeError:
+        jobs = []
+    if not jobs:
+        text += "\n\n" + say("Die gefundenen Stellen liessen sich nicht als Karten anzeigen. Bitte frag nochmals.",
+                             "The jobs found could not be shown as cards. Please ask again.")
+    return text.strip(), jobs
 
 
 def _text(value, limit: int) -> str | None:

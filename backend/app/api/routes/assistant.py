@@ -25,7 +25,7 @@ from app.models.assistant_conversation import AssistantConversation
 from app.models.company import Company
 from app.models.job import Job
 from app.models.profile import CareerProfile
-from app.services.dashboard_chat import BASIS, SEARCH_PROMPT, without_cv, about_jobs, approval_digest, compact_context, master_instructions, parse_found_jobs, private_values, search_context, related_terms, search_range, search_terms
+from app.services.dashboard_chat import BASIS, CHAT_JOBS_PROMPT, SEARCH_PROMPT, without_cv, about_jobs, approval_digest, compact_context, master_instructions, parse_found_jobs, private_values, search_context, related_terms, search_range, search_terms, split_chat_jobs
 from app.services.master_knowledge import _sanitize
 from app.services.language import say
 from app.services.master_prompts import active_prompt, chat_rules
@@ -126,11 +126,11 @@ def cancel_run(run_id: str):
     return {"cancelled": progress.cancel(run_id)}
 
 
-def _store_found(db: Session, found: list[dict], *, source: str, provider: str | None, model: str | None) -> tuple[list[str], int]:
-    """Treffer speichern; bereits gezeigte Inserate werden nicht erneut angelegt."""
+def _store_found(db: Session, found: list[dict], *, source: str, provider: str | None, model: str | None) -> tuple[list[str], list[str]]:
+    """Treffer speichern: (neue, bereits gezeigte). Gezeigte Inserate werden nicht erneut angelegt."""
     now = datetime.now(timezone.utc)
     ids: list[str] = []
-    known: set[str] = set()
+    known: list[str] = []
     for item in found:
         url = normalize_url(without_tracking(item["url"]))
         name = normalize_company_name(item["company"])
@@ -155,17 +155,22 @@ def _store_found(db: Session, found: list[dict], *, source: str, provider: str |
             db.add(job)
             db.flush()
             ids.append(job.id)
-        elif job.id not in ids:
-            known.add(job.id)
+        elif job.id not in ids + known:
+            known.append(job.id)
     db.commit()
-    return ids, len(known)
+    return ids, known
+
+
+def _job_lines(db: Session, ids: list[str]) -> list[str]:
+    lines = []
+    for job in (db.get(Job, job_id) for job_id in ids):
+        lines.append(f"- **{job.title}**, {job.company.name}, {job.location or say('Ort unbekannt', 'location unknown')} · {f'Score {job.ai_fit_score}/10' if job.ai_fit_score else say('von der Firmenseite, noch ohne Score', 'from the company site, no score yet')} · {job.original_url}")
+    return lines
 
 
 def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: str, focus: str, following: str, gone: int = 0) -> str:
     """Kurze Trefferliste für den Chat, damit Rückfragen sich darauf beziehen können."""
-    lines = [say("Neu gefunden:", "Newly found:") if ids else say("Keine neuen Stellen gefunden.", "No new jobs found.")]
-    for job in (db.get(Job, job_id) for job_id in ids):
-        lines.append(f"- **{job.title}**, {job.company.name}, {job.location or say('Ort unbekannt', 'location unknown')} · {f'Score {job.ai_fit_score}/10' if job.ai_fit_score else say('von der Firmenseite, noch ohne Score', 'from the company site, no score yet')} · {job.original_url}")
+    lines = [say("Neu gefunden:", "Newly found:") if ids else say("Keine neuen Stellen gefunden.", "No new jobs found.")] + _job_lines(db, ids)
     if hidden:
         lines.append(say(f"{hidden} ausserhalb deines Score-Bereichs, eingeklappt.", f"{hidden} outside your score range, folded away."))
     if gone:
@@ -177,9 +182,10 @@ def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: 
     return "\n".join(lines + ([note] if note else []))
 
 
-def _remember(conversation: AssistantConversation, question: str, answer: str, provider: str, model: str) -> None:
+def _remember(conversation: AssistantConversation, question: str, answer: str, provider: str, model: str, **cards: list[str]) -> None:
+    """cards (ids, hidden, trainings) bringt die Karten beim erneuten Öffnen zurück; an die KI geht nur der Text."""
     stored = list(conversation.messages) if isinstance(conversation.messages, list) else []
-    stored += [{"role": "user", "content": question}, {"role": "assistant", "content": answer}]
+    stored += [{"role": "user", "content": question}, {"role": "assistant", "content": answer, **{key: ids for key, ids in cards.items() if ids}}]
     conversation.summary = _compact_history_summary(conversation.summary or "", stored[:-10])
     conversation.messages = stored[-200:]
     conversation.provider, conversation.model = provider, model
@@ -329,10 +335,10 @@ async def _search_jobs(data: JobSearchInput, db: Session) -> dict:
     direct = await asyncio.to_thread(search_memory.employer_jobs, db, memory, shown["terms"], shown["location"]) if with_profile else []
     direct_ids, direct_known = _store_found(db, direct, source="Firmenseite", provider=None, model=None)
     ids += direct_ids
-    known += hidden_known + direct_known
+    known = len(known) + len(hidden_known) + len(direct_known)
     summary = _search_summary(db, ids, known, len(hidden_ids), note, focus, search_memory.focus(memory), gone)
     if conversation is not None:
-        _remember(conversation, f"Stellensuche: {data.query}", summary, data.provider, data.model)
+        _remember(conversation, f"Stellensuche: {data.query}", summary, data.provider, data.model, ids=ids, hidden=hidden_ids)
         db.commit()
     return {"job_ids": ids, "hidden_ids": hidden_ids, "new": len(ids), "known": known, "note": note, "summary": summary}
 
@@ -351,7 +357,7 @@ async def _assistant_chat(data: ChatInput, db: Session) -> dict:
         raise HTTPException(status_code=409, detail="Für diesen KI-Anbieter ist kein lokaler API-Schlüssel hinterlegt.")
     system_prompt = (
         "Du bist der CareerOS-Karriereassistent. Antworte auf Deutsch (Schweizer Hochdeutsch), "
-        "klar, konstruktiv und konkret. Hilf bei beruflicher Orientierung, Stellensuche, "
+        "klar, konstruktiv und konkret. Das Wichtigste zuerst, ohne Einleitung und ohne Wiederholung. Hilf bei beruflicher Orientierung, Stellensuche, "
         "Bewerbungsstrategie und Entscheidungsfindung. Erfinde keine persönlichen Fakten oder "
         "Marktdaten. Stelle gezielte Rückfragen, wenn wichtige Angaben fehlen. Weise darauf hin, "
         "wenn eine Aussage eine Hypothese statt einer belegten Tatsache ist. Persönliche Angaben nimmst du "
@@ -384,10 +390,12 @@ async def _assistant_chat(data: ChatInput, db: Session) -> dict:
         if conversation is None:
             raise HTTPException(status_code=404, detail="Chatverlauf nicht gefunden.")
         stored = conversation.messages if isinstance(conversation.messages, list) else []
-        messages_for_ai = (stored + [{"role": data.messages[-1].role, "content": data.messages[-1].content}])[-10:]
+        messages_for_ai = [{"role": item.get("role"), "content": item.get("content")} for item in stored[-9:]] + [{"role": "user", "content": data.messages[-1].content}]
     else:
         messages_for_ai = [{"role": item.role, "content": item.content} for item in data.messages][-10:]
     messages = messages_for_ai
+    if web and about_jobs(messages):
+        system_prompt += CHAT_JOBS_PROMPT
     payload = {"conversation": messages, "conversation_summary": conversation.summary if conversation else "", "context_scope": scope}
     if pages:
         payload["seiten"] = pages
@@ -442,19 +450,17 @@ async def _assistant_chat(data: ChatInput, db: Session) -> dict:
         raise HTTPException(status_code=502, detail="Der KI-Anbieter hat keine gültige Chatantwort geliefert.")
     usage = normalize_usage(data.provider, response, full_prompt, 0)
     record_usage(db, "assistant_chat", data.provider, data.model, usage)
+    answer, jobs = split_chat_jobs(answer.strip()) if web else (answer.strip(), [])
+    ids: list[str] = []
+    if jobs:
+        new, known = _store_found(db, jobs, source="Chat", provider=data.provider, model=data.model)
+        ids = new + known
+        # Als Text für Rückfragen; die Oberfläche zeigt dafür die Karten.
+        answer = "\n".join([answer, *_job_lines(db, ids)]).strip()
     if conversation is not None:
-        stored = conversation.messages if isinstance(conversation.messages, list) else []
-        stored.append({"role": data.messages[-1].role, "content": data.messages[-1].content})
-        stored.append({"role": "assistant", "content": answer.strip()})
-        conversation.summary = _compact_history_summary(conversation.summary or "", stored[:-10])
-        conversation.messages = stored[-200:]
-        conversation.provider = data.provider
-        conversation.model = data.model
-        conversation.updated_at = datetime.now(timezone.utc)
-        if conversation.title == "Neuer Chat" and data.messages:
-            conversation.title = data.messages[-1].content[:72].strip()
+        _remember(conversation, data.messages[-1].content, answer, data.provider, data.model, ids=ids)
     db.commit()
-    return {"answer": answer.strip(), "provider": data.provider, "model": data.model,
+    return {"answer": answer, "job_ids": ids, "provider": data.provider, "model": data.model,
             "conversation_id": data.conversation_id, "context_scope": scope}
 
 

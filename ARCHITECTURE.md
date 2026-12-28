@@ -155,3 +155,8 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Entscheid des Nutzers: Beim Verbinden von Claude oder ChatGPT wählt er «Alles automatisch lesen» oder «Nur ausgewählte Unterlagen» (Voreinstellung). Die Wahl steht je KI als `<anbieter>:unterlagen` in `ki-freigaben.json` und erlischt mit dem Trennen der Verbindung.
 - `POST /api/profile-import/{id}/ai-auto` prüft diese Erlaubnis im Backend. Gesendet wird dieselbe bereinigte Fassung wie bei der Einzelauswahl, erkannte Restdaten brechen ab. Ins Profil kommt nur, was der Nutzer übernimmt; `reviewed_for_ai` und `ai_reviewed_for_context` ändern sich nicht.
 - «Deine Unterlagen» verlangt keine Angaben mehr: `profile_import.guess_type` bestimmt die Art, der Dateiname oder Art und Datum bilden die Bezeichnung (`source_type="auto"`). Profilfreigabe, Gremium und Regeln liegen eingeklappt unter «Erweitert».
+
+## Stellen im Chat als Karten (28.12.2026)
+- Empfiehlt die KI im freien Chat offene Stellen, hängt sie einen Block ```` ```stellen ```` mit denselben Feldern wie bei der Stellensuche an. `split_chat_jobs` trennt ihn ab, `parse_found_jobs` prüft ihn, `_store_found` speichert ohne Dubletten. So gibt es nur eine Stellenkarte und einen Weg in die Datenbank.
+- Nachrichten merken sich `ids`, `hidden` und `trainings`, damit die Karten beim erneuten Öffnen erscheinen. An die KI geht nur `role` und `content`.
+- `rich-text.tsx` stellt Links und Tabellen dar. Tabellen mit einer Note von 1 bis 10 in der ersten Spalte, auch aus alten Chats, sehen aus wie Stellenkarten. Links sind nur mit http(s) erlaubt, HTML aus Antworten wird nie ausgeführt.

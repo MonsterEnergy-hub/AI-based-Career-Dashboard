@@ -118,6 +118,6 @@ async def _search_trainings(data: JobSearchInput, db: Session) -> dict:
     new, known = trainings.store(db, found, provider=data.provider, model=data.model)
     summary = _summary(new, known, note)
     if conversation is not None:
-        _remember(conversation, f"Weiterbildungen: {data.query}", summary, data.provider, data.model)
+        _remember(conversation, f"Weiterbildungen: {data.query}", summary, data.provider, data.model, trainings=[row.id for row in new])
     db.commit()
     return {"training_ids": [row.id for row in new], "new": len(new), "known": known, "note": note, "summary": summary}
