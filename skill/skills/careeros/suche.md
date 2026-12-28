@@ -9,7 +9,7 @@ Finde aktuell offene Stellen, die wirklich zu mir passen.
 5. Gewichte Ikigai, Kompetenzen, Region und Pensum. Meine Bewertungen von 1 bis 5 zeigen, was mir gefällt; eine tiefe Note schliesst weder die Firma noch den Jobtitel aus.
 6. Bewerte streng: 9 bis 10 nur bei klarer Übereinstimmung, 1 bis 3, wenn Wesentliches fehlt.
 
-Öffne jedes Inserat, soweit es frei zugänglich ist, und lass Stellen weg, die nicht mehr offen sind. Nenne nur Links, die du wirklich gefunden hast.
+Öffne jedes Inserat, soweit es frei zugänglich ist, und lass Stellen weg, die nicht mehr offen sind. Nenne nur Links, die du wirklich gefunden hast und die direkt zum einzelnen Inserat führen, nicht zu einer Trefferliste. Stellen ohne solchen Link oder ohne Firma lässt du weg.
 
 ## Ausgabe
 
@@ -20,4 +20,4 @@ Höchstens 8 Stellen, die beste zuerst:
 > **Passt:** 1 Satz
 > **Offen:** was fehlt oder unsicher ist, auch wenn du das Inserat nicht lesen konntest
 
-Danach nur: welcher Schwerpunkt als Nächstes kommt. In Claude Code führst du in `~/.claude/skills/mein-karriere-kompass/gezeigt.md` die letzten 40 Stellen als «Titel | Firma | Ort» und den letzten Schwerpunkt, falls es den Ordner gibt.
+Danach nur: welcher Schwerpunkt als Nächstes kommt. In Claude Code führst du in `~/.claude/skills/mein-karriere-kompass/gezeigt.md` die letzten 40 gezeigten oder als abgelaufen erkannten Stellen als «Titel | Firma | Ort» und den letzten Schwerpunkt, falls es den Ordner gibt.
