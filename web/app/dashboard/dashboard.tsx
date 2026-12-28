@@ -9,7 +9,7 @@ import LifeTicker from "./life-ticker";
 import PromptPanel from "./prompt-panel";
 import SearchRules from "./search-rules";
 import Welcome from "./welcome";
-import { errorText, json, type Application, type Job, type Profile, type ChatStatus, type Range } from "./types";
+import { errorText, json, moveApplication, type Application, type Job, type Profile, type ChatStatus, type Range } from "./types";
 import "./dashboard.css";
 
 export default function Dashboard() {
@@ -44,10 +44,7 @@ export default function Dashboard() {
     try { await action(); } catch (reason) { setError(errorText(reason, "Die Änderung konnte nicht gespeichert werden.")); }
   }
   const move = (application: Application, status: string) => guarded(async () => {
-    // Nach dem Nachfassen beginnt keine neue Wochenfrist; den nächsten Termin setzt man selbst.
-    const updated = application.status === "Zu kontaktieren" && status === "Im Rennen"
-      ? await apiRequest<Application>(`/applications/${application.id}/follow-up/complete`, json("POST", {}))
-      : await apiRequest<Application>("/applications/" + application.id, json("PATCH", { status }));
+    const updated = await moveApplication(application, status);
     setApplications((current) => current.map((item) => item.id === updated.id ? updated : item));
   });
   const categorize = (job: Job, status: string) => {

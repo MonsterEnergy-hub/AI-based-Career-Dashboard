@@ -68,6 +68,7 @@ CareerOS nimmt dir davon ab, was sich abnehmen lässt. So bleibt dir mehr Kraft 
 - **Du suchst mit oder ohne Lebenslauf.** Bei «Grundlage» wählst du: Ikigai und Lebenslauf, nur Ikigai (auch für einen Quereinstieg) oder ganz ohne Profil, nur mit deinem Text. Was mitgeht, siehst und bestätigst du direkt im Chat.
 - **CareerOS liest die Inserate selbst.** Nach der Websuche öffnet es die gefundenen Seiten, lässt sie anhand des echten Textes beurteilen und lässt Stellen weg, die nicht mehr offen sind. Du kannst auch selbst einen Link in den Chat kopieren. LinkedIn, Indeed und gesperrte Seiten liest es nicht; dort hilft Text kopieren. Du siehst, was gerade passiert, und kannst jederzeit abbrechen.
 - **Du findest passende Weiterbildungen.** Unter «Weiterbildungen» sucht Claude oder ChatGPT Kurse und Abschlüsse zu deinem Ikigai und zu dem, was deine Zielstellen verlangen. Das KI-Gremium schätzt jeden Treffer von 1 bis 10 ein. Du siehst Dauer, Aufwand, Kosten und Start, sofern die KI sie gefunden hat, und kannst Angebote bewerten, merken oder ausblenden. Prüfe Preis, Termine und Zulassung immer beim Anbieter.
+- **Du findest jede Stelle wieder.** «Deine Stellen» zeigt alles auf einer Seite: neue Treffer, was dich interessiert, wo du im Rennen bist, wer auf deine Nachricht wartet und was abgeschlossen ist. Notizen, Ansprechperson und Verlauf klappst du direkt bei der Stelle auf.
 - **Du vergisst niemanden.** Der Life Ticker zeigt, was dich interessiert, wo du im Rennen bist und wann es Zeit ist, dich wieder zu melden: eine Woche nach der Bewerbung.
 - **Du bleibst du.** CareerOS passt deinen Lebenslauf an jede Stelle an: Stationen umordnen, ausbauen, kürzen. Jeder Vorschlag ist mit deinen Unterlagen belegt. Du entscheidest, was hineinkommt.
 
@@ -75,11 +76,11 @@ CareerOS nimmt dir davon ab, was sich abnehmen lässt. So bleibt dir mehr Kraft 
 
 ## Installieren
 
-Es gibt CareerOS auf zwei Arten. Du kannst auch beide nutzen.
+Was passt gerade besser zu dir: alles in Ruhe an einem Ort haben, oder einfach losreden? Beides geht, auch nacheinander.
 
 | | Programm mit Dashboard | Skill im Claude-Chat |
 |---|---|---|
-| **Gut für** | die ganze Stellensuche an einem Ort | einen schnellen Einstieg im Gespräch |
+| **Für dich, wenn** | du den Überblick behalten willst | du am liebsten im Gespräch denkst |
 | **Du bekommst** | Ikigai, Stellen, Weiterbildungen, Lebenslauf und Life Ticker | Ikigai, Stellen, Weiterbildungen, Lebenslauf und deinen Karriere-Kompass als Word |
 | **Deine Daten** | liegen auf deinem Computer, an die KI geht nur, was du freigibst | gehen direkt an Claude |
 | **Loslegen** | [Windows](#windows-fertiges-programm-empfohlen) · [Mac](#mac-app-terminal) | [Einmal installieren, dann `/careeros`](#nur-im-chat-careeros-als-claude-skill) |
@@ -169,7 +170,9 @@ codex login
 
 ### Nur im Chat: CareerOS als Claude-Skill
 
-Einmal installieren, danach in einem neuen Chat `/careeros` tippen.
+Manchmal weiss man erst, was man will, wenn jemand die richtige Frage stellt. Genau so beginnt der Skill: mit Fragen zu dir, nicht mit einem Formular.
+
+Du installierst ihn einmal. Danach tippst du in einem neuen Chat `/careeros`.
 
 **Claude im Web oder in der App:**
 
@@ -185,7 +188,7 @@ Einmal installieren, danach in einem neuen Chat `/careeros` tippen.
 /plugin install careeros@career-dashboard
 ```
 
-**So läuft es ab:** Du wählst Kurzform oder Langform, beantwortest die Fragen und bekommst eine Auswertung. Daraus entsteht dein Karriere-Kompass, auch als Word-Dokument. Gespeichert wird er erst nach deinem Ja.
+**So läuft es ab:** Du entscheidest, ob du kurz oder ausführlich erzählen magst. Danach siehst du, was sich durch deine Antworten zieht und welche Richtungen dazu passen könnten. Stimmt etwas nicht, sag es, du kennst dich am besten. Aus dem Ergebnis wird dein Karriere-Kompass, auch als Word-Dokument. Gespeichert wird er erst nach deinem Ja.
 
 **Beim nächsten Mal:** In Claude Code auf deinem Computer genügt «Such mir Stellen». Im Web und in der App hängst du das Word-Dokument an.
 

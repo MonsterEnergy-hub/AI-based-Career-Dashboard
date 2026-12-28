@@ -174,3 +174,8 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - `.claude-plugin/marketplace.json` macht das Repository zum Marktplatz, `skill/` ist das Plugin. Es enthält nur Text: kein Programm, keine Hooks, keine Daten. CareerOS bleibt unabhängig davon.
 - `SKILL.md` steuert den Ablauf; Fragen, Kompass, Suche, Weiterbildung und Lebenslauf liegen daneben und werden erst bei Bedarf gelesen, damit wenig Tokens anfallen. `backend/tests/test_skill.py` hält Fragen und Master-Prompts mit dem Programm gleich.
 - Der persönliche Kompass entsteht erst nach einer Vorschau und liegt nur beim Nutzer, nie in diesem Repository.
+
+## Eine Seite für alle Stellen (28.12.2026)
+- `/jobs` («Deine Stellen») zeigt neue und abgelegte Stellen; `/bewerbungen` leitet dorthin weiter. `?ansicht=<Status>` öffnet eine Kategorie direkt.
+- Dashboard, Chat und Seite teilen sich `job-card.tsx`, die Bezeichnungen und den Kategoriewechsel aus `dashboard/types.ts`. Gespeicherte Statuswerte sind unverändert.
+- «Angebote» bleibt als alter Status erhalten und erscheint als «Angebot» nur, wenn dort noch Einträge liegen.

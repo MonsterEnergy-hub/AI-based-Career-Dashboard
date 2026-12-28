@@ -256,8 +256,8 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
         {newTrainings.length > 0 && <h3>Gefunden</h3>}{newTrainings.map(trainingCard)}
         {hiddenTrainings.length > 0 && <details className="hidden-jobs"><summary>{hiddenTrainings.length} ausgeblendet</summary>{hiddenTrainings.map(trainingCard)}</details>}
       </> : <>
-        {shown.length === 0 && !busy && <p className="chat-empty">Starte oben die Suche oder beschreibe unten, was du suchst. Die Treffer erscheinen hier mit Score, Link und Life-Ticker-Auswahl.</p>}
-        {!found.length && shown.length > 0 && <p className="dash-muted">Gefundene Stellen, die du noch nicht abgelegt hast</p>}
+        {shown.length === 0 && !busy && <p className="chat-empty">Starte oben die Suche oder beschreibe unten, was du suchst. Die Treffer erscheinen hier mit Score, Link und Kategorie.</p>}
+        {!found.length && shown.length > 0 && <p className="dash-muted">Gefundene Stellen, die du noch nicht abgelegt hast. <Link href="/jobs">Alle Stellen ansehen</Link></p>}
         {shown.map(card)}
         {folded(outside)}
       </>}

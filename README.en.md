@@ -68,6 +68,7 @@ CareerOS takes over what can be taken over. That leaves you more energy for the 
 - **You search with or without your CV.** Under “Based on” you choose: Ikigai and CV, Ikigai only (also for a career change) or no profile at all, only your text. You see and confirm what is sent right in the chat.
 - **CareerOS reads the ads itself.** After the web search it opens the pages it found, has them assessed on the basis of the real text and leaves out jobs that are no longer open. You can also paste a link into the chat yourself. It does not read LinkedIn, Indeed and blocked pages; copying the text helps there. You see what is happening and can cancel at any time.
 - **You find courses that suit you.** Under “Courses”, Claude or ChatGPT looks for courses and qualifications that match your Ikigai and what your target jobs require. The AI panel scores each result from 1 to 10. You see duration, effort, cost and start date if the AI has found them, and you can rate, save or hide offers. Always check price, dates and admission with the provider.
+- **You find every job again.** “Your jobs” shows everything on one page: new results, what interests you, where you are in progress, who is waiting to hear from you and what is finished. Notes, contact person and history unfold right at the job.
 - **You forget no one.** The Life Ticker shows what interests you, where you are in the running and when it is time to get in touch again: one week after you apply.
 - **You stay you.** CareerOS adapts your CV to each job: reorder, expand and shorten positions. Every suggestion is backed by your documents. You decide what goes in.
 
@@ -75,11 +76,11 @@ CareerOS takes over what can be taken over. That leaves you more energy for the 
 
 ## Install
 
-CareerOS comes in two forms. You can also use both.
+What suits you better right now: having everything calmly in one place, or simply starting to talk? Both work, even one after the other.
 
 | | Program with dashboard | Skill in the Claude chat |
 |---|---|---|
-| **Good for** | your whole job search in one place | a quick start in conversation |
+| **For you if** | you want to keep the overview | you think best in conversation |
 | **You get** | Ikigai, jobs, courses, CV and Life Ticker | Ikigai, jobs, courses, CV and your career compass as a Word document |
 | **Your data** | stays on your computer, the AI only gets what you approve | goes straight to Claude |
 | **Get started** | [Windows](#windows-ready-made-program-recommended) · [Mac](#mac-terminal-app) | [Install once, then `/careeros`](#chat-only-careeros-as-a-claude-skill) |
@@ -169,7 +170,9 @@ codex login
 
 ### Chat only: CareerOS as a Claude skill
 
-Install it once, then type `/careeros` in a new chat.
+Sometimes you only know what you want once someone asks the right question. That is how the skill begins: with questions about you, not with a form.
+
+You install it once. After that, type `/careeros` in a new chat.
 
 **Claude on the web or in the app:**
 
@@ -185,7 +188,7 @@ Install it once, then type `/careeros` in a new chat.
 /plugin install careeros@career-dashboard
 ```
 
-**How it works:** You choose the short or the long version, answer the questions and get an evaluation. It becomes your career compass, also as a Word document. It is only saved once you say yes.
+**How it works:** You decide whether you want to share a little or a lot. Then you see what runs through your answers and which directions might suit you. If something is off, say so, you know yourself best. The result becomes your career compass, also as a Word document. It is only saved once you say yes.
 
 **Next time:** In Claude Code on your computer, “find me jobs” is enough. On the web and in the app, attach the Word document.
 

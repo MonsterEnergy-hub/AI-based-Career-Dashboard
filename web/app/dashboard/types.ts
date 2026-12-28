@@ -1,3 +1,5 @@
+import { apiRequest } from "../../lib/api";
+
 export type Synthesis = {
   executive_summary?: string;
   four_perspectives?: Record<string, string>;
@@ -23,19 +25,29 @@ export type Training = {
 };
 export type Application = {
   id: string; job_id: string; status: string; applied_at: string | null; follow_up_at: string | null;
-  follow_up_anchor_at: string | null; job: Job;
+  follow_up_anchor_at: string | null; last_follow_up_at: string | null; notes: string | null;
+  contact_name: string | null; contact_role: string | null; contact_email: string | null; job: Job;
 };
 export type Range = { score_min: number; score_max: number; rating_min: number; rating_max: number };
 export type ChatStatus = { connected: boolean; approved: boolean };
 export type Prompt = { id: string; platform: string; version: number; prompt_text: string; created_at: string };
 
-/** Bezeichnungen im Life Ticker und die dazugehörigen gespeicherten Statuswerte. */
+/** Überall gleiche Bezeichnungen und die dazugehörigen gespeicherten Statuswerte. */
 export const CATEGORIES = [
   { label: "Interessiert", status: "Speichern", empty: "Lege eine Stelle hier ab, um sie dir zu merken." },
   { label: "Im Rennen", status: "Im Rennen", empty: "Hier stehen Stellen, auf die du dich beworben hast." },
   { label: "Kontakt", status: "Zu kontaktieren", empty: "Eine Woche nach der Bewerbung erscheint die Stelle hier zum Nachfassen." },
   { label: "Archiv", status: "Archiviert", empty: "Abgeschlossene Stellen legst du selbst hier ab." },
-] as const;
+];
+const OFFERS = { label: "Angebot", status: "Angebote", empty: "" };
+export const labelOf = (status: string) => [...CATEGORIES, OFFERS].find((item) => item.status === status)?.label ?? status;
+/** «Angebot» gibt es nur noch für ältere Einträge, die schon dort liegen. */
+export const categoriesFor = (statuses: (string | undefined)[]) => statuses.includes(OFFERS.status) ? [...CATEGORIES, OFFERS] : CATEGORIES;
+
+/** Kategorie wechseln. Nach dem Nachfassen beginnt keine neue Wochenfrist; den nächsten Termin setzt man selbst. */
+export const moveApplication = (application: Application, status: string) => application.status === "Zu kontaktieren" && status === "Im Rennen"
+  ? apiRequest<Application>(`/applications/${application.id}/follow-up/complete`, json("POST", {}))
+  : apiRequest<Application>("/applications/" + application.id, json("PATCH", { status }));
 
 export const json = (method: string, body: unknown): RequestInit => ({
   method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),

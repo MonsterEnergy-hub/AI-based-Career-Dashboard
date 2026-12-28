@@ -3,7 +3,7 @@ import Info from "./info";
 import { useState } from "react";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
-import { CATEGORIES, type Application } from "./types";
+import { categoriesFor, type Application } from "./types";
 import { locale } from "../../lib/i18n";
 
 const day = (value: string | null, add = 0) => {
@@ -14,9 +14,9 @@ const day = (value: string | null, add = 0) => {
 
 export default function LifeTicker({ applications, onMove }: { applications: Application[]; onMove: (application: Application, status: string) => void }) {
   const [open, setOpen] = useState<string | null>(null);
-  const category = CATEGORIES.find((item) => item.status === open);
+  const categories = categoriesFor(applications.map((item) => item.status));
+  const category = categories.find((item) => item.status === open);
   const rows = applications.filter((item) => item.status === open);
-  const offers = applications.filter((item) => item.status === "Angebote").length;
 
   function hint(item: Application) {
     if (item.status === "Im Rennen") {
@@ -29,20 +29,20 @@ export default function LifeTicker({ applications, onMove }: { applications: App
 
   return <section className="dash-card ticker" aria-label="Life Ticker">
     <div className="ticker-row"><Info topic="ticker"/>
-      {CATEGORIES.map((item) => {
+      {categories.map((item) => {
         const count = applications.filter((row) => row.status === item.status).length;
         return <button key={item.status} type="button" aria-expanded={open === item.status} className={item.status === "Zu kontaktieren" && count ? "due" : ""} onClick={() => setOpen(open === item.status ? null : item.status)}><strong>{count}</strong>{item.label}</button>;
       })}
+      <Link href="/jobs">Alle Stellen</Link>
     </div>
     {category && <div className="ticker-list">
       {rows.length === 0 ? <p className="dash-muted">{category.empty}</p> : <ul>{rows.map((item) => <li key={item.id}>
         <div><strong>{item.job.title}</strong><span>{item.job.company.name}{item.job.location ? ", " + item.job.location : ""}</span></div>
         <span className="ticker-hint">{hint(item)}</span>
-        <select aria-label={"Kategorie für " + item.job.title} value={item.status} onChange={(event) => onMove(item, event.target.value)}>{CATEGORIES.map((option) => <option key={option.status} value={option.status}>{option.label}</option>)}</select>
+        <select aria-label={"Kategorie für " + item.job.title} value={item.status} onChange={(event) => onMove(item, event.target.value)}>{categories.map((option) => <option key={option.status} value={option.status}>{option.label}</option>)}</select>
         <a href={item.job.original_url} target="_blank" rel="noreferrer" aria-label={"Inserat öffnen: " + item.job.title}><ExternalLink size={16}/></a>
       </li>)}</ul>}
-      <Link href="/bewerbungen">Notizen, Kontakte und Verlauf</Link>
+      <Link href={"/jobs?ansicht=" + encodeURIComponent(category.status)}>Notizen, Kontakte und Verlauf</Link>
     </div>}
-    {offers > 0 && <p className="dash-muted ticker-offers">{offers} ältere Einträge unter «Angebote» bleiben <Link href="/bewerbungen">in der Detailansicht</Link> erhalten.</p>}
   </section>;
 }
