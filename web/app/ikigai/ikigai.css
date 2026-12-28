@@ -1,0 +1,9 @@
+.ikigai-view{max-width:860px;margin:0 auto;padding:28px 18px 64px;display:grid;gap:18px;color:var(--ink,#18211f)}
+.ikigai-view h1{font-size:30px;margin:0}.ikigai-view h2{font-size:20px;margin:0 0 8px}.ikigai-view h3{font-size:16px;margin:14px 0 4px}
+.ikigai-view p{margin:0 0 8px;line-height:1.6;white-space:pre-wrap}.ikigai-view ul{margin:0;padding-left:20px;line-height:1.6}
+.ikigai-view section{background:#fff;border:1px solid #dfe3de;border-radius:14px;padding:20px}
+.ikigai-view .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ikigai-view button,.ikigai-view .actions a{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #c9d0c9;background:#fff;color:inherit;font:inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.ikigai-view button:disabled{opacity:.5;cursor:default}
+.ikigai-view textarea{width:100%;min-height:110px;font:inherit;font-size:13px;padding:10px;border:1px solid #c9d0c9;border-radius:10px}
+.ikigai-view summary{cursor:pointer;font-weight:600;min-height:32px}

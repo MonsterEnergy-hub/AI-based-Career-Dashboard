@@ -29,6 +29,7 @@ export default function HeaderControls({ version, onVersion, onAddRule, onEditPr
     <button type="button" className="icon-button gear" aria-label="Einstellungen" aria-expanded={open} onClick={() => { setOpen(!open); setConfirm(false); }}><Settings size={21}/></button>
     {open && <div className="settings-menu">
       <h3>Ikigai</h3>
+      <Link href="/ikigai">Detailansicht und Kopieren</Link>
       <Link href="/ikigai-interview?neu=1">Neu ausfüllen</Link>
       <Link href="/ikigai-interview">Antworten ändern</Link>
       {confirm ? <div className="confirm"><p>Alle Antworten und die Auswertung endgültig löschen, auch aus früheren Profilversionen?</p>

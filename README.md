@@ -10,6 +10,7 @@ Kennst du das? Zwölf offene Tabs, drei Lebenslauf-Versionen, und bei wem wollte
 
 - **Du weisst, wonach du suchst.** 50 Fragen führen dich zu deinem Ikigai und zu Suchbegriffen, die du direkt auf LinkedIn, Indeed oder jobs.ch verwendest.
 - **Du siehst immer den nächsten Schritt.** Unter den beiden Skalen steht genau eine Aufgabe: Ikigai ausfüllen, Profil freigeben, Abo verbinden oder suchen.
+- **Du siehst dein Ikigai im Detail und nimmst es mit.** Ein Klick auf die Kreise öffnet Auswertung und Antworten. Du kopierst alles als Text, oder als Paket für ein anderes CareerOS.
 - **Du erkennst schneller, was passt.** Claude oder ChatGPT sucht Stellen, auch mit verwandten Begriffen, und schätzt jeden Treffer von 1 bis 10 mit Begründung ein. Das ist eine KI-Einschätzung, keine Messung. Deine eigene Bewertung fliesst in die nächste Suche ein.
 - **Du bestimmst den Rahmen, ohne etwas zu verlieren.** Ganz oben tippst du ein, welchen Score (1 bis 10) du sehen willst und welche deiner Bewertungen (1 bis 5) als Vorbild dienen. Treffer ausserhalb des Bereichs bleiben gespeichert und lassen sich aufklappen.
 - **Deine Suche lernt Arbeitgeber kennen.** CareerOS merkt sich gefundene Rankings und Firmen und setzt bei jeder Suche einen anderen Schwerpunkt. Karriereseiten auf Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio und Teamtailor liest es direkt, ohne KI und ohne Tokens. Diese Treffer haben noch keinen Score.

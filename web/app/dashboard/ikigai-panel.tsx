@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, Copy, Check } from "lucide-react";
 import type { Profile } from "./types";
 
@@ -27,6 +28,7 @@ function asText(value: unknown): string {
 export default function IkigaiPanel({ profile, terms, location }: { profile: Profile | null; terms: string[]; location: string }) {
   const [selected, setSelected] = useState<Key>("love");
   const [copied, setCopied] = useState("");
+  const router = useRouter();
   const result = profile?.ikigai?.synthesis?.result;
   const answers = Object.values(profile?.ikigai?.interview?.answers ?? {}).filter((value) => typeof value === "string" && value.trim()).length;
   const texts = Object.fromEntries(FIELDS.map((field) => [field.key, asText(result?.four_perspectives?.[field.key]) || asText(profile?.ikigai?.[field.legacy])]));
@@ -39,9 +41,9 @@ export default function IkigaiPanel({ profile, terms, location }: { profile: Pro
   }
 
   return <section className={"dash-card ikigai-card" + (filled ? "" : " is-empty")} aria-labelledby="ikigai-title">
-    <svg className="ikigai-figure" viewBox="0 0 260 240" role="img" aria-label="Vier überlappende Kreise deines Ikigai">
-      {FIELDS.map((field) => <circle key={field.key} cx={field.x} cy={field.y} r="68" className={"petal petal-" + field.key + (filled && selected === field.key ? " selected" : "")}
-        onClick={() => filled && setSelected(field.key)}/>)}
+    <svg className="ikigai-figure" viewBox="0 0 260 240" role="link" tabIndex={0} aria-label="Dein Ikigai in der Detailansicht öffnen"
+      onClick={() => router.push("/ikigai")} onKeyDown={(event) => { if (event.key === "Enter") router.push("/ikigai"); }}>
+      {FIELDS.map((field) => <circle key={field.key} cx={field.x} cy={field.y} r="68" className={"petal petal-" + field.key + (filled && selected === field.key ? " selected" : "")}/>)}
       {FIELDS.map((field) => <text key={field.key} x={field.tx} y={field.ty} textAnchor="middle" className="petal-label">
         {field.label.split(" ").reduce<string[]>((lines, word) => {
           const last = lines[lines.length - 1];
@@ -53,6 +55,7 @@ export default function IkigaiPanel({ profile, terms, location }: { profile: Pro
     </svg>
     <div className="ikigai-detail">
       <h2 id="ikigai-title">Dein Ikigai</h2>
+      <Link href="/ikigai" className="ikigai-more">Alles ansehen und kopieren</Link>
       {filled ? <>
         <div className="ikigai-tabs" role="group" aria-label="Perspektive wählen">{FIELDS.map((field) => <button key={field.key} type="button" aria-pressed={selected === field.key} onClick={() => setSelected(field.key)}><i className={"dot dot-" + field.key}/>{field.label}</button>)}</div>
         <p className="ikigai-text">{texts[active.key] || "Zu dieser Perspektive gibt es noch keine Auswertung."}</p>
