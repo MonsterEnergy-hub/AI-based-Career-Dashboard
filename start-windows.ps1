@@ -1,5 +1,6 @@
 ﻿param(
-    [switch]$SmokeTest
+    [switch]$SmokeTest,
+    [switch]$NoBrowser
 )
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -14,10 +15,56 @@ function Stop-CareerOSProcess($Process) {
     }
 }
 
+function Get-PortOwner {
+    @(Get-NetTCPConnection -State Listen -LocalPort 3000, 8000 -ErrorAction SilentlyContinue |
+        Where-Object { @("127.0.0.1", "0.0.0.0", "::") -contains $_.LocalAddress })
+}
+
+# Nur beenden, was sicher CareerOS ist: Der Befehl und die Antwort auf dem Port müssen beide passen.
+function Test-IsCareerOS($Port, $Process) {
+    if ($null -eq $Process) { return $false }
+    $Command = [string]$Process.CommandLine
+    $IsApi = $Command -like "*uvicorn*app.main:app*"
+    $IsPage = $Command -match "next[\\/]dist[\\/]bin[\\/]next.*start.*127\.0\.0\.1"
+    $IsProgram = $Process.Name -eq "CareerOS.exe"
+    try {
+        if ($Port -eq 8000 -and $IsApi) {
+            return (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:8000/api/health" -TimeoutSec 5).Content -like "*career-management-api*"
+        }
+        if ($Port -eq 3000 -and ($IsPage -or $IsProgram)) {
+            return (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:3000" -TimeoutSec 5).Content -like "*CareerOS*"
+        }
+    } catch {}
+    return $false
+}
+
+function Clear-CareerOSPorts {
+    $Old = @()
+    foreach ($Owner in Get-PortOwner) {
+        $Process = Get-CimInstance Win32_Process -Filter "ProcessId = $($Owner.OwningProcess)" -ErrorAction SilentlyContinue
+        if (-not (Test-IsCareerOS $Owner.LocalPort $Process)) {
+            # Kann sich inzwischen selbst beendet haben.
+            if (-not (Get-PortOwner | Where-Object { $_.LocalPort -eq $Owner.LocalPort })) { continue }
+            $Name = if ($Process) { $Process.Name } else { "unbekannt" }
+            throw "Ein anderes Programm belegt Port $($Owner.LocalPort): $Name (Prozess $($Owner.OwningProcess)). Beende es oder starte den Computer neu, dann starte CareerOS nochmals."
+        }
+        $Old += $Owner.OwningProcess
+    }
+    if ($Old.Count -eq 0) { return }
+    Write-Host "CareerOS läuft noch im Hintergrund. Die laufende Version wird beendet, deine Daten bleiben erhalten." -ForegroundColor Yellow
+    $Old | Select-Object -Unique | ForEach-Object { Stop-Process -Id $_ -Force -ErrorAction SilentlyContinue }
+    for ($i=0; $i -lt 20; $i++) {
+        if (@(Get-PortOwner).Count -eq 0) { return }
+        Start-Sleep -Milliseconds 500
+    }
+    throw "Das laufende CareerOS liess sich nicht beenden. Starte den Computer neu und versuche es nochmals."
+}
+
 $BackendProcess = $null
 $FrontendProcess = $null
 try {
     Write-Host "CareerOS – lokale Installation" -ForegroundColor Cyan
+    Clear-CareerOSPorts
     $PythonCommand = $null
     $PythonPrefix = @()
     if (Get-Command py -ErrorAction SilentlyContinue) {
@@ -78,7 +125,10 @@ try {
     $FrontendLog = Join-Path $Root "frontend-start.log"
     $FrontendError = Join-Path $Root "frontend-error.log"
     @($BackendLog, $BackendError, $FrontendLog, $FrontendError) | ForEach-Object { if (Test-Path $_) { Remove-Item $_ -Force } }
-    $BackendProcess = Start-Process -FilePath $VenvPython -ArgumentList @("-m","uvicorn","app.main:app","--host","127.0.0.1","--port","8000") -WorkingDirectory (Join-Path $Root "backend") -PassThru -WindowStyle Hidden -RedirectStandardOutput $BackendLog -RedirectStandardError $BackendError
+    # Während der Installation kann etwas Neues gestartet sein.
+    Clear-CareerOSPorts
+    # Ohne eigenes verstecktes Fenster: Schliesst jemand dieses Fenster, beendet Windows beide Dienste mit.
+    $BackendProcess = Start-Process -FilePath $VenvPython -ArgumentList @("-m","uvicorn","app.main:app","--host","127.0.0.1","--port","8000") -WorkingDirectory (Join-Path $Root "backend") -PassThru -NoNewWindow -RedirectStandardOutput $BackendLog -RedirectStandardError $BackendError
 
     $ApiReady = $false
     for ($i=0; $i -lt 30; $i++) {
@@ -87,7 +137,7 @@ try {
     }
     if (-not $ApiReady) { throw "Die lokale API wurde nicht rechtzeitig erreichbar. Details: $BackendError" }
 
-    $FrontendProcess = Start-Process -FilePath $NodeCommand -ArgumentList @("node_modules/next/dist/bin/next","start","--hostname","127.0.0.1") -WorkingDirectory (Join-Path $Root "web") -PassThru -WindowStyle Hidden -RedirectStandardOutput $FrontendLog -RedirectStandardError $FrontendError
+    $FrontendProcess = Start-Process -FilePath $NodeCommand -ArgumentList @("node_modules/next/dist/bin/next","start","--hostname","127.0.0.1") -WorkingDirectory (Join-Path $Root "web") -PassThru -NoNewWindow -RedirectStandardOutput $FrontendLog -RedirectStandardError $FrontendError
     $UiReady = $false
     for ($i=0; $i -lt 60; $i++) {
         if ($FrontendProcess.HasExited) { throw "Das Frontend wurde beendet. Details: $FrontendError" }
@@ -95,11 +145,11 @@ try {
     }
     if (-not $UiReady) { throw "Das Dashboard wurde nicht rechtzeitig erreichbar. Details: $FrontendError" }
 
-    if (-not $SmokeTest) { Start-Process "http://127.0.0.1:3000" }
+    if (-not $SmokeTest -and -not $NoBrowser) { Start-Process "http://127.0.0.1:3000" }
     Write-Host ""
     Write-Host "CareerOS läuft unter http://127.0.0.1:3000" -ForegroundColor Green
     if ($SmokeTest) { Write-Host "Smoke-Test erfolgreich."; exit 0 }
-    Write-Host "Dieses Fenster geöffnet lassen. Mit Ctrl+C beenden."
+    Write-Host "Dieses Fenster geöffnet lassen. Zum Beenden Ctrl+C drücken oder das Fenster schliessen."
     while (-not $BackendProcess.HasExited -and -not $FrontendProcess.HasExited) { Start-Sleep -Seconds 2 }
     if ($BackendProcess.HasExited) { throw "Das Backend wurde unerwartet beendet. Details: $BackendError" }
     if ($FrontendProcess.HasExited) { throw "Das Frontend wurde unerwartet beendet. Details: $FrontendError" }

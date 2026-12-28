@@ -66,3 +66,37 @@ jobs:
         run: |
           & cmd.exe /d /c "start-windows.bat -SmokeTest"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Replace an old CareerOS, spare other programs, stop with the window
+        shell: powershell
+        timeout-minutes: 12
+        run: |
+          function Owners { @(Get-NetTCPConnection -State Listen -LocalPort 3000, 8000 -ErrorAction SilentlyContinue) }
+          function Wait-Until($What, $Seconds, [scriptblock]$Test) {
+            for ($i = 0; $i -lt $Seconds; $i++) { if (& $Test) { Write-Host "OK: $What"; return }; Start-Sleep 1 }
+            Get-Content *-error.log -ErrorAction SilentlyContinue
+            throw "Nicht erfüllt: $What"
+          }
+          # So liefen die Dienste in früheren Versionen: versteckt und ohne Fenster weiter.
+          Start-Process "$PWD\backend\.venv\Scripts\python.exe" "-m uvicorn app.main:app --host 127.0.0.1 --port 8000" -WorkingDirectory backend -WindowStyle Hidden
+          Start-Process node "node_modules/next/dist/bin/next start --hostname 127.0.0.1" -WorkingDirectory web -WindowStyle Hidden
+          Wait-Until "Alte Version läuft" 60 { @(Owners).Count -eq 2 }
+          $old = (Owners).OwningProcess
+          & cmd.exe /d /c "start-windows.bat -SmokeTest"
+          if ($LASTEXITCODE -ne 0) { throw "Start neben alter Version fehlgeschlagen" }
+          if (Get-Process -Id $old -ErrorAction SilentlyContinue) { throw "Alte Version läuft noch" }
+          Wait-Until "Ports frei nach dem Test" 15 { @(Owners).Count -eq 0 }
+
+          $other = Start-Process python "-m http.server 3000 --bind 127.0.0.1" -PassThru -WindowStyle Hidden
+          Wait-Until "Fremdes Programm läuft" 30 { @(Owners).Count -eq 1 }
+          & cmd.exe /d /c "start-windows.bat -SmokeTest"
+          if ($LASTEXITCODE -eq 0) { throw "Belegter Port wurde nicht gemeldet" }
+          if ($other.HasExited -or @(Owners).Count -ne 1) { throw "Fremdes Programm wurde beendet" }
+          Stop-Process -Id (Owners).OwningProcess -Force
+          Wait-Until "Fremdes Programm beendet" 15 { @(Owners).Count -eq 0 }
+
+          $window = Start-Process conhost.exe "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$PWD\start-windows.ps1`" -NoBrowser" -PassThru
+          Wait-Until "CareerOS läuft im Fenster" 240 { @(Owners).Count -eq 2 }
+          Start-Sleep 5
+          taskkill /PID $window.Id
+          Wait-Until "Fenster zu, Dienste beendet" 30 { @(Owners).Count -eq 0 }
+          exit 0

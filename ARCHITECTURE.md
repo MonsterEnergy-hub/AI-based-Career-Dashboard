@@ -60,6 +60,10 @@ Der aktuelle Entwicklungsbetrieb benötigt Python 3.11+ und Node.js 20+. Die bes
 
 Ziel ist eine signierte, plattformspezifische Anwendung für macOS und Windows, die die benötigten Laufzeitkomponenten mitliefert oder einbettet. Nutzer sollen weder Python noch Node.js manuell installieren müssen. Vor einer Technologieentscheidung für Packaging ist zu prüfen, ob Next.js serverseitige Funktionen benötigt oder als statisches Frontend betrieben werden kann. Datenverzeichnis, OS-Keychain, Updates und Prozessstart müssen im Packaging-Konzept berücksichtigt werden.
 
+### Windows-Startskript und laufende Versionen (28.12.2026)
+- `start-windows.ps1` prüft vor der Installation und nochmals vor dem Start, wer auf 3000 und 8000 lauscht. Beendet wird ein Prozess nur, wenn Befehlszeile und Antwort auf dem Port beide zu CareerOS passen. Ein fremdes Programm wird mit Namen genannt und bleibt unberührt.
+- Beide Dienste teilen sich das Konsolenfenster des Startskripts. Wird es geschlossen, beendet Windows sie mit. Früher liefen sie versteckt weiter und blockierten die Ports.
+
 ### Fertiges Windows-Programm (28.12.2026)
 - `scripts/build_desktop.py` exportiert die Oberfläche als reine Dateien (`CAREEROS_EXPORT=1`, API unter `/api`) und packt sie mit PyInstaller samt Python in einen Ordner. Next.js braucht keine Serverfunktionen; neue Seiten müssen exportierbar bleiben.
 - `backend/app/desktop.py` liefert Oberfläche und API aus einem Prozess unter `127.0.0.1:3000`. Der Port bleibt gleich, damit Browser-Einstellungen und Ursprungsprüfung weiter passen. Datenordner und Schlüsselbund sind dieselben wie beim Start aus dem Quellcode.

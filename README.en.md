@@ -170,12 +170,12 @@ codex login
 CareerOS does not update itself. Your data is kept in any case.
 
 - **Ready-made Windows program:** close CareerOS, download the ZIP file again, replace the old folder.
-- **With Python and Node.js (Mac or Windows):** quit CareerOS and repeat only step 2 of your instructions. Claude Code and your sign-in stay as they are.
+- **With Python and Node.js (Mac or Windows):** quit CareerOS and repeat only step 2 of your instructions. If an old version is still running in the background on Windows, the start program ends it by itself. Claude Code and your sign-in stay as they are.
 
 ### Good to know
 
 - Start with the Ikigai, the rest builds on it.
-- With Python and Node.js the first start takes a few minutes, even if nothing seems to happen. The messages in the terminal are in German. It is ready when you see `CareerOS läuft unter http://127.0.0.1:3000`. Keep the terminal open; `Ctrl+C` quits CareerOS.
+- With Python and Node.js the first start takes a few minutes, even if nothing seems to happen. The messages in the terminal are in German. It is ready when you see `CareerOS läuft unter http://127.0.0.1:3000`. Keep the terminal open; `Ctrl+C` quits CareerOS. On Windows you can also close the window.
 - If your desktop is synchronised with iCloud or OneDrive, use a folder outside it. Otherwise thousands of files will be uploaded.
 - Something stuck? There are [detailed instructions](INSTALLATION_MACOS.md) (in German); technical information is in the [appendix](#appendix-technical-details).
 

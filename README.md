@@ -170,12 +170,12 @@ codex login
 CareerOS aktualisiert sich nicht von selbst. Deine Daten bleiben in jedem Fall erhalten.
 
 - **Fertiges Windows-Programm:** CareerOS schliessen, ZIP-Datei neu herunterladen, alten Ordner ersetzen.
-- **Mit Python und Node.js (Mac oder Windows):** CareerOS beenden und nur Schritt 2 deiner Anleitung nochmals ausführen. Claude Code und die Anmeldung bleiben bestehen.
+- **Mit Python und Node.js (Mac oder Windows):** CareerOS beenden und nur Schritt 2 deiner Anleitung nochmals ausführen. Läuft unter Windows noch eine alte Version im Hintergrund, beendet das Startprogramm sie selbst. Claude Code und die Anmeldung bleiben bestehen.
 
 ### Gut zu wissen
 
 - Fang mit dem Ikigai an, der Rest baut darauf auf.
-- Mit Python und Node.js dauert der erste Start einige Minuten, auch wenn scheinbar nichts passiert. Fertig ist es bei `CareerOS läuft unter http://127.0.0.1:3000`. Lass das Terminal offen, mit `Ctrl+C` beendest du CareerOS.
+- Mit Python und Node.js dauert der erste Start einige Minuten, auch wenn scheinbar nichts passiert. Fertig ist es bei `CareerOS läuft unter http://127.0.0.1:3000`. Lass das Terminal offen, mit `Ctrl+C` beendest du CareerOS. Unter Windows kannst du auch das Fenster schliessen.
 - Wird dein Desktop mit iCloud oder OneDrive synchronisiert, nimm besser einen Ordner ausserhalb. Sonst werden Tausende Dateien hochgeladen.
 - Klemmt etwas? Hier ist die [ausführliche Anleitung](INSTALLATION_MACOS.md), Technisches steht im [Anhang](#anhang-technische-details).
 
