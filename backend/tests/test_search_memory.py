@@ -30,3 +30,14 @@ def test_hidden_hits_employers_and_direct_jobs(monkeypatch):
     assert (second["new"], second["hidden_ids"]) == (0, [])
     assert search_memory.FOCI[1] in calls[-1][1]["input"] and "Ranking 2026" in calls[-1][1]["input"] and "B AG" in calls[-1][1]["input"]
     assert client.get("/api/assistant/context").json()["digest"] == digest
+
+
+def test_chat_may_search_the_web(monkeypatch):
+    profile()
+    calls = []
+    fake_cli(monkeypatch, SUBSCRIPTION, calls=calls, answer="Gefunden")
+    reply = client.post("/api/assistant/chat", json={"provider": "claude_code", "model": "sonnet",
+                                                     "messages": [{"role": "user", "content": "Welche Stellen sind offen?"}]})
+    assert reply.status_code == 200
+    arguments = calls[-1][0]
+    assert arguments[arguments.index("--tools") + 1] == "WebSearch" and "--allowedTools" in arguments

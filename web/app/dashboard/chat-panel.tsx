@@ -90,7 +90,7 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
     try {
       const result = await apiRequest<{ answer: string }>("/assistant/chat", json("POST", {
         provider, model, conversation_id: id, messages: [{ role: "user", content: text }], context_digest: useProfile ? approved : null,
-      }), { timeoutMs: 200_000 });
+      }), { timeoutMs: 440_000 });
       setLines((current) => [...current, { role: "assistant", content: result.answer }]);
       setConversations(await apiRequest<Conversation[]>("/assistant/conversations"));
     } catch (reason) { setLines((current) => current.slice(0, -1)); setInput(text); throw reason; }

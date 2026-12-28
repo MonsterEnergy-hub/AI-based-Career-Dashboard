@@ -268,6 +268,13 @@ async def assistant_chat(data: ChatInput, db: Session = Depends(get_db)):
         "wenn eine Aussage eine Hypothese statt einer belegten Tatsache ist. Verwende ausschliesslich "
         "den nachfolgenden Chatverlauf und, falls vorhanden, die freigegebene Profil-Kurzfassung."
     ) + master_instructions(db)
+    # Nur die Abo-Verbindungen haben im Chat eine Websuche.
+    web = ("WebSearch",) if data.provider in ("claude_code", "codex") else ()
+    if web:
+        system_prompt += (
+            "\nDu darfst im Web suchen, wenn die Frage aktuelle Angaben braucht, etwa offene Stellen oder Firmen. "
+            "Nenne zu jedem Fund den Link, den du tatsächlich gefunden hast, und erfinde nichts. "
+            "Verwende in Suchanfragen aus dem Profil nur Berufsbegriffe und die Region.")
     approved_context = _approved_context(db, data.context_digest) if data.context_digest else None
     scope = "chat_messages_and_approved_profile" if approved_context else "user_supplied_chat_messages_only"
     conversation = None
@@ -309,9 +316,9 @@ async def assistant_chat(data: ChatInput, db: Session = Depends(get_db)):
 
     try:
         if data.provider == "claude_code":
-            response = await claude_code.complete(system, user, data.model)
+            response = await claude_code.complete(system, user, data.model, tools=web, timeout=420)
         elif data.provider == "codex":
-            response = await codex.complete(system, user, data.model)
+            response = await codex.complete(system, user, data.model, tools=web, timeout=420)
         else:
             response = await bounded_post(url, headers, body)
         answer = response_text(data.provider, response)
