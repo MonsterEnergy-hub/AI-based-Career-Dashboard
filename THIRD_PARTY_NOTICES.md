@@ -18,6 +18,7 @@ This file tracks upstream projects reviewed for possible reuse. Listing a projec
 | actions/setup-python | https://github.com/actions/setup-python | MIT (upstream LICENSE inspected) | Select Python runtime in CI | Used via immutable commit `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` (v7.1.0); no source code vendored. |
 | actions/setup-node | https://github.com/actions/setup-node | MIT (upstream LICENSE inspected) | Select Node.js runtime in CI | Used via immutable commit `8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce` (v7.2.0); no source code vendored. |
 | actions/upload-artifact | https://github.com/actions/upload-artifact | MIT (upstream LICENSE inspected) | Upload generated source ZIP from CI | Used via immutable commit `cf430e030ddbb5b0abf93d22962f4752f3646cd9` (v7.0.2); no source code vendored. |
+| PyInstaller | https://github.com/pyinstaller/pyinstaller | GPL-2.0-or-later with bootloader exception | Build the Windows program | Build tool, pinned with hashes in `backend/requirements-build.lock`. The exception allows distributing the built program under any license. License texts of bundled packages ship as `LIZENZEN.txt`. |
 
 ## Implementierungsentscheidung
 

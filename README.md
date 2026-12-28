@@ -20,9 +20,11 @@ Kennst du das? Zwölf offene Tabs, drei Lebenslauf-Versionen, und bei wem wollte
 - **Du vergisst niemanden.** Der Life Ticker zeigt, was dich interessiert, wo du im Rennen bist und wann es Zeit ist, dich wieder zu melden: eine Woche nach der Bewerbung.
 - **Du bleibst du.** CareerOS passt deinen Lebenslauf an jede Stelle an: Stationen umordnen, ausbauen, kürzen. Jeder Vorschlag ist mit deinen Unterlagen belegt. Du entscheidest, was hineinkommt.
 
-## Installieren: Befehle zum Kopieren
+## Installieren
 
-Öffne das Terminal und füge die Blöcke **einzeln** ein. Warte jeweils, bis wieder die Eingabezeile erscheint. Claude braucht ein Pro-Abo oder höher. ChatGPT ist freiwillig.
+**Windows:** Nimm das [fertige Programm](#windows-fertiges-programm-empfohlen). **Mac:** Folge den Befehlen gleich hier unten.
+
+Öffne für Befehle das Terminal und füge die Blöcke **einzeln** ein. Warte jeweils, bis wieder die Eingabezeile erscheint. Claude braucht ein Pro-Abo oder höher. ChatGPT ist freiwillig.
 
 Du brauchst **Claude Code**, ein kleines Programm auf deinem Computer. Die Claude-App ist nicht nötig. Claude Code im Web genügt nicht, weil CareerOS nur mit dem Programm auf deinem Computer sprechen kann. Konto und Abo sind dieselben.
 
@@ -71,7 +73,45 @@ curl -fsSL https://chatgpt.com/codex/install.sh | sh
 codex login
 ```
 
-### Windows (App «PowerShell»)
+### Windows: fertiges Programm (empfohlen)
+
+Python und Node.js brauchst du dafür nicht.
+
+**1. CareerOS herunterladen:** [CareerOS-Windows.zip](https://github.com/MonsterEnergy-hub/AI-based-Job-Search-Dashboard/releases/latest/download/CareerOS-Windows.zip). Klicke mit der rechten Maustaste auf die Datei und wähle «Alle extrahieren».
+
+**2. Starten:** Öffne im entpackten Ordner `CareerOS` die Datei `CareerOS.exe` mit einem Doppelklick. Ein kleines Fenster geht auf und dein Dashboard öffnet sich im Browser. Lass das Fenster offen, solange du CareerOS benutzt. Zum Beenden schliesst du es.
+
+Windows zeigt beim ersten Mal wahrscheinlich «Der Computer wurde durch Windows geschützt», weil das Programm nicht signiert ist. Hast du es über den Link oben geladen, klicke auf «Weitere Informationen» und dann auf «Trotzdem ausführen».
+
+**3. Einmalig für die KI-Funktionen:** Öffne die App «PowerShell» und installiere Claude Code:
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+
+Melde dich danach an (siehe [Anmelden](#anmelden-so-klappt-es)):
+
+```powershell
+& "$HOME\.local\bin\claude.exe" auth login
+```
+
+Starte CareerOS danach neu. Für ChatGPT brauchst du stattdessen oder zusätzlich Codex:
+
+```powershell
+irm https://chatgpt.com/codex/install.ps1 | iex
+```
+
+Schliesse PowerShell, öffne es neu und wähle bei der Anmeldung «Sign in with ChatGPT»:
+
+```powershell
+codex login
+```
+
+**Neue Fassung:** Schliesse CareerOS, lade die ZIP-Datei nochmals herunter und ersetze den Ordner. Dein Profil und deine Bewerbungen bleiben erhalten, weil sie [an einem anderen Ort](#deine-daten-gehören-dir) liegen. Das gilt auch, wenn du bisher die Variante mit Python benutzt hast.
+
+### Windows mit Python und Node.js (App «PowerShell»)
+
+Nur nötig, wenn du den Quellcode selbst starten willst.
 
 **1. Einmalig vorbereiten.** Den letzten Befehl brauchst du, weil Windows `claude` sonst oft nicht findet.
 
@@ -126,7 +166,7 @@ codex.cmd login
 
 Dein Profil und deine Bewerbungen liegen nicht im Ordner `CareerOS`, sondern im [Anwendungsdatenordner](#deine-daten-gehören-dir) deines Computers. Wird dein Desktop mit iCloud oder OneDrive synchronisiert, nimm besser einen Ordner ausserhalb, sonst werden beim Installieren Tausende Dateien hochgeladen.
 
-Der erste Start dauert einige Minuten, auch wenn scheinbar nichts passiert. Fertig ist es bei `CareerOS läuft unter http://127.0.0.1:3000`, dann öffnet sich dein Dashboard. Lass das Terminal offen, mit `Ctrl+C` beendest du CareerOS. Fang mit dem Ikigai an, der Rest baut darauf auf. Klemmt etwas? Hier ist die [ausführliche Anleitung](INSTALLATION_MACOS.md), Technisches steht im [Anhang](#anhang-technische-details).
+Mit Python und Node.js dauert der erste Start einige Minuten, auch wenn scheinbar nichts passiert. Fertig ist es bei `CareerOS läuft unter http://127.0.0.1:3000`, dann öffnet sich dein Dashboard. Lass das Terminal offen, mit `Ctrl+C` beendest du CareerOS. Fang mit dem Ikigai an, der Rest baut darauf auf. Klemmt etwas? Hier ist die [ausführliche Anleitung](INSTALLATION_MACOS.md), Technisches steht im [Anhang](#anhang-technische-details).
 
 ## Was es kostet
 
@@ -141,6 +181,7 @@ Profil, Lebenslauf und Bewerbungen liegen auf deinem Computer (Mac: `~/Library/A
 CareerOS ist eine Vorschau, noch kein fertiges Produkt.
 
 - Der Start wird auf macOS und Windows automatisch getestet, die Verbindungen zu Claude und ChatGPT noch nicht mit echten Konten.
+- Das fertige Windows-Programm wird bei jeder neuen Fassung automatisch gebaut und getestet. Es ist nicht signiert, deshalb warnt Windows. Ein fertiges Programm für den Mac gibt es noch nicht.
 - LinkedIn und Indeed liest CareerOS nicht automatisch aus. Du bekommst Suchbegriffe und Direktlinks.
 
 ## Was Ikigai ist, und was nicht

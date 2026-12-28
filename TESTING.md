@@ -118,3 +118,8 @@ Die neun Effizienzpunkte werden mit folgenden Schutzmechanismen umgesetzt und ge
 - [ ] Responsive Layout, Tastaturfokus, sichtbare Statusmeldungen und reduzierte Animationen bei `prefers-reduced-motion` prüfen.
 
 Automatisierte Regression für den Backend-Reset: `python -m pytest backend/tests/test_settings.py`. Für das Frontend werden TypeScript-/ESLint-Prüfung und Produktions-Build durch den CI-Workflow ausgeführt. Moderierte Tests mit echten Personen sind separat zu protokollieren; sie werden durch CI oder simulierte Expertenperspektiven nicht ersetzt.
+
+## Fertiges Windows-Programm
+- Automatisch: Der Workflow «Windows download» führt die Backend-Tests unter Windows aus, baut das Paket und startet es aus einem Ordner mit Leerzeichen und Umlaut mit `--smoke-test`.
+- Lokal bauen, nach `npm ci` und beiden Python-Listen (`requirements.lock`, `requirements-build.lock`): `python scripts/build_desktop.py`
+- Von Hand auf einem echten PC: Doppelklick, Windows-Warnung, Browser öffnet sich, zweiter Doppelklick, Verbindung zu Claude, bestehende Daten sichtbar.

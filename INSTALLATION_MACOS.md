@@ -29,6 +29,8 @@ Beim ersten Start werden `backend/.venv` und – falls noch nicht vorhanden – 
 
 ## Windows
 
+Am einfachsten ist das fertige Programm ohne Python und Node.js, siehe [README](README.md#windows-fertiges-programm-empfohlen). Die folgenden Schritte gelten für den Start aus dem Quellcode.
+
 1. Repository bzw. Quellcode-ZIP auf den PC laden und entpacken.
 2. Im CareerOS-Hauptordner `start-windows.bat` doppelklicken.
 3. Das Skript prüft Python und Node.js, richtet die projektlokalen Abhängigkeiten ein, baut das Dashboard und startet beide Dienste.
