@@ -3,7 +3,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/CareerOS-Windows.zip"><img src="docs/download-windows.png" width="330" alt="CareerOS für Windows herunterladen"></a>
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/CareerOS-Windows.zip"><img src="docs/download-windows.png" width="290" alt="CareerOS als Programm für Windows herunterladen"></a>
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.skill"><img src="docs/download-skill.png" width="290" alt="CareerOS als Skill für Claude herunterladen"></a>
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.plugin"><img src="docs/download-plugin.png" width="290" alt="CareerOS als Plugin für Claude herunterladen"></a>
 </p>
 
 <p align="center">
@@ -112,10 +114,10 @@ Du installierst ihn einmal. Danach tippst du in einem neuen Chat `/careeros`.
 
 **Claude im Web oder in der App:**
 
-1. Öffne «Customize» → «Plugins» → «Add marketplace». Die Bezeichnungen können leicht abweichen.
-2. Gib `MonsterEnergy-hub/AI-based-Career-Dashboard` ein und installiere «careeros».
+1. Lade eine der beiden Dateien herunter, sie enthalten denselben Skill: [careeros.skill](https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.skill) oder [careeros.plugin](https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.plugin). Eine genügt. Nicht entpacken.
+2. Öffne in Claude «Plugins» → «Add» → «Upload plugin» und wähle die Datei. Siehst du stattdessen «Customize», findest du «Upload a skill» dort unter «Skills».
 
-**Claude Code:** Gib diese beiden Befehle nacheinander ein:
+**Claude Code:** Gib diese beiden Befehle nacheinander ein. So bekommst du auch spätere Verbesserungen:
 
 ```
 /plugin marketplace add MonsterEnergy-hub/AI-based-Career-Dashboard
