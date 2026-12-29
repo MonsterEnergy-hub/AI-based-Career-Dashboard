@@ -35,7 +35,7 @@ Stand: <Datum>, aus der <Kurzform oder Langform>
 ## Profil
 <Berufserfahrung, Ausbildung, Kompetenzen, Sprachen, nur was gesagt oder belegt ist>
 ## Rahmenbedingungen
-<Region, Pensum, Arbeitsmodell, Unverzichtbares, Ausschlüsse>
+<Region, Pensum, Arbeitsmodell, Wunschfirmen, Unverzichtbares, Ausschlüsse>
 ## Suchregeln
 <Inhalt von suche.md, angepasst an Wünsche des Nutzers>
 ## Weitere Aufgaben

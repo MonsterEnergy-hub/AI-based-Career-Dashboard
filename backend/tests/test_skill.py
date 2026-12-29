@@ -68,6 +68,7 @@ def test_cards_offer_a_rating_and_escape_foreign_text(tmp_path):
 def test_search_asks_for_ratings_and_offers_to_widen():
     text = read(SKILL / "suche.md")
     assert "**Bewerte die Stellen**" in text and "weite die Suche aus" in text
+    assert "Wunschfirmen: Such jede einzeln" in text and "**Noch nicht durchsucht:**" in text
 
 
 def test_word_document_is_valid(tmp_path):

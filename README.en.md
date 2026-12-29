@@ -128,7 +128,7 @@ You install it once. After that, type `/careeros` in a new chat.
 
 **How it works:** You decide whether you want to share a little or a lot. Then you see what runs through your answers and which directions might suit you. If something is off, say so, you know yourself best. The result becomes your career compass, also as a Word document. It is only saved once you say yes.
 
-**When you search for jobs**, you get cards like in the picture above if your chat can create files, otherwise the same details as text. Rate the jobs from 1 to 5 to sharpen your search rules. Or widen the search: more jobs, a larger region, other job titles.
+**When you search for jobs**, you get cards like in the picture above if your chat can create files, otherwise the same details as text. The skill searches for each of your favourite companies individually and tells you at the end what it has not covered yet. Rate the jobs from 1 to 5 to sharpen your search rules. Or widen the search: more jobs, a larger region, other job titles.
 
 **Next time:** In Claude Code on your computer, “find me jobs” is enough. On the web and in the app, attach the Word document.
 

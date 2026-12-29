@@ -128,7 +128,7 @@ Du installierst ihn einmal. Danach tippst du in einem neuen Chat `/careeros`.
 
 **So läuft es ab:** Du entscheidest, ob du kurz oder ausführlich erzählen magst. Danach siehst du, was sich durch deine Antworten zieht und welche Richtungen dazu passen könnten. Stimmt etwas nicht, sag es, du kennst dich am besten. Aus dem Ergebnis wird dein Karriere-Kompass, auch als Word-Dokument. Gespeichert wird er erst nach deinem Ja.
 
-**Bei der Stellensuche** bekommst du Karten wie oben im Bild, sofern dein Chat Dateien erstellen kann, sonst dieselben Angaben als Text. Bewerte die Stellen von 1 bis 5, daraus schärfst du deine Suchregeln. Oder du weitest die Suche aus: mehr Stellen, grössere Region, andere Jobtitel.
+**Bei der Stellensuche** bekommst du Karten wie oben im Bild, sofern dein Chat Dateien erstellen kann, sonst dieselben Angaben als Text. Deine Wunschfirmen sucht der Skill einzeln, und am Schluss sagt er dir, was er noch nicht durchsucht hat. Bewerte die Stellen von 1 bis 5, daraus schärfst du deine Suchregeln. Oder du weitest die Suche aus: mehr Stellen, grössere Region, andere Jobtitel.
 
 **Beim nächsten Mal:** In Claude Code auf deinem Computer genügt «Such mir Stellen». Im Web und in der App hängst du das Word-Dokument an.
 
