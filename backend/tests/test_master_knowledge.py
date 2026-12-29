@@ -175,3 +175,12 @@ def test_profile_is_excluded_until_review_and_profile_edits_revoke_approval():
     changed = client.get("/api/master-knowledge/context-preview").json()
     assert changed["profile"] is None
     assert changed["profile_requires_review"] is True
+
+
+def test_only_own_rules_can_be_deleted():
+    own = client.post("/api/master-knowledge/rules", json={"title": "Pensum", "instructions": "Ab 80 Prozent."}).json()["rule_key"]
+    assert client.delete(f"/api/master-knowledge/rules/{own}").status_code == 204
+    assert client.delete(f"/api/master-knowledge/rules/{own}").status_code == 404
+    assert client.delete("/api/master-knowledge/rules/privacy").status_code == 404
+    keys = {rule["rule_key"] for rule in client.get("/api/master-knowledge").json()["rules"]}
+    assert "privacy" in keys and own not in keys

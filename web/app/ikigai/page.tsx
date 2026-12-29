@@ -100,8 +100,18 @@ export default function IkigaiView() {
     finally { setBusy(false); }
   }
 
+  async function remove() {
+    if (!window.confirm(t("Alle Antworten und die Auswertung endgültig löschen, auch aus früheren Profilversionen?"))) return;
+    setBusy(true);
+    try {
+      await apiRequest("/ikigai", { method: "DELETE" });
+      setProfile(await apiRequest<Profile | null>("/profile")); setNotice("Ikigai gelöscht.");
+    } catch (error) { setNotice(error instanceof Error ? error.message : "Löschen fehlgeschlagen."); }
+    finally { setBusy(false); }
+  }
+
   return <main className="ikigai-view">
-    <div className="actions"><Link href="/">Zurück zum Dashboard</Link><Link href="/ikigai-interview">{content.length ? "Antworten ändern" : "Fragebogen starten"}</Link></div>
+    <div className="actions"><Link href="/">Zurück zum Dashboard</Link><Link href="/ikigai-interview">{content.length ? "Antworten ändern" : "Fragebogen starten"}</Link>{content.length > 0 && <><Link href="/ikigai-interview?neu=1">Neu ausfüllen</Link><button type="button" disabled={busy} onClick={() => void remove()}>Löschen</button></>}</div>
     <h1>Dein Ikigai im Detail</h1>
     <div className="actions">
       <button type="button" disabled={!content.length} onClick={() => void copy(readable, "Als Text kopiert.")}>Als Text kopieren</button>

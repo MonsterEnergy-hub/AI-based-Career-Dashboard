@@ -2,7 +2,7 @@
 
 import { ChangeEvent, ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CheckCircle2, FileUp, Globe, Save, ShieldCheck, Trash2, UserCheck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, FileUp, Globe, ShieldCheck, Trash2, UserCheck } from "lucide-react";
 import { apiRequest } from "../../../lib/api";
 import { t } from "../../../lib/i18n";
 import ProfileImport from "./profile-import";
@@ -14,9 +14,7 @@ type KnowledgeItem = {
   original_content: string; ai_safe_content: string; findings: Finding[];
   tags: string[]; reviewed_for_ai: boolean; active: boolean;
 };
-type CommitteeMember = { role_key: string; name: string; perspective: string; instructions: string; enabled: boolean; sort_order: number };
-type MasterRule = { rule_key: string; title: string; instructions: string; enabled: boolean };
-type State = { items: KnowledgeItem[]; committee: CommitteeMember[]; rules: MasterRule[]; profile_reviewed_for_ai: boolean };
+type State = { items: KnowledgeItem[]; profile_reviewed_for_ai: boolean };
 
 const SOURCE_TYPES: Record<string, string> = {
   employment_reference: "Arbeitszeugnis", cv: "Lebenslauf", certificate: "Zertifikat / Weiterbildung", project: "Projekt / Leistung",
@@ -42,7 +40,7 @@ function highlightedText(content: string, findings: Finding[]) {
 type Reader = { id: string; name: string; connected: boolean; reads_documents?: boolean };
 
 export default function MasterKnowledgePage() {
-  const [data, setData] = useState<State>({ items: [], committee: [], rules: [], profile_reviewed_for_ai: false });
+  const [data, setData] = useState<State>({ items: [], profile_reviewed_for_ai: false });
   const [link, setLink] = useState("");
   const [importing, setImporting] = useState<{ id: string; title: string; fresh: boolean; run: number } | null>(null);
   const [readers, setReaders] = useState<Reader[]>([]);
@@ -56,11 +54,7 @@ export default function MasterKnowledgePage() {
   const startImport = (item: KnowledgeItem, fresh: boolean) => setImporting((current) => ({ id: item.id, title: item.title, fresh, run: (current?.run ?? 0) + 1 }));
 
   async function refresh() {
-    const result = await apiRequest<State>("/master-knowledge");
-    // Unveränderte Vorlagen erscheinen auch in den Eingabefeldern in der gewählten Sprache.
-    setData({ ...result,
-      committee: result.committee.map((row) => ({ ...row, name: t(row.name), perspective: t(row.perspective), instructions: t(row.instructions) })),
-      rules: result.rules.map((row) => ({ ...row, title: t(row.title), instructions: t(row.instructions) })) });
+    setData(await apiRequest<State>("/master-knowledge"));
   }
   useEffect(() => { void refresh().catch((e) => setError(e instanceof Error ? e.message : "Wissensbasis konnte nicht geladen werden.")); }, []);
 
@@ -166,35 +160,6 @@ export default function MasterKnowledgePage() {
     finally { setBusy(""); }
   }
 
-  async function saveCommittee(member: CommitteeMember) {
-    setBusy(member.role_key); setError(""); setMessage("");
-    try {
-      await apiRequest(`/master-knowledge/committee/${member.role_key}`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(member),
-      });
-      await refresh(); setMessage(`Gremiumsrolle „${member.name}“ gespeichert.`);
-    } catch (e) { setError(e instanceof Error ? e.message : "Gremium konnte nicht gespeichert werden."); }
-    finally { setBusy(""); }
-  }
-
-  async function saveRule(rule: MasterRule) {
-    setBusy(rule.rule_key); setError(""); setMessage("");
-    try {
-      await apiRequest(`/master-knowledge/rules/${rule.rule_key}`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rule),
-      });
-      await refresh(); setMessage(`Master-Regel „${rule.title}“ gespeichert.`);
-    } catch (e) { setError(e instanceof Error ? e.message : "Regel konnte nicht gespeichert werden."); }
-    finally { setBusy(""); }
-  }
-
-  function updateMember(index: number, patch: Partial<CommitteeMember>) {
-    setData((current) => ({ ...current, committee: current.committee.map((m, i) => i === index ? { ...m, ...patch } : m) }));
-  }
-  function updateRule(index: number, patch: Partial<MasterRule>) {
-    setData((current) => ({ ...current, rules: current.rules.map((r, i) => i === index ? { ...r, ...patch } : r) }));
-  }
-
   return <main className="profile-page">
     <Link href="/einstellungen" className="back-link"><ArrowLeft size={16}/> Zurück zu Einstellungen</Link>
     <div className="profile-intro"><h1>Deine Unterlagen</h1><p>Datei wählen oder Link eingeben, Vorschlag prüfen, fertig.</p></div>
@@ -235,33 +200,12 @@ export default function MasterKnowledgePage() {
       </article>)}
     </section>
 
-    <details className="advanced-knowledge"><summary>Erweitert: Profilfreigabe, KI-Gremium und Regeln</summary>
+    <details className="advanced-knowledge"><summary>Erweitert: Profilfreigabe</summary>
     <section className="provider-setting-card" style={{ marginBottom: 22 }}>
       <div className="profile-intro"><span className="eyebrow">MASTERPROFIL</span><h2>Karriereprofil prüfen</h2><p>Das Profil fliesst erst nach deiner ausdrücklichen Freigabe in KI-Kontexte ein. Prüfe zuerst deine Angaben im Karriereprofil auf private Kontaktdaten oder andere vertrauliche Informationen. Name und genaue Strassenadresse werden lokal gehalten bzw. redigiert; deine bevorzugte Arbeitsregion darf als berufliche Präferenz erhalten bleiben.</p></div>
       <div className="provider-actions"><Link className="secondary-button" href="/profil">Karriereprofil öffnen</Link><button className="primary-button" disabled={Boolean(busy) || data.profile_reviewed_for_ai} onClick={() => void reviewProfile()}><ShieldCheck size={15}/>{busy === "profile" ? "Prüfe…" : data.profile_reviewed_for_ai ? "Profil freigegeben" : "Profil geprüft und für KI freigeben"}</button></div>
       <p className="provider-storage">{data.profile_reviewed_for_ai ? "Freigegeben. Änderungen am Karriereprofil setzen diese Freigabe automatisch zurück." : "Noch nicht freigegeben. Solange bleibt das Karriereprofil aus jedem KI-Kontext ausgeschlossen."}</p>
     </section>
-    <section className="provider-setting-card" style={{ marginTop: 22 }}>
-      <div className="profile-intro"><span className="eyebrow">EXPERTENGREMIUM</span><h2>Mitglieder und Perspektiven</h2><p>Diese Rollen sind simulierte fachliche Perspektiven, keine tatsächlichen Personen. Du kannst Rollen, Aufgaben und Aktivierung ändern.</p><p>Im Chat gehen nur vier Standardrollen mit: Senior Recruiter, Berufspsychologie, Karrierestrategie und Qualitätssicherung. Rollen, die du änderst, gehen immer mit.</p></div>
-      {data.committee.map((member, index) => <article key={member.role_key} style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 16, marginTop: 16 }}>
-        <label className="provider-key-label">Rollenname<input value={member.name} onChange={(e) => updateMember(index, { name: e.target.value })}/></label>
-        <label className="provider-key-label">Perspektive<input value={member.perspective} onChange={(e) => updateMember(index, { perspective: e.target.value })}/></label>
-        <label className="provider-key-label">Verborgene Arbeitsanweisung<textarea rows={4} value={member.instructions} onChange={(e) => updateMember(index, { instructions: e.target.value })}/></label>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "10px 0" }}><input type="checkbox" checked={member.enabled} onChange={(e) => updateMember(index, { enabled: e.target.checked })}/> Rolle im Gremium aktiv</label>
-        <button className="secondary-button" disabled={Boolean(busy)} onClick={() => void saveCommittee(member)}><Save size={14}/> Rolle speichern</button>
-      </article>)}
-    </section>
-
-    <section className="provider-setting-card" style={{ marginTop: 22 }}>
-      <div className="profile-intro"><span className="eyebrow">MASTER-PROMPTS</span><h2>Verborgene Master-Regeln</h2><p>Diese Regeln steuern die spätere Analyse und Bewerbungserstellung. Änderungen werden lokal gespeichert.</p></div>
-      {data.rules.map((rule, index) => <article key={rule.rule_key} style={{ borderTop: "1px solid var(--border, #ddd)", paddingTop: 16, marginTop: 16 }}>
-        <label className="provider-key-label">Regelname<input value={rule.title} onChange={(e) => updateRule(index, { title: e.target.value })}/></label>
-        <label className="provider-key-label">Arbeitsanweisung<textarea rows={5} value={rule.instructions} onChange={(e) => updateRule(index, { instructions: e.target.value })}/></label>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, margin: "10px 0" }}><input type="checkbox" checked={rule.enabled} onChange={(e) => updateRule(index, { enabled: e.target.checked })}/> Regel aktiv</label>
-        <button className="secondary-button" disabled={Boolean(busy)} onClick={() => void saveRule(rule)}><Save size={14}/> Regel speichern</button>
-      </article>)}
-    </section>
-    <p className="provider-security-note"><ShieldCheck size={16}/> Noch gibt es keine fertigen KI-Bewerbungsworkflows. Diese Wissensbasis, Regeln und Gremiumsrollen sind die verbindliche lokale Grundlage, die jeder künftige Bewerbungsworkflow verwenden muss. Für Bewerbungen werden nur freigegebene Quellen verwendet.</p>
     </details>
   </main>;
 }

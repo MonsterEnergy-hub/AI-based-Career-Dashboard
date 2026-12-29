@@ -1,6 +1,7 @@
 "use client";
 import Info from "./info";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Check, Copy } from "lucide-react";
 import { apiRequest } from "../../lib/api";
 import { errorText, json, type Prompt } from "./types";
@@ -13,13 +14,12 @@ const KINDS = [
 ] as const;
 type Kind = typeof KINDS[number]["id"];
 
-export default function PromptPanel({ adding, onAddingDone, editRequest }: { adding: boolean; onAddingDone: () => void; editRequest: { kind: "search" | "general"; at: number } }) {
+export default function PromptPanel({ withTemplate = false }: { withTemplate?: boolean }) {
   const [kind, setKind] = useState<Kind>("search");
   const [prompts, setPrompts] = useState<Prompt[]>([]);
   const [defaults, setDefaults] = useState<Record<string, string>>({});
   const [activeId, setActiveId] = useState("");
   const [text, setText] = useState("");
-  const [rule, setRule] = useState({ title: "", instructions: "" });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -39,12 +39,6 @@ export default function PromptPanel({ adding, onAddingDone, editRequest }: { add
     }).catch((reason: unknown) => setError(errorText(reason, "Master-Prompt konnte nicht geladen werden.")));
   }, []);
 
-  // Das Zahnrad öffnet den Such-Prompt oder die Kopiervorlage.
-  useEffect(() => {
-    if (!editRequest.at) return;
-    openKind(editRequest.kind);
-    requestAnimationFrame(() => document.getElementById("master-prompt-text")?.focus());
-  }, [editRequest]); // eslint-disable-line react-hooks/exhaustive-deps
   async function run(action: () => Promise<string>) {
     setBusy(true); setError(""); setMessage("");
     try { setMessage(await action()); } catch (reason) { setError(errorText(reason, "Das hat nicht geklappt.")); } finally { setBusy(false); }
@@ -59,23 +53,13 @@ export default function PromptPanel({ adding, onAddingDone, editRequest }: { add
     return kind === "general" ? "Als neue Version gespeichert." : "Gespeichert. Gilt ab der nächsten Anfrage.";
   });
   const copy = () => run(async () => { try { await navigator.clipboard.writeText(text); return "Kopiert."; } catch { throw new Error("Kopieren nicht möglich. Markiere den Text von Hand."); } });
-  const addRule = () => run(async () => {
-    await apiRequest("/master-knowledge/rules", json("POST", rule));
-    setRule({ title: "", instructions: "" }); onAddingDone();
-    return "Regel gespeichert. Chat, Stellensuche und Lebenslauf halten sich ab sofort daran.";
-  });
 
   return <section className="dash-card prompt" id="master-prompt" aria-labelledby="prompt-title">
     <header className="chat-head"><Info topic="prompt" id="prompt-title"/>
       {own.length > 0 && <select aria-label="Version" value={activeId} onChange={(event) => show(own.find((item) => item.id === event.target.value), template)}>{own.map((item) => <option key={item.id} value={item.id}>Version {item.version}</option>)}{template && <option value="">Vorlage</option>}</select>}
     </header>
-    <div className="segmented prompt-kinds" role="group" aria-label="Welcher Master-Prompt">{KINDS.filter((item) => item.id !== "general" || kind === "general").map((item) => <button key={item.id} type="button" aria-pressed={kind === item.id} onClick={() => openKind(item.id)}>{item.label}</button>)}</div>
-    <p className="dash-muted">{KINDS.find((item) => item.id === kind)?.hint}</p>
-    {adding && <form className="rule-form" onSubmit={(event) => { event.preventDefault(); void addRule(); }}>
-      <label>Neue Regel<input autoFocus required maxLength={200} value={rule.title} onChange={(event) => setRule({ ...rule, title: event.target.value })} placeholder="z. B. Pensum"/></label>
-      <label>Was gilt immer?<textarea required rows={3} value={rule.instructions} onChange={(event) => setRule({ ...rule, instructions: event.target.value })} placeholder="z. B. Zeig mir nur Stellen ab 80 Prozent."/></label>
-      <div className="button-row"><button className="dash-primary" disabled={busy}>Regel speichern</button><button type="button" className="dash-secondary" onClick={onAddingDone}>Abbrechen</button></div>
-    </form>}
+    <div className="segmented prompt-kinds" role="group" aria-label="Welcher Master-Prompt">{KINDS.filter((item) => item.id !== "general" || withTemplate).map((item) => <button key={item.id} type="button" aria-pressed={kind === item.id} onClick={() => openKind(item.id)}>{item.label}</button>)}</div>
+    <p className="dash-muted">{KINDS.find((item) => item.id === kind)?.hint}{!withTemplate && <> <Link href="/einstellungen/suche">Alle Suchregeln</Link></>}</p>
     <textarea id="master-prompt-text" className="prompt-text" aria-label="Master-Prompt bearbeiten" value={text} onChange={(event) => { setText(event.target.value); setMessage(""); }} placeholder="Noch keine Kopiervorlage. Erstelle sie aus deinem Profil oder schreib deine eigene."/>
     <div className="button-row">
       {changed && <button type="button" className="dash-primary" disabled={busy || text.trim().length < 20} onClick={() => void save()}>{activeId === newest?.id || !newest ? "Änderung speichern" : "Diese Fassung verwenden"}</button>}

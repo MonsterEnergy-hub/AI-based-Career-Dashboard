@@ -151,3 +151,4 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 - Von Hand: Profil-Vorschau im Chat ansehen, bevor du sie freigibst. Stehen alle Angaben mit verständlicher Überschrift da, auch bei «Nur Ikigai, ohne Lebenslauf»?
 - Von Hand: Skill installieren und mit `/careeros` starten. Kommt zuerst nur die Wahl Kurzform oder Langform, danach Region, Ausbildung, Berufserfahrung und Sprachen?
 - Von Hand: Eine neue Stelle im Dashboard ablegen. Steht sie unter «Deine Stellen» in derselben Kategorie? Bleiben Notiz, Kontakt und Termin nach dem Neuladen erhalten?
+- Von Hand: Unter «Deine Suchregeln» eine Regel ergänzen, ausschalten und löschen. Hält sich die nächste Suche daran?

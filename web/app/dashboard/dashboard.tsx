@@ -18,10 +18,8 @@ export default function Dashboard() {
   const [search, setSearch] = useState<{ terms: string[]; location: string }>({ terms: [], location: "" });
   const [jobs, setJobs] = useState<Job[]>([]);
   const [applications, setApplications] = useState<Application[]>([]);
-  const [adding, setAdding] = useState(false);
   const [searchRequest, setSearchRequest] = useState(0);
   const [connections, setConnections] = useState(0);
-  const [editRequest, setEditRequest] = useState<{ kind: "search" | "general"; at: number }>({ kind: "search", at: 0 });
   const [range, setRange] = useState<Range>({ score_min: 1, score_max: 10, rating_min: 4, rating_max: 5 });
   const [chatStatus, setChatStatus] = useState<ChatStatus | null>(null);
   useEffect(() => { apiRequest<Range>("/assistant/search-range").then(setRange).catch(() => undefined); }, []);
@@ -60,11 +58,6 @@ export default function Dashboard() {
     setJobs((current) => current.map((item) => item.id === job.id ? { ...item, user_rating: updated.user_rating } : item));
     setReviewKey((value) => value + 1);
   });
-  const deleteIkigai = () => guarded(async () => { await apiRequest("/ikigai", { method: "DELETE" }); await loadProfile(); });
-  function openPrompt(kind: "search" | "general") {
-    setEditRequest((value) => ({ kind, at: value.at + 1 }));
-  }
-
   // Immer nur der eine nächste Schritt.
   function nextStep() {
     const interview = profile?.ikigai?.interview;
@@ -77,16 +70,14 @@ export default function Dashboard() {
 
   return <main className="dash">
     <Welcome onConnected={() => setConnections((value) => value + 1)}/>
-    <header className="dash-top"><h1>CareerOS</h1>
-      <HeaderControls onDeleteIkigai={deleteIkigai} onEditPrompt={() => openPrompt("search")} onTemplate={() => openPrompt("general")} onAddRule={() => setAdding(true)}/>
-    </header>
+    <header className="dash-top"><h1>CareerOS</h1><HeaderControls/></header>
     {error && <p className="dash-error" role="alert">{error}</p>}
     <SearchRules range={range} nextStep={nextStep()} onStart={(value) => { setRange(value); setSearchRequest((current) => current + 1); }}/>
     <IkigaiPanel ready={ready} profile={profile} terms={search.terms} location={search.location}/>
     <LifeTicker applications={applications} onMove={(item, status) => void move(item, status)}/>
     <div className="dash-columns">
       <ChatPanel key={connections} range={range} onStatus={setChatStatus} searchRequest={searchRequest} jobs={jobs} applications={applications} reloadJobs={async () => { await Promise.all([loadJobs(), loadProfile()]); }} reviewKey={String(reviewKey)} onCategory={(job, status) => void categorize(job, status)} onRate={(job, value) => void rate(job, value)}/>
-      <PromptPanel editRequest={editRequest} adding={adding} onAddingDone={() => setAdding(false)}/>
+      <PromptPanel/>
     </div>
   </main>;
 }

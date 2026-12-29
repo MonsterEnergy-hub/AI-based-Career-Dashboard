@@ -154,7 +154,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 ## Was die KI von Unterlagen liest (28.12.2026)
 - Entscheid des Nutzers: Beim Verbinden von Claude oder ChatGPT wählt er «Alles automatisch lesen» oder «Nur ausgewählte Unterlagen» (Voreinstellung). Die Wahl steht je KI als `<anbieter>:unterlagen` in `ki-freigaben.json` und erlischt mit dem Trennen der Verbindung.
 - `POST /api/profile-import/{id}/ai-auto` prüft diese Erlaubnis im Backend. Gesendet wird dieselbe bereinigte Fassung wie bei der Einzelauswahl, erkannte Restdaten brechen ab. Ins Profil kommt nur, was der Nutzer übernimmt; `reviewed_for_ai` und `ai_reviewed_for_context` ändern sich nicht.
-- «Deine Unterlagen» verlangt keine Angaben mehr: `profile_import.guess_type` bestimmt die Art, der Dateiname oder Art und Datum bilden die Bezeichnung (`source_type="auto"`). Profilfreigabe, Gremium und Regeln liegen eingeklappt unter «Erweitert».
+- «Deine Unterlagen» verlangt keine Angaben mehr: `profile_import.guess_type` bestimmt die Art, der Dateiname oder Art und Datum bilden die Bezeichnung (`source_type="auto"`). Die Profilfreigabe liegt eingeklappt unter «Erweitert».
 
 ## Stellen im Chat als Karten (28.12.2026)
 - Empfiehlt die KI im freien Chat offene Stellen, hängt sie einen Block ```` ```stellen ```` mit denselben Feldern wie bei der Stellensuche an. `split_chat_jobs` trennt ihn ab, `parse_found_jobs` prüft ihn, `_store_found` speichert ohne Dubletten. So gibt es nur eine Stellenkarte und einen Weg in die Datenbank.
@@ -179,3 +179,8 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - `/jobs` («Deine Stellen») zeigt neue und abgelegte Stellen; `/bewerbungen` leitet dorthin weiter. `?ansicht=<Status>` öffnet eine Kategorie direkt.
 - Dashboard, Chat und Seite teilen sich `job-card.tsx`, die Bezeichnungen und den Kategoriewechsel aus `dashboard/types.ts`. Gespeicherte Statuswerte sind unverändert.
 - «Angebote» bleibt als alter Status erhalten und erscheint als «Angebot» nur, wenn dort noch Einträge liegen.
+
+## Eine Seite für alle Suchregeln (29.12.2026)
+- `/einstellungen/suche` («Deine Suchregeln») enthält Master-Prompt, Regeln, Gremium, Gewichtung und Quellen; `/suchprompts` leitet dorthin. Der Master-Prompt ist dieselbe Komponente wie im Dashboard (`prompt-panel.tsx`).
+- Eigene Regeln (`custom_…`) lassen sich löschen, mitgelieferte nur ändern oder ausschalten. Unverändert angezeigte Vorlagen werden im Original zurückgespeichert, auch auf Englisch.
+- Gewichte werden gesammelt gespeichert: eine Profilversion und eine erneute Freigabe statt einer pro Regler.

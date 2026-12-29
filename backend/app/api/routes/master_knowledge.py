@@ -301,6 +301,16 @@ def update_master_rule(rule_key: str, payload: RuleInput, db: Session = Depends(
     return {"rule_key": rule.rule_key, "title": rule.title, "instructions": rule.instructions, "enabled": rule.enabled}
 
 
+@router.delete("/rules/{rule_key}", status_code=204)
+def delete_own_rule(rule_key: str, db: Session = Depends(get_db)):
+    """Nur eigene Regeln; mitgelieferte lassen sich ausschalten."""
+    rule = db.scalar(select(MasterRule).where(MasterRule.rule_key == rule_key))
+    if rule is None or not rule_key.startswith("custom_"):
+        raise HTTPException(status_code=404, detail="Eigene Regel nicht gefunden.")
+    db.delete(rule)
+    db.commit()
+
+
 @router.get("/context-preview")
 def preview_master_context(db: Session = Depends(get_db)):
     ensure_defaults(db)
