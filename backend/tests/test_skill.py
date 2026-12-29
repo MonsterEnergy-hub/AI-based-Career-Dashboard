@@ -1,6 +1,9 @@
 """Der Claude-Skill stellt dieselben Fragen und nutzt dieselben Master-Prompts wie das Programm."""
 import json
 import re
+import subprocess
+import sys
+import zipfile
 from pathlib import Path
 
 from app.services.master_prompts import DEFAULT_PROMPTS
@@ -33,3 +36,13 @@ def test_plugin_is_complete():
     assert json.loads(read(ROOT / plugin["source"] / ".claude-plugin/plugin.json"))["name"] == plugin["name"]
     for page in SKILL.glob("*.md"):
         assert all((SKILL / link).is_file() for link in re.findall(r"\]\(([\w-]+\.md)\)", read(page)))
+
+
+def test_downloads_contain_the_whole_skill(tmp_path):
+    subprocess.run([sys.executable, str(ROOT / "scripts/build_skill.py"), str(tmp_path)], check=True)
+    pages = {page.name for page in SKILL.glob("*.md")}
+    with zipfile.ZipFile(tmp_path / "careeros.skill") as skill, zipfile.ZipFile(tmp_path / "careeros.plugin") as plugin:
+        assert set(skill.namelist()) == {f"careeros/{name}" for name in pages}
+        assert set(plugin.namelist()) == {".claude-plugin/plugin.json"} | {f"skills/careeros/{name}" for name in pages}
+        head = skill.read("careeros/SKILL.md").decode("utf-8").split("---")[1]
+        assert re.findall(r"^([\w-]+):", head, re.M) == ["name", "description"]

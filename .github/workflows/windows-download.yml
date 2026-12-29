@@ -8,7 +8,9 @@ on:
     paths:
       - "backend/**"
       - "web/**"
+      - "skill/**"
       - "scripts/build_desktop.py"
+      - "scripts/build_skill.py"
       - ".github/workflows/windows-download.yml"
   workflow_dispatch:
 
@@ -86,10 +88,12 @@ jobs:
       VERSION: v0.1.${{ github.run_number }}
       COMMIT: ${{ github.sha }}
     steps:
-      - name: Publish the tested ZIP
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish the tested ZIP with the Claude skill and plugin
         run: |
           set -euo pipefail
           gh run download "$RUN_ID" --name CareerOS-Windows --dir .
+          python3 scripts/build_skill.py .
           cat > notes.md <<'NOTES'
           **CareerOS für Windows, ohne Python und Node.js.**
 
@@ -97,6 +101,8 @@ jobs:
           2. Im Ordner `CareerOS` die Datei `CareerOS.exe` doppelklicken.
 
           Das Programm ist nicht signiert. Windows kann deshalb warnen. Für die KI-Funktionen brauchst du zusätzlich Claude Code oder Codex. Die ganze Anleitung steht im README.
+
+          **Nur im Claude-Chat:** `careeros.skill` oder `careeros.plugin` herunterladen und in Claude unter «Plugins» → «Add» → «Upload plugin» hochladen.
           NOTES
           printf '\nSHA-256: `%s`\n' "$(sha256sum CareerOS-Windows.zip | cut -d' ' -f1)" >> notes.md
-          gh release create "$VERSION" CareerOS-Windows.zip --target "$COMMIT" --title "CareerOS $VERSION (Vorschau)" --notes-file notes.md --latest
+          gh release create "$VERSION" CareerOS-Windows.zip careeros.skill careeros.plugin --target "$COMMIT" --title "CareerOS $VERSION (Vorschau)" --notes-file notes.md --latest
