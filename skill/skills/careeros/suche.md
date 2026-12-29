@@ -13,11 +13,36 @@ Finde aktuell offene Stellen, die wirklich zu mir passen.
 
 ## Ausgabe
 
-Höchstens 8 Stellen, die beste zuerst:
+Höchstens 8 Stellen, die beste zuerst.
 
-> **8 von 10 · [Jobtitel](Link)**
-> Firma · Ort · Pensum
-> **Passt:** 1 Satz
-> **Offen:** was fehlt oder unsicher ist, auch wenn du das Inserat nicht lesen konntest
+Liegt karten.md neben dieser Datei und kannst du Dateien erstellen, folge ihr. So sieht die Ausgabe aus wie im Programm.
 
-Danach nur: welcher Schwerpunkt als Nächstes kommt. In Claude Code führst du in `~/.claude/skills/mein-karriere-kompass/gezeigt.md` die letzten 40 gezeigten oder als abgelaufen erkannten Stellen als «Titel | Firma | Ort» und den letzten Schwerpunkt, falls es den Ordner gibt.
+Sonst zeigst du jede Stelle so im Chat, ohne Zitatblock, mit einer Trennlinie dazwischen:
+
+**1. Jobtitel**
+
+**9** KI von 10 · Firma · Ort · Pensum
+
+**Firma:** 1 Satz
+
+**Stelle:** 1 Satz
+
+**KI-Einschätzung zum Score:** was passt, was fehlt oder unsicher ist
+
+**Deine Bewertung:** passt nicht · 1 · 2 · 3 · 4 · 5 · passt sehr
+
+[Originalinserat](Link)
+
+Schreib dazu, wenn du ein Inserat nicht selbst lesen konntest.
+
+## Am Schluss immer, schon beim ersten Mal
+
+**Bewerte die Stellen**, dann suche ich gezielter. Zum Beispiel: «1=5, 2=2, zu wenig Strategie».
+
+**Oder weite die Suche aus:** **A** weitere Stellen (als Nächstes: der nächste Schwerpunkt) · **B** grössere Region · **C** andere Jobtitel und Branchen · **D** Lebenslauf anpassen, zum Beispiel «D1»
+
+## Aus Bewertungen lernen
+
+Sag in 1 bis 2 Sätzen, was die Bewertungen zeigen, und schlag höchstens 2 geänderte Suchregeln vor. Nach meinem Ja gelten sie ab der nächsten Suche und kommen in den Kompass, im Web und in der App als neues Word-Dokument, wenn ich es möchte. Eine einzelne Note ist noch kein Muster.
+
+In Claude Code führst du in `~/.claude/skills/mein-karriere-kompass/gezeigt.md` die letzten 40 gezeigten oder als abgelaufen erkannten Stellen als «Titel | Firma | Ort | Bewertung» und den letzten Schwerpunkt, falls es den Ordner gibt.

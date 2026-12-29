@@ -1,0 +1,13 @@
+# Kartenansicht
+
+Nur wenn du Dateien erstellen und Python ausführen kannst. Schreib die Treffer in `treffer.json`, erstell die Seite mit `python karten.py treffer.json Stellen.html` und gib sie dem Nutzer zum Öffnen. Wiederhol die Texte nicht im Chat: Dort steht je Treffer nur Nummer, Score, Titel mit Link und Firma. Danach folgen Bewertung und Ausweiten.
+
+`sprache` ist `de` oder `en`. Leere Angaben lässt du weg.
+
+```json
+{"sprache": "de", "titel": "Deine Stellen", "treffer": [{"note": 9, "titel": "", "link": "", "zeile": "Firma · Ort · Pensum · Start", "absaetze": [["Firma", "1 Satz"], ["Stelle", "1 Satz"], ["KI-Einschätzung zum Score", "was passt, was fehlt oder unsicher ist"]]}]}
+```
+
+Weiterbildungen: `zeile` ist der Anbieter, `absaetze` sind «Bringt dich weiter bei» und «Einschätzung des Gremiums». Dazu `"fakten": [["Abschluss", ""], ["Dauer", ""], ["Aufwand", ""], ["Kosten", ""], ["Start", ""], ["Ort", ""]]`.
+
+Der Nutzer klickt auf der Seite Zahlen von 1 bis 5 an, kopiert sie und fügt sie im Chat ein, zum Beispiel «Meine Bewertung: 1=5, 3=2».

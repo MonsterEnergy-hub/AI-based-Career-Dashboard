@@ -25,8 +25,13 @@ description: Persönlicher Karriere-Kompass mit Ikigai, Profil und Suchregeln. V
 # Mein Karriere-Kompass
 Stand: <Datum>, aus der <Kurzform oder Langform>
 ## Ikigai
-<Zusammenfassung und vier Perspektiven, je 1 bis 2 Sätze>
+<Zusammenfassung in 2 Sätzen, danach genau diese vier Punkte, je 1 bis 2 Sätze>
+- **Was dich begeistert:** …
+- **Was du gut kannst:** …
+- **Was die Welt braucht:** …
+- **Wofür du bezahlt wirst:** …
 ## Richtungen und Jobtitel
+<Tabelle: Richtung | Jobtitel | Noch unsicher | Versuch für 30 Tage>
 ## Profil
 <Berufserfahrung, Ausbildung, Kompetenzen, Sprachen, nur was gesagt oder belegt ist>
 ## Rahmenbedingungen
@@ -41,9 +46,9 @@ Höchstens etwa 900 Wörter: Der Kompass wird bei jeder Nutzung gelesen.
 
 ## Ablegen
 
-- **Claude Code:** Schreib ihn nach `~/.claude/skills/mein-karriere-kompass/SKILL.md` und kopier [weiterbildung.md](weiterbildung.md) und [lebenslauf.md](lebenslauf.md) daneben. Gibt es ihn schon, zeig zuerst, was sich ändert. Ab der nächsten Sitzung heisst der Aufruf `/mein-karriere-kompass`.
+- **Claude Code:** Schreib ihn nach `~/.claude/skills/mein-karriere-kompass/SKILL.md` und kopier [weiterbildung.md](weiterbildung.md), [lebenslauf.md](lebenslauf.md), [karten.md](karten.md) und `karten.py` daneben. Gibt es ihn schon, zeig zuerst, was sich ändert. Ab der nächsten Sitzung heisst der Aufruf `/mein-karriere-kompass`.
 - **Claude im Web oder in der App:** Dort kannst du nichts dauerhaft ablegen. Gib dem Nutzer das Word-Dokument, mit den drei Anleitungen für Suche, Weiterbildung und Lebenslauf darin. Er hängt es im nächsten Chat an oder legt es in ein Projekt.
-- **Word-Dokument:** Erstell zusätzlich «Mein Karriere-Kompass.docx» mit denselben Abschnitten, ohne die Zeilen zwischen `---`. Leg es in den Ordner, den der Nutzer nennt, sonst in seinen Dokumente-Ordner. Geht kein Word, sag es und gib eine Textdatei.
+- **Word-Dokument:** Erstell zusätzlich «Mein Karriere-Kompass.docx» mit `python word.py kompass.md "Mein Karriere-Kompass.docx"`. Das Skript liegt neben dieser Datei, gestaltet das Dokument samt Ikigai-Bild und hängt die Anleitungen an. Schreib keine eigene Gestaltung. Läuft Python nicht, erstell es von Hand mit denselben Abschnitten. Leg es in den Ordner, den der Nutzer nennt, sonst in seinen Dokumente-Ordner. Geht kein Word, sag es und gib eine Textdatei.
 - Speichere persönliche Daten nie in ein Git-Repository oder an einen öffentlichen Ort.
 
 Bringt der Nutzer später ein geändertes Word-Dokument, übernimm die Änderungen nach einer Vorschau in den Kompass.

@@ -12,18 +12,22 @@ PLUGIN = ROOT / "skill"
 SKILL = PLUGIN / "skills/careeros"
 
 
+def files() -> list[Path]:
+    return sorted(path for path in SKILL.iterdir() if path.suffix in (".md", ".py", ".png"))
+
+
 def build(target: Path) -> list[Path]:
     target.mkdir(parents=True, exist_ok=True)
     skill, plugin = target / "careeros.skill", target / "careeros.plugin"
     with zipfile.ZipFile(skill, "w", zipfile.ZIP_DEFLATED) as archive:
-        for page in sorted(SKILL.glob("*.md")):
-            text = page.read_text(encoding="utf-8")
+        for page in files():
+            text = page.read_bytes()
             if page.name == "SKILL.md":
                 # Kennt nur Claude Code; beim Hochladen eines einzelnen Skills sind andere Angaben nicht erlaubt.
-                text = re.sub(r"^argument-hint:.*\n", "", text, count=1, flags=re.M)
+                text = re.sub(rb"^argument-hint:.*\n", b"", text, count=1, flags=re.M)
             archive.writestr(f"careeros/{page.name}", text)
     with zipfile.ZipFile(plugin, "w", zipfile.ZIP_DEFLATED) as archive:
-        for path in [PLUGIN / ".claude-plugin/plugin.json", *sorted(SKILL.glob("*.md"))]:
+        for path in [PLUGIN / ".claude-plugin/plugin.json", *files()]:
             archive.write(path, path.relative_to(PLUGIN).as_posix())
     return [skill, plugin]
 

@@ -149,6 +149,6 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 - Automatisch: `test_automatic_reading_needs_the_standing_permission` in `backend/tests/test_profile_import.py`.
 - Von Hand: Beide Möglichkeiten unter Einstellungen wählen, je eine Datei hochladen. Bei «Nur ausgewählte» darf kein KI-Aufruf entstehen. Bei «Alles automatisch» lässt sich das Warten abbrechen.
 - Von Hand: Profil-Vorschau im Chat ansehen, bevor du sie freigibst. Stehen alle Angaben mit verständlicher Überschrift da, auch bei «Nur Ikigai, ohne Lebenslauf»?
-- Von Hand: Skill installieren und mit `/careeros` starten. Kommt zuerst nur die Wahl Kurzform oder Langform, danach Region, Ausbildung, Berufserfahrung und Sprachen?
+- Von Hand: Skill installieren und mit `/careeros` starten. Kommt zuerst nur die Wahl Kurzform oder Langform, danach Region, Ausbildung, Berufserfahrung und Sprachen? Kommen Stellen als Karten, mit der Frage nach Bewertung und Ausweiten schon beim ersten Mal? Öffnet sich das Word-Dokument mit Ikigai-Bild und farbigen Feldern?
 - Von Hand: Eine neue Stelle im Dashboard ablegen. Steht sie unter «Deine Stellen» in derselben Kategorie? Bleiben Notiz, Kontakt und Termin nach dem Neuladen erhalten?
 - Von Hand: Unter «Deine Suchregeln» eine Regel ergänzen, ausschalten und löschen. Hält sich die nächste Suche daran?

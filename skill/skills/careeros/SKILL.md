@@ -42,4 +42,5 @@ Folge [kompass.md](kompass.md).
 - In Suchanfragen stehen nur Berufsbegriffe und Region, nie Name, Kontaktdaten oder persönliche Antworten.
 - Umgeh keine Anmeldung, kein CAPTCHA und keine Sperre. Bewirb dich nie im Namen des Nutzers.
 - Das Ikigai ist eine Reflexionshilfe, kein geprüfter Test und keine Diagnose.
-- Wer Bewerbungen verfolgen, Stellen bewerten oder alles lokal behalten will: Dafür gibt es das Programm CareerOS mit Dashboard, https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard
+- Frag nach jeder Stellensuche nach den Bewertungen von 1 bis 5 und biete an, die Suche auszuweiten, so wie in suche.md beschrieben.
+- Wer Bewerbungen verfolgen oder alles lokal behalten will: Dafür gibt es das Programm CareerOS mit Dashboard, https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard

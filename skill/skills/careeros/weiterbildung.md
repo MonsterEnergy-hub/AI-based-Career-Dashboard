@@ -12,3 +12,7 @@ Finde Weiterbildungen, die mich beruflich wirklich weiterbringen.
 Das Gremium sind simulierte Blickwinkel: Fachvorgesetzte, Berufspsychologie, Karrierestrategie und Qualitätssicherung. Zeig nur das Ergebnis.
 
 Höchstens 6 Suchen und 6 Angebote. Je Angebot: Bewertung von 10, Titel mit Link, Anbieter, Abschluss, Dauer, Aufwand, Kosten, Start, Ort, welche Lücke es schliesst. Preise, Termine und Zulassung nur, wenn sie auf der Seite stehen; sonst «unbekannt».
+
+Liegt karten.md neben dieser Datei und kannst du Dateien erstellen, folge ihr für die Darstellung.
+
+Frag am Schluss nach meiner Bewertung von 1 bis 5 und ob du die Suche ausweiten sollst.
