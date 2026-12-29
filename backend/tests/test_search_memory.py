@@ -5,6 +5,7 @@ from sqlalchemy import select
 from app.models.master_knowledge import CommitteeMember, MasterRule
 from app.services import search_memory
 from app.services.dashboard_chat import SEARCH_PROMPT, master_instructions, split_chat_jobs
+from app.services.master_knowledge import build_master_context
 from app.services.master_prompts import DEFAULT_PROMPTS, chat_rules
 from test_claude_code import SUBSCRIPTION, TestingSession, clean, client, fake_cli, override_get_db, profile  # noqa: F401
 
@@ -41,8 +42,8 @@ def test_hidden_hits_employers_and_direct_jobs(monkeypatch):
 def test_prompt_only_carries_what_the_focus_needs():
     memory = {"turn": 0, "rankings": ["R 2026"], "employers": [{"name": "B AG", "career_url": ""}]}
     keys = [set(search_memory.for_prompt({**memory, "turn": turn})) for turn in range(4)]
-    assert keys[0] == keys[3] == {"fokus", "bekannte_rankings", "bekannte_arbeitgeber"}
-    assert keys[1] == {"fokus", "bekannte_arbeitgeber"} and keys[2] == {"fokus"}
+    assert keys[2] == {"fokus", "bekannte_rankings", "bekannte_arbeitgeber"}
+    assert keys[1] == {"fokus", "bekannte_arbeitgeber"} and keys[0] == keys[3] == {"fokus"}
 
 
 def test_one_focus_per_search_also_holds_for_a_saved_master_prompt():
@@ -144,3 +145,46 @@ def test_chat_sends_few_roles_but_keeps_the_users_own():
         row.enabled = True
     db.commit()
     db.close()
+
+
+def test_wish_companies_are_searched_in_turns_and_gaps_are_named(monkeypatch):
+    profile()
+    names = [f"Wunsch {number}" for number in range(8)]
+    approved = client.get("/api/assistant/context").json()["digest"]
+    saved = client.put("/api/assistant/wish-companies", json={"companies": [{"name": name} for name in [*names, "wunsch 0"]]})
+    assert [row["name"] for row in saved.json()["companies"]] == names
+    assert client.get("/api/assistant/context").json()["digest"] == approved
+    calls = []
+    fake_cli(monkeypatch, SUBSCRIPTION, calls=calls, answer=json.dumps({"jobs": [HIT]}))
+
+    def search(**extra):
+        return client.post("/api/assistant/job-search", json={"query": "Marke", "context_digest": approved, **extra}).json()["summary"]
+
+    first = search()
+    sent = calls[-1][1]["input"]
+    assert "Wunsch 5" in sent and "Wunsch 6" not in sent
+    assert "Noch nicht durchsucht: Wunsch 6, Wunsch 7, " + search_memory.FOCI[1] in first and "Job-Alarm" in first
+    # Ohne Profil gehen keine Wunschfirmen mit, und die Runde bleibt stehen.
+    search(basis="none")
+    assert "Wunsch " not in calls[-1][1]["input"]
+    third = search()
+    assert "Wunsch 6" in calls[-1][1]["input"] and "Wunsch 5" not in calls[-1][1]["input"] and "Noch nicht" not in third
+    search()
+    assert "Wunsch 0" in calls[-1][1]["input"]
+
+
+def test_profile_form_keeps_wish_companies_and_other_ai_features_do_not_get_them():
+    profile()
+    client.put("/api/assistant/wish-companies", json={"companies": [{"name": "Wunsch AG", "career_url": "https://jobs.lever.co/w"}]})
+    client.put("/api/profile", json={"preferences": {"location": "Bern"}})
+    assert client.get("/api/assistant/wish-companies").json()["companies"][0]["name"] == "Wunsch AG"
+    db = TestingSession()
+    assert "Wunsch AG" not in json.dumps(build_master_context(db, local_preview=True), default=str)
+    assert search_memory._feeds(db, search_memory.load(None), [{"name": "Wunsch AG", "career_url": "https://jobs.lever.co/w"}])[0][0] == "Wunsch AG"
+    db.close()
+
+
+def test_wish_companies_are_checked():
+    profile()
+    for wrong in ({"name": " "}, {"name": "A", "career_url": "javascript:alert(1)"}):
+        assert client.put("/api/assistant/wish-companies", json={"companies": [wrong]}).status_code == 422

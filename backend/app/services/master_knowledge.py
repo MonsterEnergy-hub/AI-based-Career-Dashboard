@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models.master_knowledge import CommitteeMember, MasterKnowledgeItem, MasterRule
-from app.models.profile import CareerProfile
+from app.models.profile import SEARCH_STATE_KEYS, CareerProfile
 from app.services.privacy import redact_personal_data
 
 
@@ -232,7 +232,7 @@ def build_master_context(
     if profile and (profile.ai_reviewed_for_context or local_preview):
         if profile.full_name:
             known_private_values["name"] = [profile.full_name]
-        preferences = dict(profile.preferences or {})
+        preferences = {key: value for key, value in (profile.preferences or {}).items() if key not in SEARCH_STATE_KEYS}
         profile_context = _sanitize({
             "professional_summary": profile.professional_summary,
             "work_history": profile.work_history,

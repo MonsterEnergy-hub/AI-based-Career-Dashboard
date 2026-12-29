@@ -146,7 +146,7 @@ export default function ChatPanel({ jobs, applications, reloadJobs, onCategory, 
     setMode("chat"); setInput(""); setLines((current) => [...current, question]);
     try {
       const result = await apiRequest<{ job_ids: string[]; hidden_ids: string[]; summary: string }>("/assistant/job-search",
-        json("POST", { query: text, provider, model, context_digest, basis, run_id, conversation_id: id }), { timeoutMs: 680_000 });
+        json("POST", { query: text, provider, model, context_digest, basis, run_id, conversation_id: id }), { timeoutMs: 800_000 });
       await reloadJobs(); setFound(result.job_ids);
       setLines((current) => [...current, { role: "assistant", content: result.summary, ids: result.job_ids, hidden: result.hidden_ids }]);
       setConversations(await apiRequest<Conversation[]>("/assistant/conversations"));

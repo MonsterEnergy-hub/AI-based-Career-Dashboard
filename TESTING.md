@@ -152,3 +152,4 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 - Von Hand: Skill installieren und mit `/careeros` starten. Kommt zuerst nur die Wahl Kurzform oder Langform, danach Region, Ausbildung, Berufserfahrung und Sprachen? Kommen Stellen als Karten, mit der Frage nach Bewertung und Ausweiten schon beim ersten Mal? Öffnet sich das Word-Dokument mit Ikigai-Bild und farbigen Feldern?
 - Von Hand: Eine neue Stelle im Dashboard ablegen. Steht sie unter «Deine Stellen» in derselben Kategorie? Bleiben Notiz, Kontakt und Termin nach dem Neuladen erhalten?
 - Von Hand: Unter «Deine Suchregeln» eine Regel ergänzen, ausschalten und löschen. Hält sich die nächste Suche daran?
+- Von Hand: Unter «Deine Suchregeln» Wunschfirmen eintragen und suchen. Nennt die Antwort die gesuchten Firmen und was noch nicht durchsucht ist?

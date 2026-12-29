@@ -11,6 +11,10 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
+# Stand und Einstellungen der Suche in preferences: gehören weder in ein Formular noch in den allgemeinen KI-Kontext.
+SEARCH_STATE_KEYS = ("search_memory", "search_range", "related_terms", "wish_companies")
+
+
 class CareerProfile(Base):
     __tablename__ = "career_profiles"
 

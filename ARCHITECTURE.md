@@ -104,6 +104,12 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Höchstens 6 Websuchen reichen nicht für Rankings, zehn Bewerbersysteme und vier Jobplattformen zugleich. Jede Suche bearbeitet deshalb nur `fokus`; die drei Schwerpunkte wechseln sich ab. Nennt der Suchauftrag selbst eine Quelle, geht er vor.
 - Die Regel steht fest im Systemprompt und gilt so auch für selbst gespeicherte Master-Prompts. Bekannte Rankings und Arbeitgeber gehen nur mit, wenn der Schwerpunkt sie braucht.
 
+## Wunschfirmen und Lücken (29.12.2026)
+- `preferences["wish_companies"]`, Route `/api/assistant/wish-companies`. Zu den 6 Suchen kommt je Firma eine dazu, höchstens 6 pro Durchgang; `search_memory["wishes_done"]` merkt sich die Runde. Ohne Profilgrundlage gehen keine Wunschfirmen an die KI.
+- Vorgaben zu Wunschfirmen und breiten Jobtiteln stehen fest im Systemprompt und gelten auch für selbst gespeicherte Master-Prompts. «Noch nicht durchsucht» berechnet CareerOS selbst, nicht die KI.
+- `SEARCH_STATE_KEYS` (Suchstand, Bereich, verwandte Titel, Wunschfirmen) bleiben beim Speichern des Profils erhalten und gehen nicht in den allgemeinen KI-Kontext.
+- Jobplattformen sind neu der erste Schwerpunkt.
+
 ## Weiterbildungen (28.12.2026)
 - Eigene Tabelle `trainings`, getrennt von Stellen und Life Ticker. Dienst `app/services/trainings.py`, Route `/api/trainings`.
 - Läuft nur auf Klick, nur über die Abo-Verbindungen und nur mit der freigegebenen Profil-Kurzfassung. Dazu kommen höchstens sechs Zielstellen (verfolgt oder ab Note 4) ohne Firma, Notizen und Kontakte, sowie sechs Gremiumsrollen, die zu Weiterbildungen etwas beitragen. Abgeschaltete Rollen bleiben draussen.
@@ -182,7 +188,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - «Angebote» bleibt als alter Status erhalten und erscheint als «Angebot» nur, wenn dort noch Einträge liegen.
 
 ## Eine Seite für alle Suchregeln (29.12.2026)
-- `/einstellungen/suche` («Deine Suchregeln») enthält Master-Prompt, Regeln, Gremium, Gewichtung und Quellen; `/suchprompts` leitet dorthin. Der Master-Prompt ist dieselbe Komponente wie im Dashboard (`prompt-panel.tsx`).
+- `/einstellungen/suche` («Deine Suchregeln») enthält Master-Prompt, Wunschfirmen, Regeln, Gremium, Gewichtung und Quellen; `/suchprompts` leitet dorthin. Der Master-Prompt ist dieselbe Komponente wie im Dashboard (`prompt-panel.tsx`).
 - Eigene Regeln (`custom_…`) lassen sich löschen, mitgelieferte nur ändern oder ausschalten. Unverändert angezeigte Vorlagen werden im Original zurückgespeichert, auch auf Englisch.
 - Gewichte werden gesammelt gespeichert: eine Profilversion und eine erneute Freigabe statt einer pro Regler.
 

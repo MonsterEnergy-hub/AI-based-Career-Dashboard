@@ -38,7 +38,7 @@ CareerOS takes over what can be taken over. That leaves you more energy for the 
 
 <table>
 <tr>
-<td width="36%" valign="middle"><h3>You know why a job suits you</h3>Every result gets a score from 1 to 10 and a reason in plain words.<br><br>You have the last word: your own rating feeds into the next search.</td>
+<td width="36%" valign="middle"><h3>You know why a job suits you</h3>Every result gets a score from 1 to 10 and a reason in plain words. The search checks each of your favourite companies individually.<br><br>You have the last word: your own rating feeds into the next search.</td>
 <td width="64%"><img src="docs/stelle.en.png" alt="Job card with a score of 9 out of 10, the reason and your own rating, sample data"></td>
 </tr>
 <tr>

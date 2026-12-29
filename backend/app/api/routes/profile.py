@@ -3,7 +3,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.models.profile import CareerProfile, ProfileVersion
+from app.models.profile import SEARCH_STATE_KEYS, CareerProfile, ProfileVersion
 from app.schemas.profile import CareerProfileInput, CareerProfileRead
 
 router = APIRouter(prefix="/profile", tags=["Karriereprofil"])
@@ -45,6 +45,11 @@ def save_profile(payload: CareerProfileInput, db: Session = Depends(get_db)):
     else:
         # Was ein Formular nicht mitschickt, bleibt stehen, zum Beispiel die Berufsstationen.
         values = {key: value for key, value in values.items() if key in payload.model_fields_set}
+        if "preferences" in values:
+            # Ein Formular mit älterem Stand darf Suchstand und Wunschfirmen nicht zurücksetzen.
+            current = profile.preferences or {}
+            values["preferences"] = {**{key: value for key, value in values["preferences"].items() if key not in SEARCH_STATE_KEYS},
+                                     **{key: current[key] for key in SEARCH_STATE_KEYS if key in current}}
         changed = any(getattr(profile, key) != value for key, value in values.items())
         if changed:
             profile.version += 1

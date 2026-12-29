@@ -168,7 +168,7 @@ def _job_lines(db: Session, ids: list[str]) -> list[str]:
     return lines
 
 
-def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: str, focus: str, following: str, gone: int = 0) -> str:
+def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: str, memory: dict, searched: list[str], still_open: list[str], gone: int = 0) -> str:
     """Kurze Trefferliste für den Chat, damit Rückfragen sich darauf beziehen können."""
     lines = [say("Neu gefunden:", "Newly found:") if ids else say("Keine neuen Stellen gefunden.", "No new jobs found.")] + _job_lines(db, ids)
     if hidden:
@@ -177,8 +177,20 @@ def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: 
         lines.append(say(f"{gone} weggelassen, weil die Stelle nicht mehr offen ist.", f"{gone} left out because the job is no longer open."))
     if known:
         lines.append(say(f"{known} bereits gezeigte ausgeblendet.", f"{known} already shown, hidden."))
+    # memory ist der Stand vor dieser Suche: turn 0 heisst, es war die erste.
+    focus, following = search_memory.focus(memory), search_memory.focus({"turn": memory["turn"] + 1})
+    if searched:
+        lines.append(say(f"Wunschfirmen gesucht: {', '.join(searched)}.", f"Favourite companies searched: {', '.join(searched)}."))
     lines.append(say(f"Schwerpunkt: {focus}. Nächste Suche: {following}.",
                      f"Focus: {search_memory.english(focus)}. Next search: {search_memory.english(following)}."))
+    later = search_memory.FOCI[memory["turn"] + 1:]
+    missing = still_open + [say(name, search_memory.english(name)) for name in later]
+    if missing:
+        lines.append(say(f"Noch nicht durchsucht: {', '.join(missing)}. Such nochmals, dann geht es dort weiter.",
+                         f"Not covered yet: {', '.join(missing)}. Search again to continue there."))
+    if memory["turn"] == 0:
+        lines.append(say("LinkedIn zeigt vieles nur mit Anmeldung. Richte dir dort zusätzlich einen Job-Alarm ein.",
+                         "LinkedIn shows many ads only after signing in. Set up a job alert there as well."))
     return "\n".join(lines + ([note] if note else []))
 
 
@@ -224,6 +236,46 @@ def save_search_range(data: SearchRange, db: Session = Depends(get_db)):
     profile.preferences = {**(profile.preferences or {}), "search_range": data.model_dump()}
     db.commit()
     return data
+
+
+class WishCompany(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    career_url: str = Field(default="", max_length=300)
+
+    @field_validator("name", "career_url")
+    @classmethod
+    def tidy(cls, value: str, info):
+        value = " ".join(value.split())
+        if info.field_name == "name" and not value:
+            raise ValueError("Bitte gib den Namen der Firma ein.")
+        if info.field_name == "career_url" and value and not value.startswith("https://"):
+            raise ValueError("Der Link zur Karriereseite muss mit https:// beginnen.")
+        return value
+
+
+class WishCompanies(BaseModel):
+    companies: list[WishCompany] = Field(max_length=search_memory.MAX_WISHES)
+
+
+@router.get("/wish-companies")
+def get_wish_companies(db: Session = Depends(get_db)):
+    return {"companies": search_memory.wishes(_profile(db))}
+
+
+@router.put("/wish-companies")
+def save_wish_companies(data: WishCompanies, db: Session = Depends(get_db)):
+    """Sucheinstellung: ändert weder Profilversion noch Freigabe."""
+    profile = _profile(db)
+    if profile is None:
+        raise HTTPException(status_code=409, detail="Bitte zuerst ein Karriereprofil erstellen.")
+    unique: dict[str, dict] = {}
+    for row in data.companies:
+        # Nochmals eingetragen heisst höchstens: Der Link kommt dazu.
+        entry = unique.setdefault(row.name.casefold(), row.model_dump())
+        entry["career_url"] = row.career_url or entry["career_url"]
+    profile.preferences = {**(profile.preferences or {}), "wish_companies": list(unique.values())}
+    db.commit()
+    return {"companies": search_memory.wishes(profile)}
 
 
 class JobSearchInput(BaseModel):
@@ -293,9 +345,11 @@ async def _search_jobs(data: JobSearchInput, db: Session) -> dict:
             if bounds["rating_min"] <= (row.get("persoenlich_1_5") or 0) <= bounds["rating_max"]]
         profile_part["profil_kurzfassung"] = without_cv(summary_context) if data.basis == "ikigai" else summary_context
     memory = search_memory.load(_profile(db))
-    focus = search_memory.focus(memory)
-    # Ohne Profil geht auch nichts mit, was daraus entstanden ist: keine gezeigten Stellen, keine bekannten Arbeitgeber.
-    known_part = {**search_memory.for_prompt(memory), "bereits_gezeigt": seen_for_prompt(db)} if with_profile else {"fokus": focus}
+    before = memory
+    # Ohne Profil geht auch nichts mit, was daraus entstanden ist: keine Wunschfirmen, gezeigten Stellen und bekannten Arbeitgeber.
+    companies = search_memory.wishes(_profile(db)) if with_profile else []
+    searched, still_open = search_memory.wish_turn(memory, companies)
+    known_part = {**search_memory.for_prompt(memory, searched), "bereits_gezeigt": seen_for_prompt(db)} if with_profile else {"fokus": search_memory.focus(memory)}
     payload = _sanitize({"suchauftrag": data.query, "grundlage": BASIS[data.basis], **known_part, **profile_part,
                          "bereich": {"score": f"{bounds['score_min']} bis {bounds['score_max']} von 10",
                                      "vorbild_bewertungen": f"{bounds['rating_min']} bis {bounds['rating_max']} von 5"},
@@ -304,7 +358,7 @@ async def _search_jobs(data: JobSearchInput, db: Session) -> dict:
         system, user, full_prompt, _ = prepare_ai_prompt("job_evaluation", SEARCH_PROMPT + master_instructions(db, with_roles=False), payload)
         started = perf_counter()
         connector = codex if data.provider == "codex" else claude_code
-        response = await connector.complete(system, user, data.model, tools=("WebSearch",), timeout=420)
+        response = await connector.complete(system, user, data.model, tools=("WebSearch",), timeout=540 if searched else 420)
         found, note = parse_found_jobs(response_text(data.provider, response))
     except (RuntimeError, ValueError) as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from None
@@ -313,7 +367,9 @@ async def _search_jobs(data: JobSearchInput, db: Session) -> dict:
                  normalize_usage(data.provider, response, full_prompt, int((perf_counter() - started) * 1000)))
     raw = response_text(data.provider, response)
     profile = _profile(db)
-    memory = search_memory.update(memory, raw) if with_profile else {**memory, "turn": memory["turn"] + 1}
+    memory = search_memory.update(memory, raw) if with_profile else memory
+    # Ohne Profil bleibt der Stand der Wunschfirmen, wie er ist.
+    memory = search_memory.after_search(memory, searched, still_open) if with_profile else {**memory, "turn": memory["turn"] + 1}
     terms = related_terms(raw) if with_profile else []
     if profile is not None:
         preferences = {**(profile.preferences or {}), "search_memory": memory}
@@ -332,11 +388,11 @@ async def _search_jobs(data: JobSearchInput, db: Session) -> dict:
     # Auch Treffer ausserhalb des Bereichs speichern, damit sie nicht nochmals gesucht werden.
     hidden_ids, hidden_known = _store_found(db, outside, source="Websuche", provider=data.provider, model=data.model)
     shown = search_terms(profile)
-    direct = await asyncio.to_thread(search_memory.employer_jobs, db, memory, shown["terms"], shown["location"]) if with_profile else []
+    direct = await asyncio.to_thread(search_memory.employer_jobs, db, memory, shown["terms"], shown["location"], companies) if with_profile else []
     direct_ids, direct_known = _store_found(db, direct, source="Firmenseite", provider=None, model=None)
     ids += direct_ids
     known = len(known) + len(hidden_known) + len(direct_known)
-    summary = _search_summary(db, ids, known, len(hidden_ids), note, focus, search_memory.focus(memory), gone)
+    summary = _search_summary(db, ids, known, len(hidden_ids), note, before, searched, still_open, gone)
     if conversation is not None:
         _remember(conversation, f"Stellensuche: {data.query}", summary, data.provider, data.model, ids=ids, hidden=hidden_ids)
         db.commit()

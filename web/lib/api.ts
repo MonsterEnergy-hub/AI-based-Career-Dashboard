@@ -16,7 +16,9 @@ function responseMessage(payload: unknown, fallback: string): string {
   if (Array.isArray(detail)) {
     const messages = detail
       .map((item) => item && typeof item === "object" && "msg" in item ? (item as { msg?: unknown }).msg : null)
-      .filter((message): message is string => typeof message === "string" && Boolean(message.trim()));
+      .filter((message): message is string => typeof message === "string" && Boolean(message.trim()))
+      // Pydantic setzt vor eigene Meldungen einen technischen Vorspann.
+      .map((message) => message.replace(/^Value error, /, ""));
     if (messages.length) return messages.join(" ");
   }
   return fallback;

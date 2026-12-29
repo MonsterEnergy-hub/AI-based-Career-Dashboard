@@ -17,23 +17,40 @@ from app.models.profile import CareerProfile
 from app.services.ats_sources import fetch_public_jobs, identify_source
 from app.services.seen_jobs import title_key
 
+# Jobplattformen zuerst: Dort stehen die meisten Stellen, auch die mit unerwarteten Titeln.
 FOCI = (
-    "Rankings und neue Arbeitgeber",
-    "Karriereseiten und Bewerbersysteme wie Workday",
     "Jobplattformen wie LinkedIn, Indeed und jobs.ch",
+    "Karriereseiten und Bewerbersysteme wie Workday",
+    "Rankings und neue Arbeitgeber",
 )
-_ENGLISH = ("rankings and new employers", "careers pages and applicant systems such as Workday", "job platforms such as LinkedIn, Indeed and jobs.ch")
+_ENGLISH = ("job platforms such as LinkedIn, Indeed and jobs.ch", "careers pages and applicant systems such as Workday", "rankings and new employers")
 MAX_EMPLOYERS = 24
 MAX_RANKINGS = 8
 FEEDS_PER_SEARCH = 4
 HITS_PER_SEARCH = 5
+MAX_WISHES = 20
+WISHES_PER_SEARCH = 6
 
 
 def load(profile: CareerProfile | None) -> dict:
     saved = (profile.preferences or {}).get("search_memory") if profile else None
     saved = saved if isinstance(saved, dict) else {}
     return {"turn": saved.get("turn") if isinstance(saved.get("turn"), int) else 0,
-            "rankings": list(saved.get("rankings") or []), "employers": list(saved.get("employers") or [])}
+            "rankings": list(saved.get("rankings") or []), "employers": list(saved.get("employers") or []),
+            "wishes_done": list(saved.get("wishes_done") or [])}
+
+
+def wishes(profile: CareerProfile | None) -> list[dict]:
+    """Wunschfirmen des Nutzers, als {name, career_url}."""
+    saved = (profile.preferences or {}).get("wish_companies") if profile else None
+    return [row for row in saved if isinstance(row, dict) and row.get("name")] if isinstance(saved, list) else []
+
+
+def wish_turn(memory: dict, companies: list[dict]) -> tuple[list[str], list[str]]:
+    """Firmen für diese Suche und die, die danach noch offen sind. Sind alle durch, beginnt die Runde neu."""
+    names = [row["name"] for row in companies]
+    pending = [name for name in names if name not in memory["wishes_done"]] or names
+    return pending[:WISHES_PER_SEARCH], pending[WISHES_PER_SEARCH:]
 
 
 def focus(memory: dict) -> str:
@@ -44,14 +61,21 @@ def english(name: str) -> str:
     return _ENGLISH[FOCI.index(name)]
 
 
-def for_prompt(memory: dict) -> dict:
+def for_prompt(memory: dict, companies: list[str] | None = None) -> dict:
     """Nur mitgeben, was dem Schwerpunkt nützt; alles andere kostet Tokens ohne Wirkung."""
     result: dict = {"fokus": focus(memory)}
-    if result["fokus"] == FOCI[0]:
+    if companies:
+        result["wunschfirmen"] = companies
+    if result["fokus"] == FOCI[2]:
         result["bekannte_rankings"] = memory["rankings"][:MAX_RANKINGS]
-    if result["fokus"] != FOCI[2]:
+    if result["fokus"] != FOCI[0]:
         result["bekannte_arbeitgeber"] = [row["name"] for row in memory["employers"][:12]]
     return result
+
+
+def after_search(memory: dict, searched: list[str], still_open: list[str]) -> dict:
+    """Nächster Schwerpunkt. Bleibt keine Wunschfirma offen, beginnt die Runde neu."""
+    return {**memory, "turn": memory["turn"] + 1, "wishes_done": list(dict.fromkeys(memory["wishes_done"] + searched))[-2 * MAX_WISHES:] if still_open else []}
 
 
 def update(memory: dict, raw: str) -> dict:
@@ -76,13 +100,13 @@ def update(memory: dict, raw: str) -> dict:
             merged[key] = dict(row)
         elif not merged[key]["career_url"]:
             merged[key]["career_url"] = row["career_url"]
-    return {"turn": memory["turn"] + 1, "rankings": list(dict.fromkeys(rankings + memory["rankings"]))[:MAX_RANKINGS],
+    return {**memory, "rankings": list(dict.fromkeys(rankings + memory["rankings"]))[:MAX_RANKINGS],
             "employers": list(merged.values())[:MAX_EMPLOYERS]}
 
 
-def _feeds(db: Session, memory: dict) -> list[tuple[str, str]]:
+def _feeds(db: Session, memory: dict, companies: list[dict]) -> list[tuple[str, str]]:
     """Arbeitgeber mit angebundenem Bewerbersystem; pro Suche ein anderer Ausschnitt."""
-    rows = [(row["name"], row["career_url"]) for row in memory["employers"] if row.get("career_url")]
+    rows = [(row["name"], row["career_url"]) for row in companies + memory["employers"] if row.get("career_url")]
     rows += [(c.name, c.career_url) for c in db.scalars(select(Company).where(Company.career_url.is_not(None))).all()]
     usable: dict[str, str] = {}
     for name, url in rows:
@@ -103,10 +127,10 @@ def _matches(title: str, terms: list[str]) -> bool:
     return any(key and re.search(rf"(?<!\w){re.escape(key)}", words) for key in map(title_key, terms))
 
 
-def employer_jobs(db: Session, memory: dict, terms: list[str], region: str) -> list[dict]:
+def employer_jobs(db: Session, memory: dict, terms: list[str], region: str, companies: list[dict]) -> list[dict]:
     """Passende Stellen direkt von Karriereseiten: Titel passt zu einem Suchbegriff, Ort zur Region."""
     hits: list[dict] = []
-    for company, career_url in _feeds(db, memory):
+    for company, career_url in _feeds(db, memory, companies):
         try:
             _, jobs, status = fetch_public_jobs(career_url)
         except Exception:  # Eine nicht erreichbare Seite darf die Suche nicht abbrechen.
