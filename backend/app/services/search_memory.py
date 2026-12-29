@@ -202,4 +202,9 @@ def employer_jobs(db: Session, memory: dict, terms: list[str], region: str, comp
                          "employment_percent": job.get("employment_percent"), "work_model": job.get("work_model")})
     # Fehlt der Ort, verrät ihn oft die Adresse: Bei gleichen Titeln bleibt so die Stelle in der Region.
     place_key = _ascii(region)
-    return sorted(hits, key=lambda hit: (not hit["sure"], bool(place_key) and place_key not in _ascii(hit["url"])))
+    hits.sort(key=lambda hit: (not hit["sure"], bool(place_key) and place_key not in _ascii(hit["url"])))
+    # Unklare rücken pro Suche weiter, damit nicht immer dieselben unlesbaren die Plätze belegen.
+    sure = [hit for hit in hits if hit["sure"]]
+    unclear = hits[len(sure):]
+    start = memory["turn"] * HITS_PER_SEARCH % len(unclear) if unclear else 0
+    return sure + unclear[start:] + unclear[:start]

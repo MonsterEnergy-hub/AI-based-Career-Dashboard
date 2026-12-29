@@ -114,7 +114,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - `ikigai_fit.py`: Beide KI-Schritte liefern `kreise`; CareerOS prüft die Werte und begrenzt den Score bei einem Nein auf 6. Gespeichert unter `ai_fit_details["circles"]`.
 - `search_memory.HOW` beschreibt je Schwerpunkt den Suchweg. Nur der aktuelle geht als `vorgehen` mit; die unveränderte Vorlage geht dafür ohne ihre Schwerpunktliste. Probesuchen zeigten: Domainfilter je Plattform finden mehr, kleine Firmen erscheinen erst ohne die grossen Portale, xing.com lehnt die Websuche ab.
 - Erledigt ist eine Wunschfirma nur, wenn ihr Name im Protokoll der echten Suchanfragen steht. Übergangene kommen einmal nochmals dran, danach geht die Runde weiter.
-- `career_pages.py` liest Karriereseiten ohne KI, auch ohne bekanntes Bewerbersystem. Titel mit ganzem Suchbegriff bleiben auch ohne Score, blosse Themenwörter nur ab Score 5. Bereits gezeigte Stellen werden vor dem Lesen aussortiert.
+- `career_pages.py` liest Karriereseiten ohne KI, auch ohne bekanntes Bewerbersystem. Titel mit ganzem Suchbegriff bleiben auch ohne Score, blosse Themenwörter nur ab Score 5, darunter sind sie eingeklappt gespeichert und werden nicht nochmals beurteilt. Bereits gezeigte Stellen werden vor dem Lesen aussortiert.
 - Die Suche erhält dieselben gekürzten Regeln wie der Chat: «Master-Wissen verbindlich» widersprach der Suche ohne Lebenslauf.
 - Im Skill steht das Suchverfahren nur noch in `suche.md`. Der Kompass enthält nur persönliche Regeln, damit alte Kopien neue Verfahren nicht überstimmen.
 

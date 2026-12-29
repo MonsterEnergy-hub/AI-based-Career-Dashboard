@@ -417,10 +417,12 @@ async def _search_jobs(data: JobSearchInput, db: Session) -> dict:
         found, gone = await _read_and_review(db, data, found, profile_part)
     except progress.Cancelled as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from None
-    # Nur ein Themenwort im Titel genügt nicht: Solche Stellen bleiben erst nach einer brauchbaren Einschätzung.
-    found = [item for item in found if item.get("sure", True) or (item["score"] or 0) >= 5]
+    # Nur ein Themenwort im Titel genügt nicht: Ohne Einschätzung fällt die Stelle weg, unter Score 5 bleibt sie eingeklappt
+    # gespeichert, damit sie nicht bei jeder Suche nochmals beurteilt wird.
+    found = [item for item in found if item.get("sure", True) or item["score"] is not None]
     unscored = [item for item in found if item["score"] is None]
-    inside = [item for item in found if item["score"] is not None and bounds["score_min"] <= item["score"] <= bounds["score_max"]]
+    inside = [item for item in found if item["score"] is not None and bounds["score_min"] <= item["score"] <= bounds["score_max"]
+              and (item.get("sure", True) or item["score"] >= 5)]
     outside = [item for item in found if item not in inside and item not in unscored]
     ids, known = _store_found(db, inside, source="ChatGPT-Websuche" if data.provider == "codex" else "Claude-Websuche",
                               provider=data.provider, model=data.model)

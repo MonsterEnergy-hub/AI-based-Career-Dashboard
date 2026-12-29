@@ -181,3 +181,15 @@ def test_live_output_reports_searches_and_returns_the_last_line(monkeypatch):
     with progress.track(None) as current:
         result = claude_code._complete_sync("S", "U", "sonnet", ("WebSearch",), 5)
     assert result["content"][0]["text"] == "Fertig" and current.steps == [{"kind": "search", "detail": "Projektleitung Zürich"}]
+
+
+def test_weak_company_job_is_assessed_only_once(monkeypatch):
+    profile()
+    client.put("/api/assistant/wish-companies", json={"companies": [{"name": "Firma", "career_url": "https://firma.example/jobs"}]})
+    ad = "Bildung Backoffice. " + "Du erfasst Daten und pflegst Listen. " * 20
+    pages(monkeypatch, {"https://firma.example/jobs": '<a href="/2">Bildung Backoffice</a>', "https://firma.example/2": f"<p>{ad}</p>"})
+    calls = ai(monkeypatch, {"jobs": [], "related_terms": ["Leitung Bildung"]}, {"jobs": [{"nr": 1, "offen": True, "score": 3, "reason": "Passt kaum."}]}, {"jobs": []})
+    body = {"query": "Bildung", "context_digest": digest()}
+    first = client.post("/api/assistant/job-search", json=body).json()
+    assert (first["new"], len(first["hidden_ids"]), len(calls)) == (0, 1, 2)
+    assert client.post("/api/assistant/job-search", json=body).json()["new"] == 0 and len(calls) == 3
