@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from sqlalchemy import select
 
 from app.models.master_knowledge import CommitteeMember, MasterRule
@@ -13,6 +14,13 @@ HIT = {"title": "Projektleiterin", "company": "A AG", "location": "Zürich", "sc
 FEED = [{"title": "Projektleiterin Bildung (w/m/d)", "url": "https://jobs.lever.co/b/1", "location": "Zürich"},
         {"title": "Koch", "url": "https://jobs.lever.co/b/2", "location": "Zürich"},
         {"title": "Projektleiterin", "url": "https://jobs.lever.co/b/3", "location": "Genf"}]
+
+
+@pytest.fixture(autouse=True)
+def offline(monkeypatch):
+    def load(url, transport=None):
+        raise ValueError("offline")
+    monkeypatch.setattr(website_import, "load", load)
 
 
 def test_hidden_hits_employers_and_direct_jobs(monkeypatch):
@@ -239,13 +247,16 @@ def test_own_careers_pages_are_read_without_ai(monkeypatch):
 def test_shown_and_unclear_company_jobs_cost_no_review(monkeypatch):
     profile()
     client.put("/api/assistant/wish-companies", json={"companies": [{"name": "Firma", "career_url": "https://firma.example/jobs"}]})
-    page = '<a href="/1">Projektleiterin Bildung</a><a href="/2">Bildung Backoffice</a>'
+    # Dieselbe Stelle an zwei Orten: Der Ort steht nur in der Adresse, die Region kommt zuerst.
+    page = '<a href="/berlin/1">Projektleiterin Bildung</a><a href="/zurich/1">Projektleiterin Bildung</a><a href="/2">Bildung Backoffice</a>'
     monkeypatch.setattr(website_import, "load", lambda url, transport=None: (url, "html", page) if url.endswith("/jobs") else (_ for _ in ()).throw(ValueError("offline")))
     calls = []
     fake_cli(monkeypatch, SUBSCRIPTION, calls=calls, answer=json.dumps({"jobs": [HIT], "related_terms": ["Projektleiterin Bildung"]}))
     digest = client.get("/api/assistant/context").json()["digest"]
     first = client.post("/api/assistant/job-search", json={"query": "Bildung", "context_digest": digest}).json()
     # Der klare Titel erscheint ohne Score; das blosse Themenwort ohne lesbares Inserat nicht.
-    assert {job["title"] for job in client.get("/api/jobs").json()} == {"Projektleiterin", "Projektleiterin Bildung"} and first["new"] == 2
+    jobs = client.get("/api/jobs").json()
+    assert {job["title"] for job in jobs} == {"Projektleiterin", "Projektleiterin Bildung"} and first["new"] == 2
+    assert any("/zurich/" in job["original_url"] for job in jobs)
     second = client.post("/api/assistant/job-search", json={"query": "Bildung", "context_digest": digest}).json()
     assert (second["new"], second["known"]) == (0, 1)

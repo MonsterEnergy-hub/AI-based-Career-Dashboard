@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
@@ -158,6 +159,10 @@ def _feeds(db: Session, memory: dict, companies: list[dict]) -> list[tuple[str, 
     return (feeds + feeds)[start:start + FEEDS_PER_SEARCH]
 
 
+def _ascii(text: str) -> str:
+    return unicodedata.normalize("NFKD", text.casefold()).encode("ascii", "ignore").decode()
+
+
 def _has(words: str, key: str) -> bool:
     return bool(key) and bool(re.search(rf"(?<!\w){re.escape(key)}", words))
 
@@ -195,4 +200,6 @@ def employer_jobs(db: Session, memory: dict, terms: list[str], region: str, comp
                          "location": str(place)[:250] if place else None, "score": None, "reason": None,
                          "company_summary": None, "job_summary": (job.get("description") or "")[:600] or None,
                          "employment_percent": job.get("employment_percent"), "work_model": job.get("work_model")})
-    return sorted(hits, key=lambda hit: not hit["sure"])
+    # Fehlt der Ort, verrät ihn oft die Adresse: Bei gleichen Titeln bleibt so die Stelle in der Region.
+    place_key = _ascii(region)
+    return sorted(hits, key=lambda hit: (not hit["sure"], bool(place_key) and place_key not in _ascii(hit["url"])))
