@@ -153,3 +153,4 @@ Automatisierte Regression für den Backend-Reset: `python -m pytest backend/test
 - Von Hand: Eine neue Stelle im Dashboard ablegen. Steht sie unter «Deine Stellen» in derselben Kategorie? Bleiben Notiz, Kontakt und Termin nach dem Neuladen erhalten?
 - Von Hand: Unter «Deine Suchregeln» eine Regel ergänzen, ausschalten und löschen. Hält sich die nächste Suche daran?
 - Von Hand: Unter «Deine Suchregeln» Wunschfirmen eintragen und suchen. Nennt die Antwort die gesuchten Firmen und was noch nicht durchsucht ist?
+- Von Hand: Vier Suchen hintereinander starten. Wechselt der Schwerpunkt, zeigen die Karten die vier Kreise, und steht am Schluss nur noch da, was wirklich fehlt?

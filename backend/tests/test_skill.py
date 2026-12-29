@@ -62,7 +62,7 @@ def test_cards_offer_a_rating_and_escape_foreign_text(tmp_path):
     run("karten.py", tmp_path / "treffer.json", tmp_path / "Stellen.html")
     page = read(tmp_path / "Stellen.html")
     assert "<script>alert" not in page and "javascript:" not in page and "https://example.com/a?b=1&amp;c=2" in page
-    assert page.count('type="radio"') == 10 and "Deine Bewertung" in page and "6 Monate" in page
+    assert page.count('type="radio"') == 10 and "Deine Bewertung" in page and "6 Monate" in page and "✓ Begeistert: ja" in page
 
 
 def test_search_asks_for_ratings_and_offers_to_widen():
@@ -83,5 +83,5 @@ def test_word_document_is_valid(tmp_path):
         if not name.endswith(".png"):
             ElementTree.fromstring(data)
     text = "".join(ElementTree.fromstring(parts["word/document.xml"]).itertext())
-    assert "word/media/ikigai.png" in parts and "Text & <Zeichen>" in text and "Regel" in text and "Lebenslauf anpassen" in text
+    assert "word/media/ikigai.png" in parts and "Text & <Zeichen>" in text and "Regel" in text and "Lebenslauf anpassen" in text and "Stellen suchen" in text and "Gegenprobe" in text
     assert "**" not in text and "name: x" not in text and "lies weiterbildung.md" not in text and "karten.md" not in text

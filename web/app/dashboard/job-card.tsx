@@ -3,6 +3,15 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { categoriesFor, type Application, type Job } from "./types";
 
+const CIRCLES = [["begeistert", "Begeistert"], ["koennen", "Können"], ["welt", "Welt"], ["bezahlt", "Bezahlt"]] as const;
+const ANSWERS: Record<string, readonly [string, string]> = { ja: ["✓", "ja"], teils: ["~", "teils"], nein: ["✗", "nein"], unklar: ["?", "unklar"] };
+
+/** Die vier Ikigai-Kreise: Das Zeichen steht auch als Wort da, Farbe allein sagt nichts. */
+function Circles({ values }: { values: Record<string, string> }) {
+  return <ul className="job-circles" aria-label="Ikigai-Kreise">{CIRCLES.filter(([key]) => ANSWERS[values[key]]).map(([key, label]) =>
+    <li key={key} className={"circle-" + values[key]}><b aria-hidden="true">{ANSWERS[values[key]][0]}</b> {label} <small>{ANSWERS[values[key]][1]}</small></li>)}</ul>;
+}
+
 export default function JobCard({ job, application, onCategory, onRate, children }: {
   job: Job; application?: Application; children?: React.ReactNode;
   onCategory: (job: Job, status: string) => void; onRate: (job: Job, rating: number | null) => void;
@@ -14,6 +23,7 @@ export default function JobCard({ job, application, onCategory, onRate, children
       <p className="job-where">{[job.company.name, job.location, job.employment_percent, job.work_model].filter(Boolean).join(" · ")}</p>
       {job.company.description && <p><b>Firma:</b> {job.company.description}</p>}
       {job.description && <p><b>Stelle:</b> {job.description.length > 420 ? job.description.slice(0, 420) + "…" : job.description}</p>}
+      {job.ai_fit_details?.circles && <Circles values={job.ai_fit_details.circles}/>}
       {job.ai_fit_rationale && <p><b>KI-Einschätzung zum Score:</b> {job.ai_fit_rationale}</p>}
       <fieldset className="likert"><legend>Deine Bewertung</legend><span>passt nicht</span>
         {[1, 2, 3, 4, 5].map((value) => <button key={value} type="button" aria-pressed={job.user_rating === value} aria-label={value + " von 5"} onClick={() => onRate(job, job.user_rating === value ? null : value)}>{value}</button>)}

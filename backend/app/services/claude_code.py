@@ -93,7 +93,10 @@ def _report(line: str) -> None:
     message = json.loads(line).get("message") or {}
     for part in message.get("content") or []:
         if part.get("type") == "tool_use" and part.get("name") == "WebSearch":
-            progress.step("search", str((part.get("input") or {}).get("query") or ""))
+            asked = part.get("input") or {}
+            domains = asked.get("allowed_domains")
+            where = f" ({', '.join(map(str, domains[:4]))})" if isinstance(domains, list) and domains else ""
+            progress.step("search", str(asked.get("query") or "")[:110] + where)
 
 
 def _complete_sync(system: str, user: str, model: str, tools: tuple[str, ...], timeout: float) -> dict:

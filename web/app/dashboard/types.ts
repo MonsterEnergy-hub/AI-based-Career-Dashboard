@@ -15,6 +15,7 @@ export type Profile = {
 export type Job = {
   id: string; title: string; location: string | null; employment_percent: string | null; work_model: string | null;
   description: string | null; original_url: string; source_name: string; verification_status: string;
+  ai_fit_details?: { circles?: Record<string, string> } | null;
   ai_fit_score: number | null; ai_fit_rationale: string | null; user_rating: number | null; discovered_at: string;
   company: { name: string; description?: string | null };
 };

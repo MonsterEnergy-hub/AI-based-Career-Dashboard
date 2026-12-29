@@ -6,7 +6,7 @@ import re
 from time import perf_counter
 from typing import Literal
 from uuid import uuid4
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import PlainTextResponse
@@ -28,8 +28,8 @@ from app.models.profile import CareerProfile
 from app.services.dashboard_chat import BASIS, CHAT_JOBS_PROMPT, SEARCH_PROMPT, without_cv, about_jobs, approval_digest, compact_context, master_instructions, parse_found_jobs, private_values, search_context, related_terms, search_range, search_terms, split_chat_jobs
 from app.services.master_knowledge import _sanitize
 from app.services.language import say
-from app.services.master_prompts import active_prompt, chat_rules
-from app.services.seen_jobs import find_same_ad, seen_for_prompt, slug, without_tracking
+from app.services.master_prompts import active_prompt, chat_rules, search_rules
+from app.services.seen_jobs import find_same_ad, seen_for_prompt, slug, title_key, without_tracking
 from sqlalchemy import select
 
 
@@ -148,8 +148,8 @@ def _store_found(db: Session, found: list[dict], *, source: str, provider: str |
             job = Job(
                 company_id=company.id, title=item["title"], location=item["location"], description=item["job_summary"],
                 employment_percent=item["employment_percent"], work_model=item["work_model"], original_url=url,
-                source_name=f"{source} · {item['host']}"[:200], verification_status="Teilweise verifiziert" if item.get("read") else "Unverifiziert",
-                ai_fit_score=item["score"], ai_fit_rationale=item["reason"], ai_fit_provider=provider,
+                source_name=f"{'Firmenseite' if item.get('direct') else source} · {item['host']}"[:200], verification_status="Teilweise verifiziert" if item.get("read") else "Unverifiziert",
+                ai_fit_score=item["score"], ai_fit_details={"circles": item["circles"]} if item.get("circles") else None, ai_fit_rationale=item["reason"], ai_fit_provider=provider,
                 ai_fit_model=model, ai_fit_evaluated_at=now if item["score"] else None,
             )
             db.add(job)
@@ -161,6 +161,28 @@ def _store_found(db: Session, found: list[dict], *, source: str, provider: str |
     return ids, known
 
 
+def _only_new(db: Session, found: list[dict], direct: list[dict]) -> tuple[list[dict], int]:
+    """Bereits gezeigte und doppelte Stellen vor dem Lesen aussortieren: Sie nochmals zu beurteilen kostet nur Tokens."""
+    fresh: list[dict] = []
+    repeated, seen, own = set(), set(), 0
+    for item in found + direct:
+        name = normalize_company_name(item["company"])
+        key = (name, title_key(item["title"]), (item["location"] or "").casefold())
+        if key in seen or any(row["url"] == item["url"] and row["title"] == item["title"] for row in fresh):
+            continue
+        seen.add(key)
+        company_id = db.scalar(select(Company.id).where(Company.normalized_name == name))
+        shown = find_same_ad(db, url=normalize_url(without_tracking(item["url"])), title=item["title"], company_id=company_id, location=item["location"])
+        if shown:
+            # Auf Firmenseiten steht dasselbe jedes Mal; gezählt wird nur, was die Websuche wieder bringt.
+            if not item.get("direct"):
+                repeated.add(shown.id)
+        elif not item.get("direct") or own < search_memory.HITS_PER_SEARCH:
+            own += bool(item.get("direct"))
+            fresh.append(item)
+    return fresh, len(repeated)
+
+
 def _job_lines(db: Session, ids: list[str]) -> list[str]:
     lines = []
     for job in (db.get(Job, job_id) for job_id in ids):
@@ -168,7 +190,7 @@ def _job_lines(db: Session, ids: list[str]) -> list[str]:
     return lines
 
 
-def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: str, memory: dict, searched: list[str], still_open: list[str], gone: int = 0) -> str:
+def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: str, memory: dict, searched: list[str], still_open: list[str], gone: int = 0, discovered: list[str] | None = None) -> str:
     """Kurze Trefferliste für den Chat, damit Rückfragen sich darauf beziehen können."""
     lines = [say("Neu gefunden:", "Newly found:") if ids else say("Keine neuen Stellen gefunden.", "No new jobs found.")] + _job_lines(db, ids)
     if hidden:
@@ -183,14 +205,17 @@ def _search_summary(db: Session, ids: list[str], known: int, hidden: int, note: 
         lines.append(say(f"Wunschfirmen gesucht: {', '.join(searched)}.", f"Favourite companies searched: {', '.join(searched)}."))
     lines.append(say(f"Schwerpunkt: {focus}. Nächste Suche: {following}.",
                      f"Focus: {search_memory.english(focus)}. Next search: {search_memory.english(following)}."))
+    if discovered:
+        lines.append(say(f"Neue Firmen entdeckt: {', '.join(discovered)}. Unter «Deine Suchregeln» machst du sie mit einem Klick zu Wunschfirmen. Auch eine Spontanbewerbung kann sich lohnen.",
+                         f"New companies discovered: {', '.join(discovered)}. Under “Your search rules” one click makes them favourite companies. An unsolicited application can be worthwhile too."))
     later = search_memory.FOCI[memory["turn"] + 1:]
     missing = still_open + [say(name, search_memory.english(name)) for name in later]
     if missing:
         lines.append(say(f"Noch nicht durchsucht: {', '.join(missing)}. Such nochmals, dann geht es dort weiter.",
                          f"Not covered yet: {', '.join(missing)}. Search again to continue there."))
     if memory["turn"] == 0:
-        lines.append(say("LinkedIn zeigt vieles nur mit Anmeldung. Richte dir dort zusätzlich einen Job-Alarm ein.",
-                         "LinkedIn shows many ads only after signing in. Set up a job alert there as well."))
+        lines.append(say("LinkedIn und Xing zeigen vieles nur mit Anmeldung. Richte dir dort zusätzlich einen Job-Alarm ein.",
+                         "LinkedIn and Xing show many ads only after signing in. Set up job alerts there as well."))
     return "\n".join(lines + ([note] if note else []))
 
 
@@ -257,9 +282,14 @@ class WishCompanies(BaseModel):
     companies: list[WishCompany] = Field(max_length=search_memory.MAX_WISHES)
 
 
+def _wish_answer(profile: CareerProfile | None) -> dict:
+    companies = search_memory.wishes(profile)
+    return {"companies": companies, "suggestions": search_memory.suggestions(search_memory.load(profile), companies)}
+
+
 @router.get("/wish-companies")
 def get_wish_companies(db: Session = Depends(get_db)):
-    return {"companies": search_memory.wishes(_profile(db))}
+    return _wish_answer(_profile(db))
 
 
 @router.put("/wish-companies")
@@ -275,7 +305,7 @@ def save_wish_companies(data: WishCompanies, db: Session = Depends(get_db)):
         entry["career_url"] = row.career_url or entry["career_url"]
     profile.preferences = {**(profile.preferences or {}), "wish_companies": list(unique.values())}
     db.commit()
-    return {"companies": search_memory.wishes(profile)}
+    return _wish_answer(profile)
 
 
 class JobSearchInput(BaseModel):
@@ -304,7 +334,7 @@ async def _read_and_review(db: Session, data: JobSearchInput, found: list[dict],
     if not readable:
         return [job for job, _ in kept], gone
     progress.step("review", str(len(readable)))
-    payload = _sanitize({"suchauftrag": data.query, "grundlage": BASIS[data.basis], **profile_part,
+    payload = _sanitize({"suchauftrag": data.query, "heute": date.today().isoformat(), "grundlage": BASIS[data.basis], **profile_part,
                          "inserate": [{"nr": number, "titel": job["title"], "firma": job["company"], "text": text}
                                       for number, (job, text) in enumerate(readable, 1)]}, private_values(db))
     try:
@@ -349,13 +379,13 @@ async def _search_jobs(data: JobSearchInput, db: Session) -> dict:
     # Ohne Profil geht auch nichts mit, was daraus entstanden ist: keine Wunschfirmen, gezeigten Stellen und bekannten Arbeitgeber.
     companies = search_memory.wishes(_profile(db)) if with_profile else []
     searched, still_open = search_memory.wish_turn(memory, companies)
-    known_part = {**search_memory.for_prompt(memory, searched), "bereits_gezeigt": seen_for_prompt(db)} if with_profile else {"fokus": search_memory.focus(memory)}
-    payload = _sanitize({"suchauftrag": data.query, "grundlage": BASIS[data.basis], **known_part, **profile_part,
+    known_part = {**search_memory.for_prompt(memory, searched), "bereits_gezeigt": seen_for_prompt(db)} if with_profile else search_memory.for_prompt({**memory, "rankings": [], "employers": []})
+    payload = _sanitize({"suchauftrag": data.query, "heute": date.today().isoformat(), "grundlage": BASIS[data.basis], **known_part, **profile_part,
                          "bereich": {"score": f"{bounds['score_min']} bis {bounds['score_max']} von 10",
                                      "vorbild_bewertungen": f"{bounds['rating_min']} bis {bounds['rating_max']} von 5"},
-                         "master_prompt": active_prompt(db, "search")}, private_values(db))
+                         "master_prompt": search_rules(active_prompt(db, "search"))}, private_values(db))
     try:
-        system, user, full_prompt, _ = prepare_ai_prompt("job_evaluation", SEARCH_PROMPT + master_instructions(db, with_roles=False), payload)
+        system, user, full_prompt, _ = prepare_ai_prompt("job_evaluation", SEARCH_PROMPT + master_instructions(db, with_roles=False, for_chat=True), payload)
         started = perf_counter()
         connector = codex if data.provider == "codex" else claude_code
         response = await connector.complete(system, user, data.model, tools=("WebSearch",), timeout=540 if searched else 420)
@@ -369,7 +399,9 @@ async def _search_jobs(data: JobSearchInput, db: Session) -> dict:
     profile = _profile(db)
     memory = search_memory.update(memory, raw) if with_profile else memory
     # Ohne Profil bleibt der Stand der Wunschfirmen, wie er ist.
-    memory = search_memory.after_search(memory, searched, still_open) if with_profile else {**memory, "turn": memory["turn"] + 1}
+    run = progress.current.get()
+    searched, missed = search_memory.really_searched(searched, [step["detail"] for step in run.steps if step["kind"] == "search"] if run else [])
+    memory = search_memory.after_search(memory, searched, missed, still_open) if with_profile else {**memory, "turn": memory["turn"] + 1}
     terms = related_terms(raw) if with_profile else []
     if profile is not None:
         preferences = {**(profile.preferences or {}), "search_memory": memory}
@@ -377,22 +409,29 @@ async def _search_jobs(data: JobSearchInput, db: Session) -> dict:
             preferences["related_terms"] = terms
         profile.preferences = preferences
     db.commit()  # Verbrauch und Gedächtnis bleiben, auch wenn das Lesen der Inserate abgebrochen wird.
+    shown = search_terms(profile)
+    # Karriereseiten zuerst lesen: Die passenden Stellen gehen in dieselbe Prüfung wie die Treffer der Websuche.
+    direct = await asyncio.to_thread(search_memory.employer_jobs, db, memory, shown["terms"], shown["location"], companies) if with_profile else []
+    found, repeated = _only_new(db, found, direct)
     try:
         found, gone = await _read_and_review(db, data, found, profile_part)
     except progress.Cancelled as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from None
-    inside = [item for item in found if bounds["score_min"] <= item["score"] <= bounds["score_max"]]
-    outside = [item for item in found if item not in inside]
+    # Nur ein Themenwort im Titel genügt nicht: Solche Stellen bleiben erst nach einer brauchbaren Einschätzung.
+    found = [item for item in found if item.get("sure", True) or (item["score"] or 0) >= 5]
+    unscored = [item for item in found if item["score"] is None]
+    inside = [item for item in found if item["score"] is not None and bounds["score_min"] <= item["score"] <= bounds["score_max"]]
+    outside = [item for item in found if item not in inside and item not in unscored]
     ids, known = _store_found(db, inside, source="ChatGPT-Websuche" if data.provider == "codex" else "Claude-Websuche",
                               provider=data.provider, model=data.model)
     # Auch Treffer ausserhalb des Bereichs speichern, damit sie nicht nochmals gesucht werden.
     hidden_ids, hidden_known = _store_found(db, outside, source="Websuche", provider=data.provider, model=data.model)
-    shown = search_terms(profile)
-    direct = await asyncio.to_thread(search_memory.employer_jobs, db, memory, shown["terms"], shown["location"], companies) if with_profile else []
-    direct_ids, direct_known = _store_found(db, direct, source="Firmenseite", provider=None, model=None)
+    direct_ids, direct_known = _store_found(db, unscored, source="Firmenseite", provider=None, model=None)
     ids += direct_ids
-    known = len(known) + len(hidden_known) + len(direct_known)
-    summary = _search_summary(db, ids, known, len(hidden_ids), note, before, searched, still_open, gone)
+    known = repeated + len(known) + len(hidden_known) + len(direct_known)
+    familiar = {row["name"].casefold() for row in before["employers"] + companies} | {item["company"].casefold() for item in found}
+    discovered = [row["name"] for row in memory["employers"] if row["name"].casefold() not in familiar][:5]
+    summary = _search_summary(db, ids, known, len(hidden_ids), note, before, searched, missed + still_open, gone, discovered)
     if conversation is not None:
         _remember(conversation, f"Stellensuche: {data.query}", summary, data.provider, data.model, ids=ids, hidden=hidden_ids)
         db.commit()

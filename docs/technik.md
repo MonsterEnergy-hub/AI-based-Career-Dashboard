@@ -30,7 +30,7 @@ CareerOS ist eine **Local-First-Desktop-Anwendung mit internetabhängigen Funkti
 - Dashboard auf Deutsch und Englisch, ein einziges Karriereprofil mit lokaler Speicherung und Profilversionierung; der Ikigai-Fragebogen zeigt und ändert dieselben Angaben
 - Suchpräferenzen für Zielrollen, Branchen, Ausschlüsse, Region, Pensum, Arbeitsmodell und Suchsprachen
 - Suchprompt-Generator für allgemeine Websuche, LinkedIn, Indeed, jobs.ch, JobScout24 und Unternehmens-Karriereseiten
-- Kompaktes Gedächtnis für Rankings und Arbeitgeber, drei wechselnde Suchschwerpunkte, direkter Abruf unterstützter Karriereseiten (höchstens 4 Seiten und 5 Stellen je Suche)
+- Kompaktes Gedächtnis für Rankings und Arbeitgeber, vier wechselnde Suchschwerpunkte, direkter Abruf von Karriereseiten (höchstens 8 Seiten und 6 neue Stellen je Suche)
 - Die 8 Gewichte unter **Zahnrad → Deine Suchregeln** sortieren «Deine Stellen» und fliessen in die Einschätzung der KI ein; der Score der Dashboard-Suche wird nicht daraus berechnet
 - Unternehmen manuell erfassen und Dubletten anhand normalisiertem Namen vermeiden
 - Öffentliche Stellen-Feeds von Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, Personio und Teamtailor abrufen; Stellen werden dedupliziert und Unternehmen zugeordnet

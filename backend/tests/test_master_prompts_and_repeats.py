@@ -49,7 +49,7 @@ def test_two_jobs_on_one_overview_page_are_both_kept(monkeypatch):
 
 def test_saved_search_prompt_is_really_used(monkeypatch):
     profile()
-    assert "Karriereseiten" in search(monkeypatch, HIT)[1]
+    assert "Originalinserat" in search(monkeypatch, HIT)[1]
     assert client.post("/api/search-prompts", json={"platform": "search", "prompt_text": "Nur Stellen bei Museen suchen, von Erika Muster."}).status_code == 201
     sent = search(monkeypatch, HIT)[1]
     assert "Nur Stellen bei Museen" in sent and "Erika" not in sent

@@ -38,7 +38,7 @@ CareerOS nimmt dir davon ab, was sich abnehmen lässt. So bleibt dir mehr Kraft 
 
 <table>
 <tr>
-<td width="36%" valign="middle"><h3>Du weisst, warum eine Stelle passt</h3>Jeder Treffer bekommt einen Score von 1 bis 10 und eine Begründung in klaren Worten. Deine Wunschfirmen prüft die Suche einzeln.<br><br>Das letzte Wort hast du: Deine eigene Bewertung fliesst in die nächste Suche ein.</td>
+<td width="36%" valign="middle"><h3>Du weisst, warum eine Stelle passt</h3>Jeder Treffer bekommt einen Score von 1 bis 10 und eine Begründung in klaren Worten. Du siehst auch, welche deiner vier Ikigai-Kreise sie trifft. Deine Wunschfirmen prüft die Suche einzeln.<br><br>Das letzte Wort hast du: Deine eigene Bewertung fliesst in die nächste Suche ein.</td>
 <td width="64%"><img src="docs/stelle.png" alt="Stellenkarte mit Score 9 von 10, Begründung und eigener Bewertung, Beispieldaten"></td>
 </tr>
 <tr>

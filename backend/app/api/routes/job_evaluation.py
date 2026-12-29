@@ -217,7 +217,8 @@ async def evaluate_job(job_id: str, payload: EvaluationRunInput, db: Session = D
     record_usage(db, "job_evaluation", payload.provider, payload.model, result.get("_usage"))
     job.ai_fit_score = result["score"]
     job.ai_fit_rationale = result["rationale"]
-    job.ai_fit_details = {key: result[key] for key in ("company_fit_score", "job_fit_score", "ikigai_fit_score", "search_criterion_scores", "company_fit_rationale", "job_fit_rationale", "ikigai_fit_rationale", "strengths", "gaps", "risks", "evidence", "unknowns", "recommendation", "confidence")}
+    circles = (job.ai_fit_details or {}).get("circles")
+    job.ai_fit_details = {**({"circles": circles} if circles else {}), **{key: result[key] for key in ("company_fit_score", "job_fit_score", "ikigai_fit_score", "search_criterion_scores", "company_fit_rationale", "job_fit_rationale", "ikigai_fit_rationale", "strengths", "gaps", "risks", "evidence", "unknowns", "recommendation", "confidence")}}
     job.ai_fit_provider = payload.provider
     job.ai_fit_model = payload.model
     job.ai_fit_evaluated_at = datetime.now(timezone.utc)

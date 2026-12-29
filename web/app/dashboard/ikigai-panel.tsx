@@ -19,6 +19,7 @@ type Key = typeof FIELDS[number]["key"];
 
 const BOARDS = [
   { name: "LinkedIn", url: (q: string, l: string) => `https://www.linkedin.com/jobs/search/?keywords=${q}&location=${l}` },
+  { name: "Xing", url: (q: string, l: string) => `https://www.xing.com/jobs/search?keywords=${q}&location=${l}` },
   { name: "Indeed", url: (q: string, l: string) => `https://ch.indeed.com/jobs?q=${q}&l=${l}` },
   { name: "jobs.ch", url: (q: string, l: string) => `https://www.jobs.ch/de/stellenangebote/?term=${q}&location=${l}` },
 ];

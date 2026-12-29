@@ -12,6 +12,7 @@ from app.models.job import Job
 from app.models.master_knowledge import MasterKnowledgeItem
 from app.models.profile import CareerProfile
 from app.services.job_evaluation import payload_digest
+from app.services.ikigai_fit import RULE as CIRCLES_RULE, capped, circles
 from app.services.language import say
 from app.services.master_knowledge import DEFAULT_COMMITTEE, DEFAULT_RULES, _sanitize, build_master_context, ensure_defaults
 from app.services.profile_import import text_of, last_year
@@ -48,7 +49,7 @@ def about_jobs(messages: list[dict]) -> bool:
 
 def master_instructions(db: Session, *, with_roles: bool = True, for_chat: bool = False) -> str:
     """Aktive Regeln und Rollen aus den Einstellungen; enthält keine Profildaten.
-    Im Chat fallen wirkungslose Vorgaben und Rollen weg, ausser der Nutzer hat sie selbst geändert."""
+    Im Chat und in der Suche fallen wirkungslose Vorgaben und Rollen weg, ausser der Nutzer hat sie selbst geändert."""
     ensure_defaults(db)
     context = build_master_context(db, query="", knowledge_budget_chars=0)
     rules = "\n".join(f"- {rule['title']}: {CHAT_WORDING.get(rule['instructions'], rule['instructions']) if for_chat else rule['instructions']}" for rule in context["rules"]
@@ -121,7 +122,7 @@ def search_context(context: dict) -> dict:
         "kompetenzen": context["kompetenzen"][:12],
         "praeferenzen": context["praeferenzen"],
         **{key: context[key] for key in ("interessen", "werte") if context.get(key)},
-        "ikigai": {key: value[:180] for key, value in views.items() if isinstance(value, str)} or _answers(ikigai),
+        "ikigai": {key: value[:320] for key, value in views.items() if isinstance(value, str)} or _answers(ikigai),
         "richtungen": [{"titel": row.get("title"), "rollen": row.get("role_examples")} for row in directions[:4] if isinstance(row, dict)],
         "bewertete_stellen": context["bewertete_stellen"],
     }
@@ -231,14 +232,18 @@ SEARCH_PROMPT = (
     "Andere Stellen derselben Firma, gleiche Titel bei anderen Firmen und gleiche Titel an anderen Orten sind erwünscht. "
     f"Gib ausschliesslich JSON zurück: {{\"jobs\": [höchstens {MAX_FOUND_JOBS} Objekte mit title, company, "
     "company_summary (1-2 Sätze), location, job_summary (2-3 Sätze), employment_percent, work_model, url, "
-    "score (Ganzzahl 1-10), reason (1-2 Sätze)], \"note\": \"kurzer Hinweis zu Lücken\", "
+    f"score (Ganzzahl 1-10), {CIRCLES_RULE}, reason (1-2 Sätze: was passt, was fehlt)], \"note\": \"kurzer Hinweis zu Lücken\", "
     f"\"related_terms\": [höchstens {RELATED_TERMS} verwandte Jobtitel als Suchbegriffe], "
     "\"rankings\": [genutzte Rankings mit Jahr], "
-    "\"employers\": [höchstens 8 passende Arbeitgeber als {name, career_url}]}. "
+    "\"employers\": [höchstens 8 passende Arbeitgeber als {name, career_url}, auch ohne offene Stelle, davon mindestens ein Drittel klein oder wenig bekannt; dazu jede wunschfirma, deren Karriereseite du findest]}. "
     "Stehen wunschfirmen da, such zuerst jede einzeln mit Name, Region und «Jobs», ohne Jobtitel, und prüf alle offenen Stellen auf Passung. "
+    "Such pro Anfrage nur eine Richtung mit wenigen Begriffen aus Aufgaben, Stärken und Wirkung, verteil die richtungen auf die Suchen, in den Sprachen der Region und auf Englisch, und wiederhol keine Anfrage. "
     "Such auch mit breiten Titeln wie Coordinator, Specialist, Account Manager, Projektleitung oder Business Development, soweit sie zu den Aufgaben passen. "
-    "Verwende die 6 Suchen nur für den Schwerpunkt in fokus, auch wenn der master_prompt weitere Quellen nennt; "
+    "Verwende die 6 Suchen nur für den Schwerpunkt in fokus und geh nach vorgehen vor, auch wenn der master_prompt weitere Quellen nennt; "
     "diese kommen in den nächsten Suchen dran und sind keine Lücke. Nennt der suchauftrag selbst eine Quelle, geht er vor. "
+    "Die letzte der 6 Suchen ist eine Gegenprobe ohne Jobtitel und ohne Domainfilter, nur mit Aufgabe und Region, damit Stellen mit unerwarteten Titeln auftauchen. "
+    "Trefferlisten sind keine Inserate, nenne aber passende Firmen daraus unter employers. "
+    "Lass weg, was nach heute klar vorbei ist: abgelaufene Frist, vergangener Start oder über 6 Monate alt ohne Hinweis, dass die Stelle noch offen ist. "
     "bereich nennt, welche Scores ich sehen will und welche meiner Bewertungen als Vorbild dienen. Schreibe Schweizer Hochdeutsch."
 )
 
@@ -301,8 +306,9 @@ def parse_found_jobs(raw: str) -> tuple[list[dict], str]:
         host = web_host(url)
         if not (title and company and host) or isinstance(score, bool) or not isinstance(score, int) or not 1 <= score <= 10:
             continue
+        found = circles(row)
         jobs.append({
-            "title": title, "company": company, "url": url, "host": host, "score": score,
+            "title": title, "company": company, "url": url, "host": host, "score": capped(score, found), "circles": found,
             "company_summary": _text(row.get("company_summary"), 600), "job_summary": _text(row.get("job_summary"), 1200),
             "location": _text(row.get("location"), 250), "employment_percent": _text(row.get("employment_percent"), 80),
             "work_model": _text(row.get("work_model"), 80), "reason": _text(row.get("reason"), 800),

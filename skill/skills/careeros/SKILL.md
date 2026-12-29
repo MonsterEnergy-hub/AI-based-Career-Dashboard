@@ -31,7 +31,7 @@ Folge [kompass.md](kompass.md).
 
 ## Danach
 
-- **Stellen:** Folge den Suchregeln im Kompass, ohne Kompass [suche.md](suche.md).
+- **Stellen:** Folge immer [suche.md](suche.md). Persönliche Suchregeln im Kompass gehen vor, ein dort kopiertes älteres Suchverfahren nicht.
 - **Weiterbildungen:** [weiterbildung.md](weiterbildung.md)
 - **Lebenslauf:** [lebenslauf.md](lebenslauf.md)
 

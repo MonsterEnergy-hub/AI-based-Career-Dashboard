@@ -101,7 +101,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - `web/app/ai-connect.tsx` ist die gemeinsame Auswahl für Willkommensfenster und Fragebogen-Ende. Ob das Fenster schon erschienen ist, merkt sich nur der Browser.
 
 ## Ein Schwerpunkt pro Stellensuche (28.12.2026)
-- Höchstens 6 Websuchen reichen nicht für Rankings, zehn Bewerbersysteme und vier Jobplattformen zugleich. Jede Suche bearbeitet deshalb nur `fokus`; die drei Schwerpunkte wechseln sich ab. Nennt der Suchauftrag selbst eine Quelle, geht er vor.
+- Höchstens 6 Websuchen reichen nicht für Rankings, zehn Bewerbersysteme und vier Jobplattformen zugleich. Jede Suche bearbeitet deshalb nur `fokus`; die vier Schwerpunkte wechseln sich ab. Nennt der Suchauftrag selbst eine Quelle, geht er vor.
 - Die Regel steht fest im Systemprompt und gilt so auch für selbst gespeicherte Master-Prompts. Bekannte Rankings und Arbeitgeber gehen nur mit, wenn der Schwerpunkt sie braucht.
 
 ## Wunschfirmen und Lücken (29.12.2026)
@@ -109,6 +109,14 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Vorgaben zu Wunschfirmen und breiten Jobtiteln stehen fest im Systemprompt und gelten auch für selbst gespeicherte Master-Prompts. «Noch nicht durchsucht» berechnet CareerOS selbst, nicht die KI.
 - `SEARCH_STATE_KEYS` (Suchstand, Bereich, verwandte Titel, Wunschfirmen) bleiben beim Speichern des Profils erhalten und gehen nicht in den allgemeinen KI-Kontext.
 - Jobplattformen sind neu der erste Schwerpunkt.
+
+## Ikigai-Kreise, Suchwege und Karriereseiten (29.12.2026)
+- `ikigai_fit.py`: Beide KI-Schritte liefern `kreise`; CareerOS prüft die Werte und begrenzt den Score bei einem Nein auf 6. Gespeichert unter `ai_fit_details["circles"]`.
+- `search_memory.HOW` beschreibt je Schwerpunkt den Suchweg. Nur der aktuelle geht als `vorgehen` mit; die unveränderte Vorlage geht dafür ohne ihre Schwerpunktliste. Probesuchen zeigten: Domainfilter je Plattform finden mehr, kleine Firmen erscheinen erst ohne die grossen Portale, xing.com lehnt die Websuche ab.
+- Erledigt ist eine Wunschfirma nur, wenn ihr Name im Protokoll der echten Suchanfragen steht. Übergangene kommen einmal nochmals dran, danach geht die Runde weiter.
+- `career_pages.py` liest Karriereseiten ohne KI, auch ohne bekanntes Bewerbersystem. Titel mit ganzem Suchbegriff bleiben auch ohne Score, blosse Themenwörter nur ab Score 5. Bereits gezeigte Stellen werden vor dem Lesen aussortiert.
+- Die Suche erhält dieselben gekürzten Regeln wie der Chat: «Master-Wissen verbindlich» widersprach der Suche ohne Lebenslauf.
+- Im Skill steht das Suchverfahren nur noch in `suche.md`. Der Kompass enthält nur persönliche Regeln, damit alte Kopien neue Verfahren nicht überstimmen.
 
 ## Weiterbildungen (28.12.2026)
 - Eigene Tabelle `trainings`, getrennt von Stellen und Life Ticker. Dienst `app/services/trainings.py`, Route `/api/trainings`.

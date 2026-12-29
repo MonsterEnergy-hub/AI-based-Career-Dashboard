@@ -15,9 +15,10 @@ DEFAULT_PROMPTS = {
 
 1. Zeig mir kein Inserat nochmals, das ich schon bekommen habe, auch nicht von einem anderen Portal. Andere Stellen derselben Firma und gleiche Titel anderswo sind neu.
 2. Bearbeite pro Suche nur den Schwerpunkt, den fokus nennt. Die anderen kommen in den nächsten Suchen dran.
-   - Rankings und neue Arbeitgeber: Suche zu meiner Branche oder meinem Interesse offizielle, öffentliche Rankings oder Verzeichnisse (Behörden, Verbände, anerkannte Arbeitgeberrankings), die noch nicht unter bekannte_rankings stehen. Prüfe die eigenen Karriereseiten der passenden Firmen daraus. Nenne im Hinweis das Ranking mit Jahr. Findest du keines, sag es und erfinde keines.
-   - Karriereseiten und Bewerbersysteme: Prüfe zuerst passende Firmen aus bekannte_arbeitgeber. Suche danach auf Workday (myworkdayjobs.com), SuccessFactors, SmartRecruiters, Greenhouse, Lever, Ashby, Personio, Recruitee, Teamtailor und Workable.
-   - Jobplattformen: Suche auf LinkedIn, Indeed, jobs.ch und JobScout24.
+   - Jobplattformen: LinkedIn, Indeed und die grossen Portale meines Landes.
+   - Fachportale und Verbände: dort, wo meine Branche ausschreibt.
+   - Karriereseiten und Bewerbersysteme: passende Firmen direkt, dazu Workday, SuccessFactors, SmartRecruiters, Greenhouse, Lever, Ashby, Personio, Recruitee, Teamtailor und Workable.
+   - Weniger bekannte und neue Arbeitgeber: aus Verzeichnissen, Branchenpreisen und Rankings. Erfinde keine Quelle.
 3. Leite die Suchbegriffe aus meinem Ikigai ab, also aus Aufgaben, Stärken und Wirkung, nicht nur aus Titeln. Nutze auch verwandte Jobtitel, Synonyme, englische Varianten und angrenzende Branchen.
 4. Bevorzuge das Originalinserat beim Arbeitgeber.
 5. Gewichte Ikigai, Kompetenzen, Region und Pensum. Meine Bewertungen von 1 bis 5 zeigen, was mir gefällt; eine tiefe Note schliesst weder die Firma noch den Jobtitel aus.
@@ -53,9 +54,10 @@ ENGLISH_PROMPTS = {
 
 1. Do not show me any ad I have already received, not even from a different portal. Other jobs at the same company and the same title elsewhere are new.
 2. In each search, only work on the focus named in fokus. The others follow in the next searches.
-   - Rankings and new employers: For my industry or interests, look for official, public rankings or directories (authorities, associations, recognised employer rankings) that are not yet listed under bekannte_rankings. Check the careers pages of the suitable companies in them. Name the ranking and its year in the note. If you find none, say so and do not invent one.
-   - Careers pages and applicant systems: First check suitable companies from bekannte_arbeitgeber. Then search Workday (myworkdayjobs.com), SuccessFactors, SmartRecruiters, Greenhouse, Lever, Ashby, Personio, Recruitee, Teamtailor and Workable.
-   - Job platforms: Search LinkedIn, Indeed, jobs.ch and JobScout24.
+   - Job platforms: LinkedIn, Indeed and the large portals in my country.
+   - Specialist portals and associations: wherever my industry advertises.
+   - Careers pages and applicant systems: suitable companies directly, plus Workday, SuccessFactors, SmartRecruiters, Greenhouse, Lever, Ashby, Personio, Recruitee, Teamtailor and Workable.
+   - Lesser-known and new employers: from directories, industry awards and rankings. Do not invent a source.
 3. Derive the search terms from my Ikigai, that is from tasks, strengths and impact, not only from titles. Also use related job titles, synonyms, German and English variants and neighbouring industries.
 4. Prefer the original ad on the employer's site.
 5. Weigh Ikigai, competencies, region and working hours. My ratings from 1 to 5 show what I like; a low rating rules out neither the company nor the job title.
@@ -100,6 +102,11 @@ def chat_rules(prompt: str) -> str:
         if not skipping:
             kept.append(line)
     return "\n".join(kept).strip()
+
+
+def search_rules(prompt: str) -> str:
+    """Die unveränderte Vorlage geht ohne die Liste der Schwerpunkte mit: vorgehen beschreibt den aktuellen genauer. Eigene Fassungen bleiben ganz."""
+    return chat_rules(prompt) if prompt in (DEFAULT_PROMPTS["search"], ENGLISH_PROMPTS["search"]) else prompt
 
 
 def active_prompt(db: Session, kind: str) -> str:

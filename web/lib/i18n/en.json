@@ -1621,5 +1621,17 @@
  "Link zur Karriereseite (freiwillig)": "Link to the careers page (optional)",
  "Hinzufügen": "Add",
  "Bitte gib den Namen der Firma ein.": "Please enter the name of the company.",
- "Der Link zur Karriereseite muss mit https:// beginnen.": "The link to the careers page must start with https://."
+ "Der Link zur Karriereseite muss mit https:// beginnen.": "The link to the careers page must start with https://.",
+ "Xing": "Xing",
+ "Ikigai-Kreise": "Ikigai circles",
+ "In deinen Suchen entdeckt": "Discovered in your searches",
+ "Klick eine Firma an, um sie zu übernehmen.": "Click a company to add it.",
+ "«{0}» übernehmen": "Add “{0}”",
+ "Begeistert": "Love",
+ "Welt": "World",
+ "Bezahlt": "Paid",
+ "ja": "yes",
+ "teils": "partly",
+ "nein": "no",
+ "unklar": "unclear"
 }

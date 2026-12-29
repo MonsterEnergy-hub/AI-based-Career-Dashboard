@@ -1,12 +1,13 @@
 """Was die Suche schon weiss: genutzte Rankings, passende Arbeitgeber und der nächste Schwerpunkt.
 
 Gespeichert unter preferences["search_memory"]; der Eintrag ändert die freigegebene Kurzfassung nicht.
-Karriereseiten auf angebundenen Bewerbersystemen liest CareerOS direkt, ohne KI und ohne Tokens.
+Karriereseiten liest CareerOS direkt, ohne KI und ohne Tokens.
 """
 from __future__ import annotations
 
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
 from sqlalchemy import select
@@ -14,20 +15,37 @@ from sqlalchemy.orm import Session
 
 from app.models.company import Company
 from app.models.profile import CareerProfile
-from app.services.ats_sources import fetch_public_jobs, identify_source
+from app.services import career_pages, progress
 from app.services.seen_jobs import title_key
 
 # Jobplattformen zuerst: Dort stehen die meisten Stellen, auch die mit unerwarteten Titeln.
 FOCI = (
     "Jobplattformen wie LinkedIn, Indeed und jobs.ch",
+    "Fachportale und Verbände der Branche",
     "Karriereseiten und Bewerbersysteme wie Workday",
-    "Rankings und neue Arbeitgeber",
+    "Weniger bekannte und neue Arbeitgeber",
 )
-_ENGLISH = ("job platforms such as LinkedIn, Indeed and jobs.ch", "careers pages and applicant systems such as Workday", "rankings and new employers")
-MAX_EMPLOYERS = 24
+_ENGLISH = ("job platforms such as LinkedIn, Indeed and jobs.ch", "specialist portals and industry associations",
+            "careers pages and applicant systems such as Workday", "lesser-known and new employers")
+# So geht jeder Schwerpunkt. Nur der aktuelle geht an die KI; das spart Tokens und gilt auch für eigene Master-Prompts.
+HOW = (
+    "Frag die Plattformen einzeln ab, mit Domainfilter der Websuche oder site:, zuerst linkedin.com, dann Indeed, dann die grossen Jobportale des Landes, "
+    "in der Schweiz jobs.ch, jobup.ch und jobscout24.ch. Filtere nie auf xing.com, das lehnt die Websuche ab.",
+    "Finde die Fachportale, Berufsverbände, Branchenmedien und Hochschul-Stellenbörsen, auf denen genau diese Berufe ausgeschrieben werden, und such dort. "
+    "Auch Trainee-Programme mit Frist zählen.",
+    "Prüf zuerst passende Firmen aus bekannte_arbeitgeber auf ihrer eigenen Karriereseite. Such danach mit Domainfilter: einmal myworkdayjobs.com, einmal zusammen "
+    "greenhouse.io, lever.co, ashbyhq.com, personio.de, personio.com, recruitee.com, teamtailor.com, workable.com, smartrecruiters.com und successfactors.eu.",
+    "Finde Arbeitgeber, die dasselbe tun wie die wunschfirmen und die richtungen, vor allem kleine und wenig bekannte: Preisträger, Verbandsmitglieder, Aussteller, "
+    "Agentur- und Firmenverzeichnisse, Rankings, die noch nicht unter bekannte_rankings stehen. Schliess dabei einmal die grossen Jobplattformen aus. "
+    "Prüf danach die Karriereseiten der passenden Firmen. Nenne in note Verzeichnis oder Ranking mit Jahr.",
+)
+# Sagen allein nichts über das Fachgebiet.
+_GENERIC = re.compile(r"(?:junior|senior|manag|leit|projekt|project|assist|spe[cz]ial|[ck]oordinat|prakti|trainee|intern|consult|berat|executive|officer|account|fach|mitarbeit|verantwort|support|director)")
+_LEGAL = {"ag", "gmbh", "sa", "sarl", "sàrl", "ltd", "inc", "se", "kg", "co", "group", "gruppe", "schweiz", "switzerland"}
+MAX_EMPLOYERS = 40
 MAX_RANKINGS = 8
-FEEDS_PER_SEARCH = 4
-HITS_PER_SEARCH = 5
+FEEDS_PER_SEARCH = 8
+HITS_PER_SEARCH = 6
 MAX_WISHES = 20
 WISHES_PER_SEARCH = 6
 
@@ -37,7 +55,7 @@ def load(profile: CareerProfile | None) -> dict:
     saved = saved if isinstance(saved, dict) else {}
     return {"turn": saved.get("turn") if isinstance(saved.get("turn"), int) else 0,
             "rankings": list(saved.get("rankings") or []), "employers": list(saved.get("employers") or []),
-            "wishes_done": list(saved.get("wishes_done") or [])}
+            "wishes_done": list(saved.get("wishes_done") or []), "wishes_missed": list(saved.get("wishes_missed") or [])}
 
 
 def wishes(profile: CareerProfile | None) -> list[dict]:
@@ -63,19 +81,40 @@ def english(name: str) -> str:
 
 def for_prompt(memory: dict, companies: list[str] | None = None) -> dict:
     """Nur mitgeben, was dem Schwerpunkt nützt; alles andere kostet Tokens ohne Wirkung."""
-    result: dict = {"fokus": focus(memory)}
+    result: dict = {"fokus": focus(memory), "vorgehen": HOW[memory["turn"] % len(FOCI)]}
     if companies:
         result["wunschfirmen"] = companies
-    if result["fokus"] == FOCI[2]:
+    if result["fokus"] == FOCI[3]:
         result["bekannte_rankings"] = memory["rankings"][:MAX_RANKINGS]
-    if result["fokus"] != FOCI[0]:
+    if result["fokus"] in FOCI[2:]:
         result["bekannte_arbeitgeber"] = [row["name"] for row in memory["employers"][:12]]
     return result
 
 
-def after_search(memory: dict, searched: list[str], still_open: list[str]) -> dict:
-    """Nächster Schwerpunkt. Bleibt keine Wunschfirma offen, beginnt die Runde neu."""
-    return {**memory, "turn": memory["turn"] + 1, "wishes_done": list(dict.fromkeys(memory["wishes_done"] + searched))[-2 * MAX_WISHES:] if still_open else []}
+def _was_searched(name: str, queries: list[str]) -> bool:
+    words = [word for word in re.findall(r"\w+", name.casefold()) if word not in _LEGAL] or re.findall(r"\w+", name.casefold())
+    return any(set(words) <= set(re.findall(r"\w+", query.casefold())) for query in queries)
+
+
+def really_searched(planned: list[str], queries: list[str]) -> tuple[list[str], list[str]]:
+    """Wunschfirmen, die in den echten Suchanfragen vorkommen, und die übergangenen. Ohne Protokoll gilt der Plan."""
+    done = [name for name in planned if not queries or _was_searched(name, queries)]
+    return done, [name for name in planned if name not in done]
+
+
+def after_search(memory: dict, searched: list[str], missed: list[str], still_open: list[str]) -> dict:
+    """Nächster Schwerpunkt. Übergangene Firmen kommen einmal nochmals dran, damit eine unauffindbare die Liste nicht blockiert."""
+    given_up = [name for name in missed if name in memory["wishes_missed"]]
+    done = list(dict.fromkeys(memory["wishes_done"] + searched + given_up))
+    missed = [name for name in missed if name not in given_up]
+    # Bleibt keine Wunschfirma offen, beginnt die Runde neu.
+    return {**memory, "turn": memory["turn"] + 1, "wishes_done": done[-2 * MAX_WISHES:] if still_open or missed else [], "wishes_missed": missed}
+
+
+def suggestions(memory: dict, companies: list[dict]) -> list[dict]:
+    """In Suchen entdeckte Firmen, die noch keine Wunschfirmen sind."""
+    known = {row["name"].casefold() for row in companies}
+    return [row for row in memory["employers"] if row["name"].casefold() not in known][:12]
 
 
 def update(memory: dict, raw: str) -> dict:
@@ -105,46 +144,55 @@ def update(memory: dict, raw: str) -> dict:
 
 
 def _feeds(db: Session, memory: dict, companies: list[dict]) -> list[tuple[str, str]]:
-    """Arbeitgeber mit angebundenem Bewerbersystem; pro Suche ein anderer Ausschnitt."""
+    """Karriereseiten von Wunschfirmen und bekannten Arbeitgebern; pro Suche ein anderer Ausschnitt."""
     rows = [(row["name"], row["career_url"]) for row in companies + memory["employers"] if row.get("career_url")]
     rows += [(c.name, c.career_url) for c in db.scalars(select(Company).where(Company.career_url.is_not(None))).all()]
-    usable: dict[str, str] = {}
+    unique: dict[str, str] = {}
     for name, url in rows:
-        try:
-            identify_source(url)
-        except ValueError:
-            continue
-        usable.setdefault(url, name)
-    feeds = [(name, url) for url, name in usable.items()]
+        if url.startswith("https://"):
+            unique.setdefault(url, name)
+    feeds = [(name, url) for url, name in unique.items()]
     if len(feeds) <= FEEDS_PER_SEARCH:
         return feeds
     start = (memory["turn"] * FEEDS_PER_SEARCH) % len(feeds)
     return (feeds + feeds)[start:start + FEEDS_PER_SEARCH]
 
 
-def _matches(title: str, terms: list[str]) -> bool:
-    words = title_key(title)
-    return any(key and re.search(rf"(?<!\w){re.escape(key)}", words) for key in map(title_key, terms))
+def _has(words: str, key: str) -> bool:
+    return bool(key) and bool(re.search(rf"(?<!\w){re.escape(key)}", words))
+
+
+def match(title: str, terms: list[str]) -> int:
+    """2: ein Suchbegriff steht im Titel. 1: nur ein Themenwort daraus, das muss die KI noch prüfen. 0: passt nicht."""
+    words, keys = title_key(title), [title_key(term) for term in terms]
+    if any(_has(words, key) for key in keys):
+        return 2
+    topics = {word for key in keys for word in key.split() if len(word) > 4 and not _GENERIC.match(word)}
+    return int(any(_has(words, topic) for topic in topics))
 
 
 def employer_jobs(db: Session, memory: dict, terms: list[str], region: str, companies: list[dict]) -> list[dict]:
     """Passende Stellen direkt von Karriereseiten: Titel passt zu einem Suchbegriff, Ort zur Region."""
-    hits: list[dict] = []
-    for company, career_url in _feeds(db, memory, companies):
+    feeds = _feeds(db, memory, companies)
+    for _, url in feeds:
+        progress.step("read", urlparse(url).hostname or "")
+
+    def read(feed: tuple[str, str]) -> list[dict]:
         try:
-            _, jobs, status = fetch_public_jobs(career_url)
+            return career_pages.open_jobs(feed[1], lambda title: match(title, terms) > 0)
         except Exception:  # Eine nicht erreichbare Seite darf die Suche nicht abbrechen.
-            continue
-        for job in jobs if status == 200 else []:
+            return []
+
+    with ThreadPoolExecutor(FEEDS_PER_SEARCH) as pool:
+        pages = list(pool.map(read, feeds))
+    hits: list[dict] = []
+    for (company, _), jobs in zip(feeds, pages):
+        for job in jobs:
             title, url, place = str(job.get("title") or ""), str(job.get("url") or ""), job.get("location")
-            if not url.startswith("https://") or not _matches(title, terms):
+            if not url.startswith("https://") or region and place and region.casefold() not in str(place).casefold():
                 continue
-            if region and place and region.casefold() not in str(place).casefold():
-                continue
-            hits.append({"title": title[:300], "company": company, "url": url, "host": urlparse(url).hostname,
+            hits.append({"title": title[:300], "company": company, "url": url, "host": urlparse(url).hostname, "direct": True, "sure": match(title, terms) == 2,
                          "location": str(place)[:250] if place else None, "score": None, "reason": None,
                          "company_summary": None, "job_summary": (job.get("description") or "")[:600] or None,
                          "employment_percent": job.get("employment_percent"), "work_model": job.get("work_model")})
-            if len(hits) >= HITS_PER_SEARCH:
-                return hits
-    return hits
+    return sorted(hits, key=lambda hit: not hit["sure"])
