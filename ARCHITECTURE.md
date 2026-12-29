@@ -118,7 +118,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Beide Formen liegen getrennt unter `ikigai.interview`: Langform wie bisher in `answers`/`completed`, Kurzform in `short`. `form` merkt sich die zuletzt genutzte. Gespeichert wird nur die offene Form.
 - Kurzantworten speichern den Fragetext mit, damit KI, Kopie und spätere Fragenänderungen den Bezug behalten. Eine abgeschlossene Form genügt für die Auswertung; vorhandene Antworten der anderen fliessen mit ein und stehen in der Vorschau.
 - Neue Antworten löschen die Auswertung nicht mehr, sondern markieren sie als `outdated`, bis eine neue sie ersetzt.
-- Themen und Quellen der Kurzform stehen im Anhang des README. Fragen aus geprüften Skalen werden nicht übernommen.
+- Themen und Quellen der Kurzform stehen in `docs/ikigai.md`. Fragen aus geprüften Skalen werden nicht übernommen.
 
 ## Deutsch und Englisch (28.12.2026)
 - Im Code stehen nur die deutschen Texte. Eine eigene JSX-Laufzeit (`web/lib/i18n`, eingetragen als `jsxImportSource`) ersetzt sie beim Anzeigen durch die englische Fassung aus `en.json`. Einträge mit `{0}` gelten für Texte mit eingesetzten Werten. So bleiben Komponenten, gespeicherte Werte, Statusnamen und Vergleiche unverändert, und es braucht keine zusätzliche Bibliothek.
@@ -184,3 +184,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - `/einstellungen/suche` («Deine Suchregeln») enthält Master-Prompt, Regeln, Gremium, Gewichtung und Quellen; `/suchprompts` leitet dorthin. Der Master-Prompt ist dieselbe Komponente wie im Dashboard (`prompt-panel.tsx`).
 - Eigene Regeln (`custom_…`) lassen sich löschen, mitgelieferte nur ändern oder ausschalten. Unverändert angezeigte Vorlagen werden im Original zurückgespeichert, auch auf Englisch.
 - Gewichte werden gesammelt gespeichert: eine Profilversion und eine erneute Freigabe statt einer pro Regler.
+
+## Aufteilung der Anleitung (29.12.2026)
+- Das README zeigt nur, was jemand zum Entscheiden und Starten braucht. Details liegen in `docs/funktionen.md`, `docs/anleitung.md`, `docs/ikigai.md` und `docs/technik.md`, jeweils mit englischer Fassung `*.en.md`.
+- Neue Funktionen kommen nach `docs/funktionen.md`; ins README nur, wenn sie den ersten Eindruck oder den Start ändern.
