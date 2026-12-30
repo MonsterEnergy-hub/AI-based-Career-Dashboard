@@ -3,14 +3,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/CareerOS-Windows.zip"><img src="docs/download-windows.en.png" width="290" alt="Download CareerOS as a program for Windows"></a>
-  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.skill"><img src="docs/download-skill.en.png" width="290" alt="Download CareerOS as a skill for Claude"></a>
-  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.plugin"><img src="docs/download-plugin.en.png" width="290" alt="Download CareerOS as a plugin for Claude"></a>
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/CareerOS-Windows.zip"><img src="docs/download-windows.en.png" width="585" alt="Download CareerOS as a program for Windows, the same for every AI"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros-chatgpt.zip"><img src="docs/download-skill-chatgpt.en.png" width="290" alt="Download CareerOS as a skill for ChatGPT"></a>
+  <strong>Claude</strong><br>
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.plugin"><img src="docs/download-plugin.en.png" width="290" alt="Download CareerOS as a plugin for Claude"></a>
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.skill"><img src="docs/download-skill.en.png" width="290" alt="Download CareerOS as a skill for Claude"></a>
+</p>
+
+<p align="center">
+  <strong>ChatGPT</strong><br>
   <a href="#with-chatgpt"><img src="docs/download-plugin-chatgpt.en.png" width="290" alt="Install CareerOS as a plugin for ChatGPT through Codex"></a>
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros-chatgpt.zip"><img src="docs/download-skill-chatgpt.en.png" width="290" alt="Download CareerOS as a skill for ChatGPT"></a>
 </p>
 
 <p align="center">
