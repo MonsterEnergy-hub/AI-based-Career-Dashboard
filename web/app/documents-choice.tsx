@@ -12,7 +12,7 @@ const OPTIONS = [
 ];
 
 /** Darf diese KI neue Unterlagen von selbst lesen? Ins Profil kommt in beiden Fällen nur, was der Nutzer prüft. */
-export default function DocumentsChoice({ provider, auto, disabled, onChange }: { provider: string; auto: boolean; disabled?: boolean; onChange: (auto: boolean) => void }) {
+export default function DocumentsChoice({ provider, auto, disabled, onChange }: { provider: string; auto: boolean | null; disabled?: boolean; onChange: (auto: boolean) => void }) {
   return <fieldset className="documents-choice" disabled={disabled}>
     <legend>Was darf die KI von deinen Unterlagen lesen?</legend>
     {OPTIONS.map((option) => <label key={String(option.auto)}>

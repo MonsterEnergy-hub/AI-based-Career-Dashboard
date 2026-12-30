@@ -9,7 +9,7 @@
  "Gemini braucht einen eigenen API-Schlüssel von Google. Je nach Google-Konto kann die Nutzung etwas kosten. Der Schlüssel bleibt im Schlüsselbund deines Computers.": "Gemini needs your own API key from Google. Depending on your Google account, using it may cost something. The key stays in your computer's keychain.",
  "Verbindung fehlgeschlagen.": "Connection failed.",
  "KI auswählen": "Choose an AI",
- "Dein Profil wird erst mitgesendet, wenn du es geprüft und freigegeben hast. Du kannst die Verbindung jederzeit in den Einstellungen trennen.": "Your profile is only sent once you have checked and approved it. You can disconnect at any time in the settings.",
+ "Deine Ikigai-Antworten und dein Profil gehen erst mit, wenn du sie geprüft und freigegeben hast. Du kannst die Verbindung jederzeit in den Einstellungen trennen.": "Your Ikigai answers and your profile are only sent once you have checked and approved them. You can disconnect at any time in the settings.",
  "API-Schlüssel": "API key",
  "bei Google erstellen": "create one at Google",
  "Schlüssel hier einfügen": "Paste your key here",
@@ -237,7 +237,7 @@
  "Schön, dass du da bist.": "It's good to have you here.",
  "Du suchst nicht irgendeinen Job, sondern den, der zu dir passt, und genau dabei hilft dir CareerOS. Erzähl in deinem Tempo, was dir wichtig ist und was du gut kannst. Daraus werden Suchbegriffe, und eine KI deiner Wahl findet Stellen und erklärt dir, warum sie passen könnten. CareerOS kennt nur, was du selbst eingibst oder hochlädst, und dein Profil geht erst nach deinem Ja an die KI. Was daraus wird, entscheidest immer du.": "You are not looking for just any job, but for the one that suits you, and that is exactly what CareerOS helps you with. Tell it at your own pace what matters to you and what you are good at. This becomes search terms, and an AI of your choice finds jobs and explains why they might suit you. CareerOS only knows what you enter or upload yourself, and your profile only goes to the AI after you say yes. What comes of it is always up to you.",
  "Mit welcher KI möchtest du dich verbinden?": "Which AI would you like to connect to?",
- "Du kannst das am Ende des Fragebogens oder in den Einstellungen nachholen.": "You can also do this at the end of the questionnaire or in the settings.",
+ "Bis dahin liest keine KI mit. Du kannst das am Ende des Fragebogens oder in den Einstellungen nachholen.": "Until then, no AI reads along. You can also do this at the end of the questionnaire or in the settings.",
  "Los geht’s": "Let's go",
  "Später": "Later",
  "Stellenbewertung": "Job assessment",
@@ -1633,5 +1633,7 @@
  "ja": "yes",
  "teils": "partly",
  "nein": "no",
- "unklar": "unclear"
+ "unklar": "unclear",
+ "Welche KI hilft dir, und was darf sie lesen?": "Which AI helps you, and what may it read?",
+ "Das legst du fest, bevor du dein Ikigai ausfüllst. Ändern kannst du es jederzeit in den Einstellungen.": "You decide this before you fill in your Ikigai. You can change it in the settings at any time."
 }

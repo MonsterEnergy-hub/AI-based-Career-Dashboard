@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>CareerOS, your AI-based Career Dashboard</strong><br>
-  Free · Your data stays on your computer · <a href="#chat-only-careeros-as-a-claude-skill">Use it in chat only</a> · <a href="docs/anleitung.en.md#mac-terminal-app">Instructions for Mac</a><br>
+  Free · The program keeps your data on your computer · <a href="#chat-only-careeros-as-a-claude-skill">Use it in chat only</a> · <a href="docs/anleitung.en.md#mac-terminal-app">Instructions for Mac</a><br>
   <a href="README.md">Deutsch</a> · <strong>English</strong>
 </p>
 
@@ -38,7 +38,7 @@ CareerOS takes over what can be taken over. That leaves you more energy for the 
 
 <table>
 <tr>
-<td width="36%" valign="middle"><h3>You know why a job suits you</h3>Every result gets a score from 1 to 10 and a reason in plain words. You also see which of your four Ikigai circles it matches. The search checks each of your favourite companies individually.<br><br>You have the last word: your own rating feeds into the next search.</td>
+<td width="36%" valign="middle"><h3>You know why a job suits you</h3>Every result gets a score from 1 to 10 and a reason in plain words. You also see which of your four Ikigai circles it matches. The search checks your favourite companies individually, up to 6 per search.<br><br>You have the last word: your own rating feeds into the next search.</td>
 <td width="64%"><img src="docs/stelle.en.png" alt="Job card with a score of 9 out of 10, the reason and your own rating, sample data"></td>
 </tr>
 <tr>
@@ -59,11 +59,11 @@ Curious about the rest? [All features](docs/funktionen.en.md)
 
 What suits you better right now: having everything calmly in one place, or simply starting to talk? Both work, even one after the other.
 
-| | Program with dashboard | Skill in the Claude chat |
+| | Program with dashboard | Skill or plugin in the chat |
 |---|---|---|
 | **For you if** | you want to keep the overview | you think best in conversation |
 | **You get** | Ikigai, jobs, courses, CV and Life Ticker | Ikigai, jobs, courses, CV and your career compass as a Word document |
-| **Your data** | stays on your computer, the AI only gets what you approve | goes straight to Claude |
+| **Your data** | stays on your computer, the AI only gets what you approve | goes straight to the AI you are chatting with |
 | **Get started** | [Windows](#windows-ready-made-program-recommended) · [Mac](docs/anleitung.en.md#mac-terminal-app) | [Install once, then `/careeros`](#chat-only-careeros-as-a-claude-skill) |
 
 For the program's AI features you also need **Claude Code**, a small program on your computer, and a Claude subscription (Pro or higher). The Claude app and Claude Code on the web are not enough for this. ChatGPT is optional.
@@ -106,18 +106,20 @@ codex login
 
 There is no ready-made program for the Mac yet. With Python, Node.js and a few copied commands, CareerOS runs there too: [see the instructions](docs/anleitung.en.md). They also explain how to get the new version.
 
-### Chat only: CareerOS as a Claude skill
+<a id="chat-only-careeros-as-a-claude-skill"></a>
+
+### Chat only: CareerOS as a skill or plugin
 
 Sometimes you only know what you want once someone asks the right question. That is how the skill begins: with questions about you, not with a form.
 
-You install it once. After that, type `/careeros` in a new chat.
+You install it once. After that, type `/careeros` in a new chat. Skill and plugin contain the same and are made for Claude. [With ChatGPT](#with-chatgpt), it works through Codex.
 
 **Claude on the web or in the app:**
 
 1. Download one of the two files, they contain the same skill: [careeros.skill](https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.skill) or [careeros.plugin](https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros.plugin). One is enough. Don't unzip it.
 2. In Claude, open “Plugins” → “Add” → “Upload plugin” and choose the file. If you see “Customize” instead, you find “Upload a skill” there under “Skills”.
 
-**Claude Code:** Enter these two commands one after the other. This way you also get later improvements:
+**Claude Code:** Enter these two commands one after the other:
 
 ```
 /plugin marketplace add MonsterEnergy-hub/AI-based-Career-Dashboard
@@ -126,24 +128,41 @@ You install it once. After that, type `/careeros` in a new chat.
 /plugin install careeros@career-dashboard
 ```
 
+Improvements don't arrive by themselves. Type `/plugin`, open “Marketplaces” and turn on auto-update for `career-dashboard`.
+
+<a id="with-chatgpt"></a>
+
+**ChatGPT through Codex:** Run these two commands one after the other in the terminal or in PowerShell. Then restart Codex and write “Start CareerOS”:
+
+```
+codex plugin marketplace add MonsterEnergy-hub/AI-based-Career-Dashboard
+```
+```
+codex plugin add careeros@career-dashboard
+```
+
+The installation in Codex has been tested, a whole conversation with it not yet. If ChatGPT itself shows “Upload from your computer” under “Plugins” → “Skills”, you can try `careeros.skill` there. Not every account has this, and it has not been tested.
+
 **How it works:** You decide whether you want to share a little or a lot. Then you see what runs through your answers and which directions might suit you. If something is off, say so, you know yourself best. The result becomes your career compass, also as a Word document. It is only saved once you say yes.
 
-**When you search for jobs**, you get cards like in the picture above if your chat can create files, otherwise the same details as text. The skill searches for each of your favourite companies individually and tells you at the end what it has not covered yet. Rate the jobs from 1 to 5 to sharpen your search rules. Or widen the search: more jobs, a larger region, other job titles.
+**When you search for jobs**, you get cards like in the picture above if your chat can create files, otherwise the same details as text. The skill searches for your favourite companies individually, up to 6 per search, and tells you at the end what it has not covered yet. Rate the jobs from 1 to 5 to sharpen your search rules. Or widen the search: more jobs, a larger region, other job titles.
 
-**Next time:** In Claude Code on your computer, “find me jobs” is enough. On the web and in the app, attach the Word document.
+**Next time:** In Claude Code or Codex on your computer, “find me jobs” is enough. On the web and in the app, attach the Word document.
 
 The long version uses noticeably more of your usage limit than the short one. The skill is written in German and answers in your language.
 
 ## Your data belongs to you
 
-A job search is personal. That is why:
+A job search is personal. That is why, in the program:
 
 | | |
 |---|---|
 | **With you** | Profile, CV and applications are stored on your computer. Mac: `~/Library/Application Support/CareerOS`, Windows: `%LOCALAPPDATA%\CareerOS\CareerOS` |
-| **Ask first** | CareerOS only uses an AI once you have allowed the connection. You can disconnect it in the settings at any time. |
-| **Only on click** | Something only goes to the AI when you start an AI feature. Your profile is only included once you have checked and approved it. The chat shows you in plain language what is sent. |
+| **Ask first** | When you open it for the first time, before the Ikigai, you choose which AI helps and what it may read: all new documents automatically or only the ones you pick. Without your yes, no AI reads along. You can change this in the settings at any time. |
+| **Only on click** | Something only goes to the AI when you start an AI feature. Exception: if you chose “Read everything automatically”, it reads new documents straight away and without a preview. Ikigai answers and profile are always only included once you have checked and approved them. The chat shows you in plain language what is sent. |
 | **Cleaned up** | Personal details that are recognised are replaced first. The recognition does not find everything, so it is worth looking at the preview. |
+
+Skill and plugin run in the chat: what you write there goes straight to Claude or ChatGPT.
 
 ## What it costs
 

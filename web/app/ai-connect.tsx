@@ -23,7 +23,8 @@ const CHOICES: { id: AiChoice; name: string; use: string; permission: string; se
 export default function AiConnect({ onConnected }: { onConnected?: (id: AiChoice) => void }) {
   const [choice, setChoice] = useState<AiChoice | null>(null);
   const [key, setKey] = useState("");
-  const [auto, setAuto] = useState(false);
+  // Ohne Vorauswahl: Was die KI lesen darf, soll eine bewusste Antwort sein.
+  const [auto, setAuto] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const selected = CHOICES.find((item) => item.id === choice);
@@ -37,7 +38,7 @@ export default function AiConnect({ onConnected }: { onConnected?: (id: AiChoice
         setKey("");
       }
       const next = await apiRequest<Result>(`/providers/${selected.id}/consent`, { method: "PUT" }, { timeoutMs: 25_000, errorMessage: "Verbindung fehlgeschlagen." });
-      if (next.success && selected.id !== "gemini") await saveDocumentsChoice(selected.id, auto);
+      if (next.success && selected.id !== "gemini") await saveDocumentsChoice(selected.id, auto === true);
       setResult(next);
       if (next.success) onConnected?.(selected.id);
     } catch (reason) {
@@ -51,11 +52,11 @@ export default function AiConnect({ onConnected }: { onConnected?: (id: AiChoice
         onClick={() => { setChoice(item.id); setResult(null); }}><strong>{item.name}</strong><span>{item.use}</span></button>)}
     </div>
     {selected && !result?.success && <div className="ai-connect-permission">
-      <p>{selected.permission} Dein Profil wird erst mitgesendet, wenn du es geprüft und freigegeben hast. Du kannst die Verbindung jederzeit in den Einstellungen trennen.</p>
+      <p>{selected.permission} Deine Ikigai-Antworten und dein Profil gehen erst mit, wenn du sie geprüft und freigegeben hast. Du kannst die Verbindung jederzeit in den Einstellungen trennen.</p>
       {selected.id === "gemini" && <label>API-Schlüssel <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noreferrer">bei Google erstellen</a>
         <input type="password" autoComplete="off" value={key} onChange={(event) => setKey(event.target.value)} placeholder="Schlüssel hier einfügen"/></label>}
       {selected.id !== "gemini" && <DocumentsChoice provider={selected.id} auto={auto} disabled={busy} onChange={setAuto}/>}
-      <button type="button" className="ai-connect-confirm" disabled={busy || (selected.id === "gemini" && key.trim().length < 12)} onClick={() => void connect()}>
+      <button type="button" className="ai-connect-confirm" disabled={busy || (selected.id === "gemini" ? key.trim().length < 12 : auto === null)} onClick={() => void connect()}>
         {busy ? <LoaderCircle className="spin" size={15}/> : <Plug size={15}/>} {busy ? "Verbinde …" : "Ja, verbinden"}</button>
     </div>}
     <div role="status">{result && <p className={result.success ? "status-success" : "status-error"}>{result.success && <CheckCircle2 size={14}/>} {result.message}</p>}</div>

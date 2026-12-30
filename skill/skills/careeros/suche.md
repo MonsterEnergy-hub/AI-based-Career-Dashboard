@@ -63,4 +63,4 @@ Schreib dazu, wenn du ein Inserat nicht selbst lesen konntest.
 
 Sag in 1 bis 2 Sätzen, was die Bewertungen zeigen, und schlag höchstens 2 geänderte Suchregeln vor. Nach meinem Ja gelten sie ab der nächsten Suche und kommen in den Kompass, im Web und in der App als neues Word-Dokument, wenn ich es möchte. Eine einzelne Note ist noch kein Muster.
 
-In Claude Code führst du in `~/.claude/skills/mein-karriere-kompass/gezeigt.md` die letzten 40 gezeigten oder als abgelaufen erkannten Stellen als «Titel | Firma | Ort | Bewertung» sowie die schon gesuchten Wunschfirmen und den letzten Schwerpunkt, falls es den Ordner gibt.
+In Claude Code und Codex führst du neben dem gespeicherten Kompass in `gezeigt.md` die letzten 40 gezeigten oder als abgelaufen erkannten Stellen als «Titel | Firma | Ort | Bewertung» sowie die schon gesuchten Wunschfirmen und den letzten Schwerpunkt, falls es den Ordner gibt.

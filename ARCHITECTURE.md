@@ -166,7 +166,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Als PDF gespeicherte Webseiten: Gesperrt gesetzte Titel werden zusammengezogen, sich wiederholende Seitenköpfe entfernt. Dokumente dürfen neu 40 MB gross sein, weil solche PDFs die Bilder der Seite enthalten.
 
 ## Was die KI von Unterlagen liest (28.12.2026)
-- Entscheid des Nutzers: Beim Verbinden von Claude oder ChatGPT wählt er «Alles automatisch lesen» oder «Nur ausgewählte Unterlagen» (Voreinstellung). Die Wahl steht je KI als `<anbieter>:unterlagen` in `ki-freigaben.json` und erlischt mit dem Trennen der Verbindung.
+- Entscheid des Nutzers: Beim Verbinden von Claude oder ChatGPT wählt er «Alles automatisch lesen» oder «Nur ausgewählte Unterlagen» . Im Willkommensfenster, vor dem Ikigai, ist nichts vorausgewählt; ohne Wahl gilt «Nur ausgewählte Unterlagen». Die Wahl steht je KI als `<anbieter>:unterlagen` in `ki-freigaben.json` und erlischt mit dem Trennen der Verbindung.
 - `POST /api/profile-import/{id}/ai-auto` prüft diese Erlaubnis im Backend. Gesendet wird dieselbe bereinigte Fassung wie bei der Einzelauswahl, erkannte Restdaten brechen ab. Ins Profil kommt nur, was der Nutzer übernimmt; `reviewed_for_ai` und `ai_reviewed_for_context` ändern sich nicht.
 - «Deine Unterlagen» verlangt keine Angaben mehr: `profile_import.guess_type` bestimmt die Art, der Dateiname oder Art und Datum bilden die Bezeichnung (`source_type="auto"`). Die Profilfreigabe liegt eingeklappt unter «Erweitert».
 

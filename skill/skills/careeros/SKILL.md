@@ -10,12 +10,12 @@ Antworte in der Sprache des Nutzers, auf Deutsch in Schweizer Schreibweise (ss s
 
 ## Start
 
-1. Gibt es schon einen Kompass (`~/.claude/skills/mein-karriere-kompass/SKILL.md`, ein angehängtes Dokument oder ein Text im Chat)? Dann frag, was als Nächstes kommt: Stellen, Weiterbildungen, Lebenslauf oder Kompass ändern. Stell die Fragen des Fragebogens nicht nochmals.
+1. Gibt es schon einen Kompass (`~/.claude/skills/mein-karriere-kompass/SKILL.md`, in Codex `~/.agents/skills/mein-karriere-kompass/SKILL.md`, ein angehängtes Dokument oder ein Text im Chat)? Dann frag, was als Nächstes kommt: Stellen, Weiterbildungen, Lebenslauf oder Kompass ändern. Stell die Fragen des Fragebogens nicht nochmals.
 2. Sonst ist deine erste Nachricht nur diese Wahl, ohne weitere Fragen und ohne zu erwähnen, dass es noch keinen Kompass gibt:
    - **Kurzform:** 12 Fragen zum Ankreuzen, wenige Minuten.
    - **Langform:** 50 offene Fragen, genauer, mit Pausen. Braucht deutlich mehr vom Nutzungslimit.
 
-   Sag dazu in einem Satz: Die Antworten gehen an Claude, Name und Kontaktdaten braucht es nicht.
+   Sag dazu in einem Satz: Die Antworten gehen an die KI dieses Chats, Name und Kontaktdaten braucht es nicht.
 3. Nennt der Aufruf schon ein Ziel (`kurz`, `lang`, `stellen` …), überspring die Wahl. Für `stellen`, `weiterbildung` und `lebenslauf` ohne Kompass: Frag, ob zuerst die Kurzform oder direkt mit einer kurzen Beschreibung.
 
 ## Fragebogen
