@@ -65,6 +65,29 @@ CareerOS takes over what can be taken over. That leaves you more energy for the 
 
 Curious about the rest? [All features](docs/funktionen.en.md)
 
+## How CareerOS searches
+
+A good job likes to hide where people look last. That is why CareerOS searches in four rounds, one per run, but thoroughly:
+
+| Round | What it brings you |
+|---|---|
+| **1. Job platforms** | LinkedIn, Indeed and the big portals in your country, searched one by one. Most jobs are listed here, so the search starts here. |
+| **2. Specialist portals and associations** | Jobs from specialist portals, professional associations, trade media and universities for exactly your occupations, including trainee programmes with a deadline. |
+| **3. Careers pages and applicant systems** | A direct look at the employer and into systems such as Workday. Search results often show only some of the open jobs. |
+| **4. Lesser-known and new employers** | Companies you might never have thought of, found through award winners, associations and directories. Small companies often only appear once the big portals are left out. |
+
+**The cross-check:** The last search of each round runs without a job title, only with task and region. That way you also find jobs whose title you would never have typed in.
+
+### How to get the most out of it
+
+One run takes at most 12 searches: 6 for the round and one each for up to 6 favourite companies. You get at most 8 jobs, the best one first. In the program, results straight from company websites can be added. This keeps each round thorough and goes easy on your usage limit.
+
+- **Name the companies that mean the most to you first.** If you have more than 6, the others follow in the next run. Without favourite companies, 6 searches are enough.
+- **Rate the results before you search again.** Your ratings from 1 to 5 show the next search what you like.
+- **Search again when you are ready.** After four runs, every round has had its turn once. What is still missing is listed each time under “Not covered yet”.
+
+CareerOS doesn't find everything either. LinkedIn and Xing show many jobs only after signing in, so a job alert there is worthwhile.
+
 ## Install
 
 What suits you better right now: having everything calmly in one place, or simply starting to talk? Both work, even one after the other.

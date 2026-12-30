@@ -65,6 +65,29 @@ CareerOS nimmt dir davon ab, was sich abnehmen lässt. So bleibt dir mehr Kraft 
 
 Neugierig auf den Rest? [Alle Funktionen](docs/funktionen.md)
 
+## So sucht CareerOS
+
+Eine gute Stelle versteckt sich gern dort, wo man zuletzt nachschaut. Darum sucht CareerOS in vier Runden, eine pro Durchgang, dafür gründlich:
+
+| Runde | Was sie dir bringt |
+|---|---|
+| **1. Jobplattformen** | LinkedIn, Indeed und die grossen Portale deines Landes, einzeln abgefragt. Hier stehen die meisten Stellen, darum beginnt die Suche hier. |
+| **2. Fachportale und Verbände** | Stellen von Fachportalen, Berufsverbänden, Branchenmedien und Hochschulen für genau deine Berufe, auch Trainee-Programme mit Frist. |
+| **3. Karriereseiten und Bewerbersysteme** | Der direkte Blick zum Arbeitgeber und in Systeme wie Workday. Suchtreffer zeigen oft nur einen Teil der offenen Stellen. |
+| **4. Weniger bekannte und neue Arbeitgeber** | Firmen, an die du vielleicht nie gedacht hättest, gefunden über Preisträger, Verbände und Verzeichnisse. Kleine Firmen tauchen oft erst auf, wenn die grossen Portale ausgeblendet sind. |
+
+**Die Gegenprobe:** Die letzte Suche jeder Runde läuft ohne Jobtitel, nur mit Aufgabe und Region. So findest du auch Stellen, deren Titel du nie eingegeben hättest.
+
+### So holst du am meisten heraus
+
+Ein Durchgang braucht höchstens 12 Suchen: 6 für die Runde und je eine für bis zu 6 Wunschfirmen. Du bekommst höchstens 8 Stellen, die beste zuerst. Im Programm können Treffer direkt von Firmenseiten dazukommen. So bleibt jede Runde gründlich, und dein Nutzungslimit wird geschont.
+
+- **Nenn zuerst die Firmen, die dir am meisten bedeuten.** Hast du mehr als 6, kommen die übrigen im nächsten Durchgang dran. Ohne Wunschfirmen genügen 6 Suchen.
+- **Bewerte die Treffer, bevor du weitersuchst.** Deine Noten von 1 bis 5 zeigen der nächsten Suche, was dir gefällt.
+- **Such nochmals, wenn du bereit bist.** Nach vier Durchgängen waren alle Runden einmal dran. Was noch fehlt, steht jedes Mal unter «Noch nicht durchsucht».
+
+Alles findet auch CareerOS nicht. LinkedIn und Xing zeigen vieles nur mit Anmeldung, ein Job-Alarm dort lohnt sich.
+
 ## Installieren
 
 Was passt gerade besser zu dir: alles in Ruhe an einem Ort haben, oder einfach losreden? Beides geht, auch nacheinander.
