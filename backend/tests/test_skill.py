@@ -43,6 +43,7 @@ def test_downloads_contain_the_whole_skill(tmp_path):
     subprocess.run([sys.executable, str(ROOT / "scripts/build_skill.py"), str(tmp_path)], check=True)
     pages = {page.name for page in SKILL.iterdir() if page.is_file()}
     assert {"karten.py", "word.py", "ikigai.png"} <= pages
+    assert (tmp_path / "careeros-chatgpt.zip").read_bytes() == (tmp_path / "careeros.skill").read_bytes()
     with zipfile.ZipFile(tmp_path / "careeros.skill") as skill, zipfile.ZipFile(tmp_path / "careeros.plugin") as plugin:
         assert set(skill.namelist()) == {f"careeros/{name}" for name in pages}
         assert set(plugin.namelist()) == {".claude-plugin/plugin.json"} | {f"skills/careeros/{name}" for name in pages}

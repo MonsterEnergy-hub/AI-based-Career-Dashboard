@@ -186,7 +186,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 
 ## CareerOS als Claude-Skill (28.12.2026)
 - `.claude-plugin/marketplace.json` macht das Repository zum Marktplatz, `skill/` ist das Plugin. Es enthält Text, ein Bild und zwei kleine Python-Skripte ohne Zusatzpakete und ohne Netzzugriff, keine Hooks, keine Daten: `karten.py` macht aus Treffern (JSON) eine HTML-Seite mit Karten zum Bewerten und maskiert alle fremden Texte, `word.py` macht aus dem Kompass (Markdown) das Word-Dokument. So bleibt das Aussehen gleich, und Claude schreibt keine Gestaltung (weniger Tokens). Ohne Python kommt alles als Text. CareerOS bleibt unabhängig davon.
-- `scripts/build_skill.py` packt daraus `careeros.skill` und `careeros.plugin`; `windows-download.yml` hängt beide an jede Veröffentlichung, damit die Knöpfe im README immer die neueste Fassung laden.
+- `scripts/build_skill.py` packt daraus `careeros.skill` und `careeros.plugin` für Claude sowie `careeros-chatgpt.zip` für ChatGPT (gleicher Inhalt wie `.skill`); Codex liest `.claude-plugin/marketplace.json` direkt. `windows-download.yml` hängt alle drei an jede Veröffentlichung, damit die Knöpfe im README immer die neueste Fassung laden.
 - `SKILL.md` steuert den Ablauf; Fragen, Kompass, Suche, Weiterbildung und Lebenslauf liegen daneben und werden erst bei Bedarf gelesen, damit wenig Tokens anfallen. `backend/tests/test_skill.py` hält Fragen und Master-Prompts mit dem Programm gleich.
 - Der persönliche Kompass entsteht erst nach einer Vorschau und liegt nur beim Nutzer, nie in diesem Repository.
 

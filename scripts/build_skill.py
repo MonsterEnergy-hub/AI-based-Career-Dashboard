@@ -1,4 +1,4 @@
-"""Packt den Claude-Skill als zwei Dateien zum Hochladen: careeros.skill und careeros.plugin.
+"""Packt den Skill zum Hochladen: careeros.skill und careeros.plugin für Claude, careeros-chatgpt.zip für ChatGPT.
 
 Aufruf aus dem Repository: python scripts/build_skill.py [Zielordner]
 """
@@ -29,7 +29,10 @@ def build(target: Path) -> list[Path]:
     with zipfile.ZipFile(plugin, "w", zipfile.ZIP_DEFLATED) as archive:
         for path in [PLUGIN / ".claude-plugin/plugin.json", *files()]:
             archive.write(path, path.relative_to(PLUGIN).as_posix())
-    return [skill, plugin]
+    # Derselbe Skill. ChatGPT nennt ZIP als Format, die Endung .skill kennt es vielleicht nicht.
+    chatgpt = target / "careeros-chatgpt.zip"
+    chatgpt.write_bytes(skill.read_bytes())
+    return [skill, plugin, chatgpt]
 
 
 if __name__ == "__main__":

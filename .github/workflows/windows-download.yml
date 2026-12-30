@@ -103,6 +103,8 @@ jobs:
           Das Programm ist nicht signiert. Windows kann deshalb warnen. Für die KI-Funktionen brauchst du zusätzlich Claude Code oder Codex. Die ganze Anleitung steht im README.
 
           **Nur im Claude-Chat:** `careeros.skill` oder `careeros.plugin` herunterladen und in Claude unter «Plugins» → «Add» → «Upload plugin» hochladen.
+
+          **Mit ChatGPT:** `careeros-chatgpt.zip` unter «Plugins» → «Skills» hochladen, sofern dein Konto das anbietet, oder das Plugin über Codex installieren (siehe README).
           NOTES
           printf '\nSHA-256: `%s`\n' "$(sha256sum CareerOS-Windows.zip | cut -d' ' -f1)" >> notes.md
-          gh release create "$VERSION" CareerOS-Windows.zip careeros.skill careeros.plugin --target "$COMMIT" --title "CareerOS $VERSION (Vorschau)" --notes-file notes.md --latest
+          gh release create "$VERSION" CareerOS-Windows.zip careeros.skill careeros.plugin careeros-chatgpt.zip --target "$COMMIT" --title "CareerOS $VERSION (Vorschau)" --notes-file notes.md --latest

@@ -9,6 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros-chatgpt.zip"><img src="docs/download-skill-chatgpt.en.png" width="290" alt="Download CareerOS as a skill for ChatGPT"></a>
+  <a href="#with-chatgpt"><img src="docs/download-plugin-chatgpt.en.png" width="290" alt="Install CareerOS as a plugin for ChatGPT through Codex"></a>
+</p>
+
+<p align="center">
   <strong>CareerOS, your AI-based Career Dashboard</strong><br>
   Free · The program keeps your data on your computer · <a href="#chat-only-careeros-as-a-claude-skill">Use it in chat only</a> · <a href="docs/anleitung.en.md#mac-terminal-app">Instructions for Mac</a><br>
   <a href="README.md">Deutsch</a> · <strong>English</strong>
@@ -141,7 +146,9 @@ codex plugin marketplace add MonsterEnergy-hub/AI-based-Career-Dashboard
 codex plugin add careeros@career-dashboard
 ```
 
-The installation in Codex has been tested, a whole conversation with it not yet. If ChatGPT itself shows “Upload from your computer” under “Plugins” → “Skills”, you can try `careeros.skill` there. Not every account has this, and it has not been tested.
+The installation in Codex has been tested, a whole conversation with it not yet.
+
+**ChatGPT on the web or in the app:** Download [careeros-chatgpt.zip](https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros-chatgpt.zip) and don't unzip it. In ChatGPT, open “Plugins” → “Skills” → “Add” → “Upload from your computer” and choose it. Then write “Start CareerOS” in a new chat. If you don't see “Upload”, it is not enabled for your account: it is definitely meant for Business, Enterprise and Edu. We have not been able to test this route yet.
 
 **How it works:** You decide whether you want to share a little or a lot. Then you see what runs through your answers and which directions might suit you. If something is off, say so, you know yourself best. The result becomes your career compass, also as a Word document. It is only saved once you say yes.
 

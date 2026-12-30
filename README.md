@@ -9,6 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros-chatgpt.zip"><img src="docs/download-skill-chatgpt.png" width="290" alt="CareerOS als Skill für ChatGPT herunterladen"></a>
+  <a href="#mit-chatgpt"><img src="docs/download-plugin-chatgpt.png" width="290" alt="CareerOS als Plugin für ChatGPT über Codex installieren"></a>
+</p>
+
+<p align="center">
   <strong>CareerOS, dein AI-based Career Dashboard</strong><br>
   Gratis · Das Programm speichert deine Daten auf deinem Computer · <a href="docs/anleitung.md#mac-app-terminal">Anleitung für den Mac</a> · <a href="#nur-im-chat-careeros-als-claude-skill">Nur im Chat nutzen</a><br>
   <strong>Deutsch</strong> · <a href="README.en.md">English</a>
@@ -141,7 +146,9 @@ codex plugin marketplace add MonsterEnergy-hub/AI-based-Career-Dashboard
 codex plugin add careeros@career-dashboard
 ```
 
-Die Installation in Codex ist getestet, ein ganzes Gespräch damit noch nicht. Siehst du in ChatGPT selbst unter «Plugins» → «Skills» die Möglichkeit «Upload from your computer», kannst du dort `careeros.skill` versuchen. Das haben nicht alle Konten, und getestet ist es nicht.
+Die Installation in Codex ist getestet, ein ganzes Gespräch damit noch nicht.
+
+**ChatGPT im Web oder in der App:** Lade [careeros-chatgpt.zip](https://github.com/MonsterEnergy-hub/AI-based-Career-Dashboard/releases/latest/download/careeros-chatgpt.zip) herunter und entpacke die Datei nicht. Öffne in ChatGPT «Plugins» → «Skills» → «Add» → «Upload from your computer» und wähle sie. Schreib danach in einem neuen Chat «Starte CareerOS». Siehst du «Upload» nicht, ist es für dein Konto nicht freigeschaltet: Sicher vorgesehen ist es bei Business, Enterprise und Edu. Diesen Weg konnten wir noch nicht testen.
 
 **So läuft es ab:** Du entscheidest, ob du kurz oder ausführlich erzählen magst. Danach siehst du, was sich durch deine Antworten zieht und welche Richtungen dazu passen könnten. Stimmt etwas nicht, sag es, du kennst dich am besten. Aus dem Ergebnis wird dein Karriere-Kompass, auch als Word-Dokument. Gespeichert wird er erst nach deinem Ja.
 
