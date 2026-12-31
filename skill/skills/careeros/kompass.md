@@ -35,7 +35,7 @@ Stand: <Datum>, aus der <Kurzform oder Langform>
 ## Profil
 <Berufserfahrung, Ausbildung, Kompetenzen, Sprachen, nur was gesagt oder belegt ist>
 ## Rahmenbedingungen
-<Region, Pensum, Arbeitsmodell, Wunschfirmen, Unverzichtbares, Ausschlüsse>
+<Region, Arbeitsweg (Wohnort ohne Adresse, ÖV oder Auto, Minuten pro Weg), Pensum, Arbeitsmodell, Wunschfirmen, Unverzichtbares, Ausschlüsse>
 ## Suchregeln
 <Nur Persönliches: Wünsche, Ausschlüsse, Gelerntes aus Bewertungen. Das Verfahren steht in suche.md.>
 ## Weitere Aufgaben

@@ -67,7 +67,7 @@ Neugierig auf den Rest? [Alle Funktionen](docs/funktionen.md)
 
 ## So sucht CareerOS
 
-Eine gute Stelle versteckt sich gern dort, wo man zuletzt nachschaut. Darum sucht CareerOS in vier Runden, eine pro Durchgang, dafür gründlich:
+Eine gute Stelle versteckt sich gern dort, wo man zuletzt nachschaut. Darum sucht CareerOS in vier Runden, eine nach der anderen, dafür gründlich:
 
 | Runde | Was sie dir bringt |
 |---|---|
@@ -76,15 +76,16 @@ Eine gute Stelle versteckt sich gern dort, wo man zuletzt nachschaut. Darum such
 | **3. Karriereseiten und Bewerbersysteme** | Der direkte Blick zum Arbeitgeber und in Systeme wie Workday. Suchtreffer zeigen oft nur einen Teil der offenen Stellen. |
 | **4. Weniger bekannte und neue Arbeitgeber** | Firmen, an die du vielleicht nie gedacht hättest, gefunden über Preisträger, Verbände und Verzeichnisse. Kleine Firmen tauchen oft erst auf, wenn die grossen Portale ausgeblendet sind. |
 
-**Die Gegenprobe:** Die letzte Suche jeder Runde läuft ohne Jobtitel, nur mit Aufgabe und Region. So findest du auch Stellen, deren Titel du nie eingegeben hättest.
+**Die Gegenprobe:** Die letzte Suche jeder Runde läuft ohne Jobtitel, nur mit Aufgabe und Region. So findest du auch Stellen, deren Titel du nie eingegeben hättest. Auch die übrigen Suchen nehmen verwandte Berufe und englische Begriffe dazu.
 
 ### So holst du am meisten heraus
 
-Ein Durchgang braucht höchstens 12 Suchen: 6 für die Runde und je eine für bis zu 6 Wunschfirmen. Du bekommst höchstens 8 Stellen, die beste zuerst. Im Programm können Treffer direkt von Firmenseiten dazukommen. So bleibt jede Runde gründlich, und dein Nutzungslimit wird geschont.
+Ein Durchgang braucht höchstens 12 Suchen: 6 für die Runde und je eine für bis zu 6 Wunschfirmen. Du bekommst bis zu 8 Stellen, die beste zuerst. Der Skill zeigt darunter bis zu 10 weitere unter «Auch möglich» und hängt bei weniger als 5 guten Treffern von selbst eine Runde an, dann sind es höchstens 18 Suchen. Im Programm können Treffer direkt von Firmenseiten dazukommen.
 
-- **Nenn zuerst die Firmen, die dir am meisten bedeuten.** Hast du mehr als 6, kommen die übrigen im nächsten Durchgang dran. Ohne Wunschfirmen genügen 6 Suchen.
+- **Nenn zuerst die Firmen, die dir am meisten bedeuten.** Hast du mehr als 6, kommen die übrigen im nächsten Durchgang dran. Ohne Wunschfirmen nimmt der Skill gleich die nächste Runde dazu.
+- **Sag, wie du zur Arbeit kommst.** Mit ÖV oder Auto, und wie viele Minuten pro Weg für dich stimmen. CareerOS sucht dann auch in gut erreichbaren Orten und schätzt den Weg. Prüf ihn vor der Bewerbung im Fahrplan oder auf der Karte.
 - **Bewerte die Treffer, bevor du weitersuchst.** Deine Noten von 1 bis 5 zeigen der nächsten Suche, was dir gefällt.
-- **Such nochmals, wenn du bereit bist.** Nach vier Durchgängen waren alle Runden einmal dran. Was noch fehlt, steht jedes Mal unter «Noch nicht durchsucht».
+- **Such nochmals, wenn du bereit bist.** Nach spätestens vier Durchgängen waren alle Runden einmal dran. Was noch fehlt, steht jedes Mal unter «Noch nicht durchsucht».
 
 Alles findet auch CareerOS nicht. LinkedIn und Xing zeigen vieles nur mit Anmeldung, ein Job-Alarm dort lohnt sich.
 
@@ -180,7 +181,7 @@ Die Installation in Codex ist getestet, ein ganzes Gespräch damit noch nicht.
 
 **So läuft es ab:** Du entscheidest, ob du kurz oder ausführlich erzählen magst. Danach siehst du, was sich durch deine Antworten zieht und welche Richtungen dazu passen könnten. Stimmt etwas nicht, sag es, du kennst dich am besten. Aus dem Ergebnis wird dein Karriere-Kompass, auch als Word-Dokument. Gespeichert wird er erst nach deinem Ja.
 
-**Bei der Stellensuche** bekommst du Karten wie oben im Bild, sofern dein Chat Dateien erstellen kann, sonst dieselben Angaben als Text. Deine Wunschfirmen sucht der Skill einzeln, bis zu 6 pro Suche, und am Schluss sagt er dir, was er noch nicht durchsucht hat. Bewerte die Stellen von 1 bis 5, daraus schärfst du deine Suchregeln. Oder du weitest die Suche aus: mehr Stellen, grössere Region, andere Jobtitel.
+**Bei der Stellensuche** bekommst du Karten wie oben im Bild, sofern dein Chat Dateien erstellen kann, sonst dieselben Angaben als Text. Deine Wunschfirmen sucht der Skill einzeln, bis zu 6 pro Suche, und am Schluss sagt er dir, was er noch nicht durchsucht hat. Bewerte die Stellen von 1 bis 5, daraus schärfst du deine Suchregeln. Oder du weitest die Suche aus: mehr Stellen, längerer Arbeitsweg, andere Jobtitel.
 
 **Beim nächsten Mal:** In Claude Code oder Codex auf deinem Computer genügt «Such mir Stellen». Im Web und in der App hängst du das Word-Dokument an.
 

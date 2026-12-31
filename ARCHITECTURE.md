@@ -109,6 +109,7 @@ Das GitHub-Repository ist öffentlich. Es enthält Quellcode und technische Doku
 - Vorgaben zu Wunschfirmen und breiten Jobtiteln stehen fest im Systemprompt und gelten auch für selbst gespeicherte Master-Prompts. «Noch nicht durchsucht» berechnet CareerOS selbst, nicht die KI.
 - `SEARCH_STATE_KEYS` (Suchstand, Bereich, verwandte Titel, Wunschfirmen) bleiben beim Speichern des Profils erhalten und gehen nicht in den allgemeinen KI-Kontext.
 - Jobplattformen sind neu der erste Schwerpunkt.
+- 31.12.2026: Der Skill öffnet Trefferlisten, zeigt Schwächeres kurz unter «Auch möglich» und hängt bei weniger als 5 guten Treffern eine Runde an (höchstens 18 Suchen). Probesuchen zeigten: Schreibvarianten bringen dieselben Treffer, verwandte Berufe und Nachbarorte neue. `mobility_context` geht als `arbeitsweg` in Suche und Beurteilung (`COMMUTE_RULE`); Zeiten sind Schätzungen, kein Fahrplandienst.
 
 ## Ikigai-Kreise, Suchwege und Karriereseiten (29.12.2026)
 - `ikigai_fit.py`: Beide KI-Schritte liefern `kreise`; CareerOS prüft die Werte und begrenzt den Score bei einem Nein auf 6. Gespeichert unter `ai_fit_details["circles"]`.

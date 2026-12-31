@@ -22,3 +22,9 @@ def circles(row: dict) -> dict[str, str]:
 
 def capped(score: int, found: dict[str, str]) -> int:
     return min(score, CAP) if "nein" in found.values() else score
+
+# Gilt für die Suche und die Beurteilung der gelesenen Inserate.
+COMMUTE_RULE = (
+    "Steht arbeitsweg in den praeferenzen, zählt die Zeit von Tür zu Tür, für ÖV und Auto getrennt: Mit ÖV zählen Bahnlinien, Umsteigen und der Weg ab Haltestelle, "
+    "mit dem Auto Stosszeiten. Nenne in reason die geschätzte Zeit je genanntem Verkehrsmittel als «geschätzt», ist sie unklar, sag es. Klar zu weit ohne passendes Homeoffice: höchstens score 4. "
+)

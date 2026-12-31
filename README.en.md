@@ -67,7 +67,7 @@ Curious about the rest? [All features](docs/funktionen.en.md)
 
 ## How CareerOS searches
 
-A good job likes to hide where people look last. That is why CareerOS searches in four rounds, one per run, but thoroughly:
+A good job likes to hide where people look last. That is why CareerOS searches in four rounds, one after the other, but thoroughly:
 
 | Round | What it brings you |
 |---|---|
@@ -76,15 +76,16 @@ A good job likes to hide where people look last. That is why CareerOS searches i
 | **3. Careers pages and applicant systems** | A direct look at the employer and into systems such as Workday. Search results often show only some of the open jobs. |
 | **4. Lesser-known and new employers** | Companies you might never have thought of, found through award winners, associations and directories. Small companies often only appear once the big portals are left out. |
 
-**The cross-check:** The last search of each round runs without a job title, only with task and region. That way you also find jobs whose title you would never have typed in.
+**The cross-check:** The last search of each round runs without a job title, only with task and region. That way you also find jobs whose title you would never have typed in. The other searches also include related occupations and English terms.
 
 ### How to get the most out of it
 
-One run takes at most 12 searches: 6 for the round and one each for up to 6 favourite companies. You get at most 8 jobs, the best one first. In the program, results straight from company websites can be added. This keeps each round thorough and goes easy on your usage limit.
+One run takes at most 12 searches: 6 for the round and one each for up to 6 favourite companies. You get up to 8 jobs, the best one first. Below them, the skill shows up to 10 more under “Also possible” and adds a round by itself if there are fewer than 5 good results, which makes at most 18 searches. In the program, results straight from company websites can be added.
 
-- **Name the companies that mean the most to you first.** If you have more than 6, the others follow in the next run. Without favourite companies, 6 searches are enough.
+- **Name the companies that mean the most to you first.** If you have more than 6, the others follow in the next run. Without favourite companies, the skill adds the next round straight away.
+- **Say how you get to work.** By public transport or by car, and how many minutes each way suit you. CareerOS then also searches in places that are easy to reach and estimates the journey. Check it in the timetable or on a map before you apply.
 - **Rate the results before you search again.** Your ratings from 1 to 5 show the next search what you like.
-- **Search again when you are ready.** After four runs, every round has had its turn once. What is still missing is listed each time under “Not covered yet”.
+- **Search again when you are ready.** After four runs at the latest, every round has had its turn once. What is still missing is listed each time under “Not covered yet”.
 
 CareerOS doesn't find everything either. LinkedIn and Xing show many jobs only after signing in, so a job alert there is worthwhile.
 
@@ -180,7 +181,7 @@ The installation in Codex has been tested, a whole conversation with it not yet.
 
 **How it works:** You decide whether you want to share a little or a lot. Then you see what runs through your answers and which directions might suit you. If something is off, say so, you know yourself best. The result becomes your career compass, also as a Word document. It is only saved once you say yes.
 
-**When you search for jobs**, you get cards like in the picture above if your chat can create files, otherwise the same details as text. The skill searches for your favourite companies individually, up to 6 per search, and tells you at the end what it has not covered yet. Rate the jobs from 1 to 5 to sharpen your search rules. Or widen the search: more jobs, a larger region, other job titles.
+**When you search for jobs**, you get cards like in the picture above if your chat can create files, otherwise the same details as text. The skill searches for your favourite companies individually, up to 6 per search, and tells you at the end what it has not covered yet. Rate the jobs from 1 to 5 to sharpen your search rules. Or widen the search: more jobs, a longer commute, other job titles.
 
 **Next time:** In Claude Code or Codex on your computer, “find me jobs” is enough. On the web and in the app, attach the Word document.
 

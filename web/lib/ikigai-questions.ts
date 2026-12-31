@@ -61,6 +61,6 @@ export const demographics = [
   { key: "education_context", label: "Ausbildung und Weiterbildungen", placeholder: "Eine Angabe pro Zeile, z. B. Bachelor, Muster Hochschule, 2020" },
   { key: "experience_context", label: "Berufserfahrung", placeholder: "Eine Station pro Zeile, z. B. Projektleitung, Beispiel AG, 2021–2024" },
   { key: "languages_context", label: "Sprachen und Niveau", placeholder: "z. B. Deutsch C2, Englisch B2" },
-  { key: "mobility_context", label: "Mobilität und internationale Bereitschaft", placeholder: "Pendeln, Umzug, Reisen, Ausland" },
+  { key: "mobility_context", label: "Arbeitsweg und Mobilität", placeholder: "z. B. mit ÖV höchstens 45 Min., mit dem Auto 30 Min., 2 Tage Homeoffice" },
   { key: "life_context", label: "Lebensumstände, die beruflich berücksichtigt werden sollen", placeholder: "Freiwillig: z. B. Betreuungsaufgaben, gewünschte Planbarkeit oder andere Rahmenbedingungen" },
 ] as const;

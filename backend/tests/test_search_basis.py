@@ -193,3 +193,16 @@ def test_weak_company_job_is_assessed_only_once(monkeypatch):
     first = client.post("/api/assistant/job-search", json=body).json()
     assert (first["new"], len(first["hidden_ids"]), len(calls)) == (0, 1, 2)
     assert client.post("/api/assistant/job-search", json=body).json()["new"] == 0 and len(calls) == 3
+
+
+def test_commute_reaches_search_and_review(monkeypatch):
+    db = TestingSession()
+    db.add(CareerProfile(ai_reviewed_for_context=True, ikigai={"interview": {"demographics": {"mobility_context": "mit ÖV höchstens 45 Min."}, "short": {"completed": True, "answers": {
+        "s1": {"question": "Was begeistert dich?", "choices": ["Menschen begleiten"], "own": ""}}}}}))
+    db.commit()
+    db.close()
+    pages(monkeypatch, {"https://a.example/1": "<p>" + "Kursleitung Bildung in Aarau, du leitest Kurse. " * 20 + "</p>"})
+    calls = ai(monkeypatch, {"jobs": [{"title": "Kursleitung Bildung", "company": "A", "location": "Aarau", "url": "https://a.example/1", "score": 7}]},
+               {"jobs": [{"nr": 1, "offen": True, "score": 7, "reason": "ÖV ca. 40 Min. (geschätzt)."}]})
+    assert client.post("/api/assistant/job-search", json={"query": "Bildung", "context_digest": digest()}).status_code == 200
+    assert len(calls) == 2 and all("mit ÖV höchstens 45 Min." in call["user"] and "Tür zu Tür" in call["system"] for call in calls)

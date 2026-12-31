@@ -68,7 +68,7 @@ const fromProfile = (profile: Profile | null): Record<string, string> => Object.
   experience_context: lines(profile?.work_history as Entry[]), languages_context: commas(profile?.languages as Entry[]),
 }).filter(([, value]) => value));
 const MULTILINE = ["education_context", "experience_context"];
-const SHORT_CONTEXT = ["region", "current_situation", "education_context", "experience_context", "languages_context"];
+const SHORT_CONTEXT = ["region", "current_situation", "education_context", "experience_context", "languages_context", "mobility_context"];
 const FORMS: Record<Form, { name: string; detail: string }> = {
   short: { name: "Kurzform", detail: `${shortQuestions.length} Fragen zum Ankreuzen. Gut für den Einstieg, in wenigen Minuten gemacht.` },
   long: { name: "Langform", detail: `${questions.length} offene Fragen. Für ein genaueres Bild, in deinem Tempo und mit Pausen.` },

@@ -12,7 +12,7 @@ from app.models.job import Job
 from app.models.master_knowledge import MasterKnowledgeItem
 from app.models.profile import CareerProfile
 from app.services.job_evaluation import payload_digest
-from app.services.ikigai_fit import RULE as CIRCLES_RULE, capped, circles
+from app.services.ikigai_fit import COMMUTE_RULE, RULE as CIRCLES_RULE, capped, circles
 from app.services.language import say
 from app.services.master_knowledge import DEFAULT_COMMITTEE, DEFAULT_RULES, _sanitize, build_master_context, ensure_defaults
 from app.services.profile_import import text_of, last_year
@@ -81,6 +81,14 @@ def _region(profile: dict) -> str:
         if isinstance(region, str):
             location = re.split(r"\s+(?:und|oder|bis|plus)\s+|[,/;(+\n]", region.strip())[0]
     return str(location or "").strip()[:90]
+
+
+def _commute(profile: dict) -> str:
+    """Angabe zu Arbeitsweg und Mobilität aus dem Fragebogen."""
+    interview = (profile.get("ikigai") or {}).get("interview")
+    demographics = interview.get("demographics") if isinstance(interview, dict) else None
+    value = demographics.get("mobility_context") if isinstance(demographics, dict) else None
+    return " ".join(value.split())[:200] if isinstance(value, str) else ""
 
 
 def _answers(ikigai: dict) -> dict:
@@ -168,6 +176,8 @@ def compact_context(db: Session, *, local_preview: bool = False) -> dict | None:
         compact["praeferenzen"]["preferred_environment"] = environment
     if not compact["praeferenzen"].get("location") and (region := _region(profile)):
         compact["praeferenzen"]["location"] = region
+    if commute := _commute(profile):
+        compact["praeferenzen"]["arbeitsweg"] = commute
     return _sanitize(compact, private_values(db))
 
 
@@ -238,6 +248,8 @@ SEARCH_PROMPT = (
     "\"employers\": [höchstens 8 passende Arbeitgeber als {name, career_url}, auch ohne offene Stelle, davon mindestens ein Drittel klein oder wenig bekannt; dazu jede wunschfirma, deren Karriereseite du findest]}. "
     "Stehen wunschfirmen da, such zuerst jede einzeln mit Name, Region und «Jobs», ohne Jobtitel, und prüf alle offenen Stellen auf Passung. "
     "Such pro Anfrage nur eine Richtung mit wenigen Begriffen aus Aufgaben, Stärken und Wirkung, verteil die richtungen auf die Suchen, in den Sprachen der Region und auf Englisch, und wiederhol keine Anfrage. "
+    "Nimm für jede Anfrage einen anderen Begriff: verwandte Berufe, angrenzende Branchen, Einstiegsform, Englisch. Reine Schreibvarianten bringen dieselben Treffer. "
+    f"{COMMUTE_RULE}Such auch in anderen gut erreichbaren Orten, nicht nur in location. "
     "Such auch mit breiten Titeln wie Coordinator, Specialist, Account Manager, Projektleitung oder Business Development, soweit sie zu den Aufgaben passen. "
     "Verwende die 6 Suchen nur für den Schwerpunkt in fokus und geh nach vorgehen vor, auch wenn der master_prompt weitere Quellen nennt; "
     "diese kommen in den nächsten Suchen dran und sind keine Lücke. Nennt der suchauftrag selbst eine Quelle, geht er vor. "
