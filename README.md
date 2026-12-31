@@ -80,7 +80,7 @@ Eine gute Stelle versteckt sich gern dort, wo man zuletzt nachschaut. Darum such
 
 ### Der Firmen-Radar: direkt zur Quelle
 
-Die meisten Stellen entstehen bei den Firmen, nicht auf den Portalen. Der Radar sammelt Arbeitgeber, die zu dir passen, und schaut direkt auf ihren Karriereseiten nach. Dafür leitet er aus deinem Ikigai Themen ab und sucht die Listen, die genau dort zählen: Begeistern dich Events, sind es die Gewinner von Eventpreisen, liegt dir Bildung am Herzen, sind es Bildungspreise und Verbände. Du entscheidest, wer auf der Liste bleibt.
+Die meisten Stellen entstehen bei den Firmen, nicht auf den Portalen. Der Radar sammelt Arbeitgeber, die zu dir passen, und schaut direkt auf ihren Karriereseiten nach. Dafür leitet er aus deinem Ikigai Themen ab und sucht die Listen, die genau dort zählen: Welche das sind, erkennt er selbst, egal aus welchem Berufsfeld. Du entscheidest, wer auf der Liste bleibt.
 
 Im Programm liest ein Klick alle Karriereseiten und zeigt, was neu ist, ohne KI und ohne dein Nutzungslimit. Im Skill und im Plugin sagst du «Firmen-Radar». Seiten, die sich nicht lesen lassen, nennt er dir offen.
 

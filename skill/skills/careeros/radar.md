@@ -6,20 +6,11 @@ Finde Arbeitgeber, die zu mir passen, und schau direkt bei ihnen nach. Portale s
 
 Höchstens 8 Suchen, dazu höchstens 8 für fehlende Karriereseiten.
 
-1. **Themen aus dem Ikigai:** Leite aus allen vier Kreisen und den Richtungen 3 bis 5 konkrete Themen ab und nenn sie mir in einer Zeile. «Marketing» ist zu breit, «Live-Erlebnisse», «Sportsponsoring» oder «Konsumentenpsychologie» passt.
-2. **Listen zu jedem Thema:** Such mindestens einmal je Thema, wo sich die Guten in genau diesem Feld zeigen: Fachpreise mit Gewinnerliste, Rankings, Mitgliederlisten von Verbänden, Aussteller, höchstens 2 Jahre alt.
-3. **Kein festes Schema:** Die Themen entscheiden. Allgemeine Listen zu Innovation, Nachhaltigkeit oder besten Arbeitgebern nimmst du nur, wenn das im Ikigai vorkommt, zum Beispiel weil mir gute Führung wichtig ist. Siegel, für die Firmen nur bezahlen, zählen nicht.
+1. **Themen aus dem Ikigai:** Leite aus allen vier Kreisen und den Richtungen selbst 3 bis 5 konkrete Themen ab, egal aus welchem Berufsfeld. Ein ganzes Berufsfeld ist zu breit, eine Tätigkeit oder ein Anliegen darin passt.
+2. **Massgebende Listen erkennen:** Überleg zu jedem Thema, woran die Fachwelt dort die besten Arbeitgeber erkennt: Fachpreise mit Gewinnerliste, Rankings, Qualitätslabels, Verbände oder Messen. Bist du für Thema und Region nicht sicher, such zuerst danach. Frag mich nicht, welche Rankings ich will.
+3. **Firmen daraus holen:** Öffne die Listen, höchstens 2 Jahre alt. Eine Liste zählt nur, wenn sie zu einem meiner Themen gehört. Siegel, für die Firmen nur bezahlen, zählen nicht.
 
-So sieht das aus:
-
-| Thema im Ikigai | Wonach du suchst |
-|---|---|
-| Brand Experience, Events | beste Marken-, Marketing- und Eventagenturen, Eventpreise |
-| Informatik, Technologie | Innovations- und Technik-Rankings, Digitalpreise |
-| Forschung, Konsumverhalten | Forschungsinstitute, Branchenverbände |
-| Bildung, Soziales | Bildungs- und Sozialpreise, Stiftungen, Trägerverbände |
-
-Beispiele aus der Schweiz, nur wenn das Thema passt: Xaver Award (Events), Sponsoring Excellence Award (Sponsoring), Effie und ADC Switzerland (Marken und Werbung), Swiss Insights (Marktforschung), Best of Swiss Web (Digitales), Best Workplaces und Swiss Arbeitgeber Award (Führung und Kultur), B Lab Switzerland (Nachhaltigkeit).
+Zeig zuerst in einer Zeile je Thema, welche Listen du gewählt hast und warum, damit ich dich korrigieren kann.
 
 - Nenn Preis und Jahr nur, wenn du sie auf einer Seite oder in einem Suchergebnis gesehen hast. Öffne Gewinnerlisten, statt sie aus dem Gedächtnis zu ergänzen.
 - Ein Preis sagt etwas über die Arbeit der Firma, nicht über freie Stellen oder das Klima im Team. Sag das, wenn es wichtig ist.

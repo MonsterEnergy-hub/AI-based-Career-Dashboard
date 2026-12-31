@@ -79,4 +79,4 @@ def test_radar_needs_approval_and_a_profile(monkeypatch):
 def test_region_may_name_several_places():
     assert search_memory.near("Winterthur", "Zürich, Winterthur") and search_memory.near("8001 Zürich", "Zürich und Umgebung")
     assert not search_memory.near("Genf", "Zürich, Winterthur") and search_memory.near("", "Zürich") and search_memory.near("Genf", "")
-    assert "Die Themen entscheiden" in radar.RADAR_PROMPT and "bezahlen" in radar.RADAR_PROMPT
+    assert "egal aus welchem Berufsfeld" in radar.RADAR_PROMPT and "bezahlen" in radar.RADAR_PROMPT
