@@ -80,7 +80,7 @@ A good job likes to hide where people look last. That is why CareerOS searches i
 
 ### The company radar: straight to the source
 
-Most jobs start with the companies, not on the portals. The radar collects employers that suit you and looks directly at their careers pages. To do so, it derives themes from your Ikigai and looks for the lists that count in exactly that field: it works out which ones on its own, whatever your profession. You decide who stays on the list.
+Most jobs start with the companies, not on the portals. The radar collects employers that suit you and looks directly at their careers pages. To do so, it derives themes from your Ikigai and looks for the lists that count in exactly that field: it works out which ones on its own, whatever your profession: from regional prizes and trade magazines to global rankings. International companies count if they have an office near you. You decide who stays on the list.
 
 In the program, one click reads all careers pages and shows what is new, without AI and without touching your usage limit. In the skill and the plugin you say “company radar”. It openly names pages it cannot read.
 
