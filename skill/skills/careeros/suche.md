@@ -27,7 +27,7 @@ Leg vor der ersten Suche je Richtung 4 bis 6 Begriffe fest: üblicher Titel, ver
 
 ## Arbeitsweg
 
-Entscheidend ist die Zeit von Tür zu Tür, nicht der Kanton oder der Umkreis. Kennst du Wohnort, Verkehrsmittel (ÖV, Auto oder beides) und Höchstzeit pro Weg nicht, frag einmal danach, zusammen mit den Homeoffice-Tagen. Kommt keine Antwort, such in der genannten Region weiter.
+Entscheidend ist die Zeit von Tür zu Tür, nicht der Kanton oder der Umkreis. Geh vom Wohnort und der Region aus, die im Fragebogen oder Kompass stehen, und frag sie nicht nochmals. Steht nur eine Region da, rechne ab deren grösstem Ort und sag das. Nur was fehlt, also Verkehrsmittel (ÖV, Auto oder beides), Höchstzeit pro Weg und Homeoffice-Tage, fragst du einmal nach. Kommt keine Antwort, such in der Region weiter.
 
 - Leite daraus die erreichbaren Orte ab, für ÖV und Auto getrennt. Mit ÖV zählen direkte Bahnlinien, Umsteigen und der Weg ab Haltestelle: Eine ferne Stadt an der Hauptlinie kann näher sein als ein nahes Dorf. Mit dem Auto zählen Stosszeiten und Parkplätze, dafür gehen auch Orte ohne Bahnhof.
 - Schreib zu jeder Stelle die geschätzte Zeit je gewähltem Verkehrsmittel, zum Beispiel «Weg: ÖV ca. 35 Min., Auto ca. 50 Min. (geschätzt)». Erfinde keine Verbindungen; kannst du es nicht einschätzen, schreib «Weg unklar». Empfiehl, die Verbindung vor der Bewerbung im Fahrplan oder auf der Karte zu prüfen.

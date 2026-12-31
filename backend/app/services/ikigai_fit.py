@@ -25,6 +25,6 @@ def capped(score: int, found: dict[str, str]) -> int:
 
 # Gilt für die Suche und die Beurteilung der gelesenen Inserate.
 COMMUTE_RULE = (
-    "Steht arbeitsweg in den praeferenzen, zählt die Zeit von Tür zu Tür, für ÖV und Auto getrennt: Mit ÖV zählen Bahnlinien, Umsteigen und der Weg ab Haltestelle, "
+    "Steht arbeitsweg in den praeferenzen, zählt die Zeit von Tür zu Tür ab dem dort genannten Wohnort, sonst ab location, für ÖV und Auto getrennt: Mit ÖV zählen Bahnlinien, Umsteigen und der Weg ab Haltestelle, "
     "mit dem Auto Stosszeiten. Nenne in reason die geschätzte Zeit je genanntem Verkehrsmittel als «geschätzt», ist sie unklar, sag es. Klar zu weit ohne passendes Homeoffice: höchstens score 4. "
 )
