@@ -9,7 +9,9 @@ Höchstens 8 Suchen, dazu höchstens 8 für fehlende Karriereseiten.
 1. **Themen aus dem Ikigai:** Leite aus allen vier Kreisen und den Richtungen selbst 3 bis 5 konkrete Themen ab, egal aus welchem Berufsfeld. Ein ganzes Berufsfeld ist zu breit, eine Tätigkeit oder ein Anliegen darin passt.
 2. **Massgebende Listen erkennen:** Überleg zu jedem Thema, woran die Fachwelt dort die besten Arbeitgeber erkennt: Fachpreise mit Gewinnerliste, Rankings, Qualitätslabels, Verbände, Messen oder Bestenlisten in Fachzeitschriften. Bist du für Thema und Region nicht sicher, such zuerst danach. Frag mich nicht, welche Rankings ich will.
 3. **Auf drei Ebenen suchen:** Regional (Preise, Start-up-Listen, Wirtschaftsportale), landesweit und europäisch oder weltweit (internationale Fachpreise und Rankings). Verteil die Suchen so, dass jede Ebene vorkommt.
-4. **Firmen daraus holen:** Öffne die Listen, höchstens 2 Jahre alt. Eine Liste zählt nur, wenn sie zu einem meiner Themen gehört. Siegel, für die Firmen nur bezahlen, und «Top 10»-Listen von Anbietern, Vermittlern oder Firmenverzeichnissen sind kein Beleg. Eine Firma daraus darfst du nennen, aber mit «kein Preis gefunden».
+4. **Insider-Preise zuerst:** Bevorzuge Preise, die in der Branche viel gelten, ausserhalb aber kaum jemand kennt. Such auch in Spezialkategorien, bei Nachwuchspreisen und in Fachzeitschriften.
+5. **Die Firma hinter der Firma:** Öffne bei mindestens zwei ausgezeichneten Projekten die Liste der Beteiligten. Wer hat es entworfen, gebaut, gemessen oder möglich gemacht? Spezialisten, Studios, Zulieferer und kleine Teams mit grosser Wirkung gehören in den Radar, mit Projekt und Anteil als Beleg. Ist der Anteil nicht belegt, lass die Firma weg.
+6. **Firmen daraus holen:** Öffne die Listen, höchstens 2 Jahre alt. Eine Liste zählt nur, wenn sie zu einem meiner Themen gehört. Siegel, für die Firmen nur bezahlen, und «Top 10»-Listen von Anbietern, Vermittlern oder Firmenverzeichnissen sind kein Beleg. Eine Firma daraus darfst du nennen, aber mit «kein Preis gefunden».
 
 Zeig zuerst in einer Zeile je Thema, welche Listen du gewählt hast und warum, damit ich dich korrigieren kann.
 
@@ -22,7 +24,7 @@ Zeig höchstens 15 Firmen, die passendsten zuerst:
 
 | Nr. | Firma | Thema aus deinem Ikigai | Beleg | Ort und Weg |
 |---|---|---|---|---|
-| 1 | [Firma](Karriereseite) | Thema, und was mich dort reizt | Preis, Jahr | Ort, Weg |
+| 1 | [Firma](Karriereseite) | Thema, und was mich dort reizt | Preis, Jahr, oder Projekt und Anteil | Ort, Weg |
 
 Frag danach, welche bleiben, zum Beispiel «Behalte 1, 3, 7», und ob du sie gleich prüfen sollst.
 

@@ -23,6 +23,8 @@ RADAR_PROMPT = (
     "Stehen Firmen unter ohne_link, such zuerst mit einer Suche ihre Karriereseiten. "
     "Leite dann aus ikigai, interessen, werten und richtungen selbst 3 bis 5 konkrete Themen ab, egal aus welchem Berufsfeld. "
     "Überleg zu jedem Thema: Woran erkennt die Fachwelt dort die besten Arbeitgeber? Das können Fachpreise mit Gewinnerliste, Rankings, Qualitätslabels, Verbände, Messen oder Bestenlisten in Fachzeitschriften sein. "
+    "Bevorzuge Preise, die in der Branche viel gelten, ausserhalb aber kaum jemand kennt. "
+    "Such auch die Firmen hinter den Firmen: Lies bei ausgezeichneten Projekten, wer sie umgesetzt hat, also Spezialisten, Zulieferer, Studios und kleine Partner mit grosser Wirkung. "
     "Verteil die Suchen auf drei Ebenen: regional, landesweit und europäisch oder weltweit. Internationale Firmen zählen, wenn sie ein Büro in region oder laut arbeitsweg erreichbar haben; prüf das und nenn in ort dieses Büro, nicht den Hauptsitz. "
     "Kennst du die massgebenden Listen für Thema und region nicht sicher, such zuerst danach. Nimm dann die Firmen aus diesen Listen, höchstens 2 Jahre alt. "
     "Es gibt kein festes Schema: Eine Liste zählt nur, wenn sie zu einem Thema aus dem Ikigai gehört. "
@@ -30,7 +32,7 @@ RADAR_PROMPT = (
     "Nimm nur Firmen, bei denen es an diesem Standort Aufgaben aus den richtungen geben kann, von der kleinen Firma bis zum Konzern. Mindestens ein Drittel ist klein oder wenig bekannt. "
     "Lass Firmen aus bekannte_firmen weg, ausser du ergänzt einen Link. Gib ausschliesslich JSON zurück: "
     "{\"employers\": [höchstens 20 Objekte mit name, ort, career_url (Karriereseite, sonst Website, wörtlich aus einem Suchergebnis, sonst leer), "
-    "thema (das Thema aus dem Ikigai, höchstens 3 Wörter), grund (höchstens 12 Wörter: Preis oder Ranking mit Jahr, nur wenn ein Suchergebnis es belegt, sonst warum sie passt)], "
+    "thema (das Thema aus dem Ikigai, höchstens 3 Wörter), grund (höchstens 12 Wörter: Preis oder Ranking mit Jahr, nur wenn ein Suchergebnis es belegt; bei einer Firma dahinter ihr Anteil am Projekt; sonst warum sie passt)], "
     "\"rankings\": [genutzte Rankings mit Jahr], \"note\": \"kurzer Hinweis zu Lücken\"}. Schreibe Schweizer Hochdeutsch."
 )
 
