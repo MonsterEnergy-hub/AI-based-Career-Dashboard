@@ -37,7 +37,7 @@ HOW = (
     "Prüf zuerst passende Firmen aus bekannte_arbeitgeber auf ihrer eigenen Karriereseite. Such danach mit Domainfilter: einmal myworkdayjobs.com, einmal zusammen "
     "greenhouse.io, lever.co, ashbyhq.com, personio.de, personio.com, recruitee.com, teamtailor.com, workable.com, smartrecruiters.com und successfactors.eu, in der Schweiz auch refline.ch, dualoo.com und umantis.com.",
     "Finde Arbeitgeber, die dasselbe tun wie die wunschfirmen und die richtungen, vor allem kleine und wenig bekannte: Preisträger, Verbandsmitglieder, Aussteller, "
-    "Agentur- und Firmenverzeichnisse, Rankings zu Fachqualität, Innovation und Wirkung, die noch nicht unter bekannte_rankings stehen. Schliess dabei einmal die grossen Jobplattformen aus. "
+    "Agentur- und Firmenverzeichnisse, Fachpreise und Rankings zu den Themen aus dem Ikigai, die noch nicht unter bekannte_rankings stehen. Schliess dabei einmal die grossen Jobplattformen aus. "
     "Prüf danach die Karriereseiten der passenden Firmen. Nenne in note Verzeichnis oder Ranking mit Jahr.",
 )
 # Sagen allein nichts über das Fachgebiet.
@@ -132,7 +132,7 @@ def update(memory: dict, raw: str) -> dict:
         if isinstance(row, dict) and isinstance(row.get("name"), str) and row["name"].strip():
             url = row.get("career_url")
             url = url.strip()[:300] if isinstance(url, str) and url.startswith("https://") else ""
-            more = {key: " ".join(row[key].split())[:limit] for key, limit in (("grund", 160), ("blick", 20), ("ort", 80)) if isinstance(row.get(key), str) and row[key].strip()}
+            more = {key: " ".join(row[key].split())[:limit] for key, limit in (("grund", 160), ("thema", 40), ("ort", 80)) if isinstance(row.get(key), str) and row[key].strip()}
             employers.append({"name": row["name"].strip()[:120], "career_url": url, **more})
     merged: dict[str, dict] = {}
     for row in employers + memory["employers"]:

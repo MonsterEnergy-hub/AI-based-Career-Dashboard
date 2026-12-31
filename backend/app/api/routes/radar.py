@@ -16,7 +16,7 @@ from app.models.profile import CareerProfile
 from app.services import claude_code, codex, progress, radar, search_memory
 from app.services.ai_orchestrator import prepare_ai_prompt, response_text
 from app.services.ai_usage import normalize_usage, record_usage
-from app.services.dashboard_chat import private_values, search_terms
+from app.services.dashboard_chat import private_values, search_context, search_terms
 from app.services.master_knowledge import _sanitize
 
 router = APIRouter(prefix="/radar", tags=["Firmen-Radar"])
@@ -85,7 +85,7 @@ async def discover(data: DiscoverInput, db: Session = Depends(get_db)):
     terms = search_terms(profile)["terms"]
     if not terms:
         raise HTTPException(status_code=409, detail="Der Radar braucht Jobtitel, nach denen er schauen kann. Fülle zuerst dein Ikigai aus oder trag Zielrollen ins Karriereprofil ein.")
-    payload = _sanitize({**radar.task(profile, context.get("praeferenzen") or {}, terms), "heute": date.today().isoformat()}, private_values(db))
+    payload = _sanitize({**radar.task(profile, search_context(context), terms), "heute": date.today().isoformat()}, private_values(db))
     before = {row["name"].casefold() for row in radar.companies(profile)}
     with progress.track(data.run_id):
         try:

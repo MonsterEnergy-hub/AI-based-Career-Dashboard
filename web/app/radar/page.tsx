@@ -9,11 +9,10 @@ import { APPROVAL, errorText, json } from "../dashboard/types";
 import "../dashboard/dashboard.css";
 
 type RadarJob = { title: string; url: string; location: string; sure: boolean; new: boolean };
-type Row = { name: string; career_url: string; grund: string; blick: string; ort: string; wish: boolean; state: "" | "read" | "unreadable"; jobs: RadarJob[]; elsewhere: number };
+type Row = { name: string; career_url: string; grund: string; thema: string; ort: string; wish: boolean; state: "" | "read" | "unreadable"; jobs: RadarJob[]; elsewhere: number };
 type View = { companies: Row[]; checked_at: string | null; rankings: string[]; added?: number };
 type Wish = { name: string; career_url: string };
 type Provider = { id: string; name: string; connected: boolean };
-const VIEWS: Record<string, string> = { handwerk: "Ausgezeichnete Arbeit", innovation: "Innovation", wirkung: "Wirkung", arbeitgeber: "Guter Arbeitgeber" };
 const LONG = { timeoutMs: 480_000 };
 
 function Company({ row, busy, kept, onKeep, onRemove, onWish }: {
@@ -21,7 +20,7 @@ function Company({ row, busy, kept, onKeep, onRemove, onWish }: {
 }) {
   return <li className="dash-card radar-company">
     <div className="radar-head"><h3 translate="no">{row.name}</h3>
-      {row.wish ? <span className="radar-tag">Wunschfirma</span> : VIEWS[row.blick] && <span className="radar-tag">{VIEWS[row.blick]}</span>}</div>
+      {row.wish ? <span className="radar-tag">Wunschfirma</span> : row.thema && <span className="radar-tag" translate="no">{row.thema}</span>}</div>
     {(row.grund || row.ort) && <p className="dash-muted" translate="no">{[row.grund, row.ort].filter(Boolean).join(" · ")}</p>}
     {row.jobs.length > 0 && <ul className="radar-jobs">{row.jobs.map((job) => <li key={job.url + job.title}>
       {job.new && <b className="radar-new">Neu</b>}
@@ -100,7 +99,7 @@ export default function RadarPage() {
         <button type="button" className="dash-primary" disabled={busy || !linked} onClick={() => void check()}><Radar size={16}/> Alle Karriereseiten prüfen</button>
         <button type="button" className="dash-secondary" disabled={busy || !view} onClick={() => void discover()}><Trophy size={16}/> Neue Firmen finden</button>
       </div>
-      <p className="dash-muted">Prüfen geht ohne KI und kostet nichts von deinem Nutzungslimit. Neue Firmen findet die KI über Fachpreise, Innovations-Rankings, Wirkung und Befragungen von Mitarbeitenden. Dafür gehen deine Richtungen, deine Region, dein Arbeitsweg und die Namen der Firmen im Radar an Claude oder ChatGPT.</p>
+      <p className="dash-muted">Prüfen geht ohne KI und kostet nichts von deinem Nutzungslimit. Für neue Firmen leitet die KI Themen aus deinem Ikigai ab und sucht dazu Fachpreise, Rankings und Verbände. Dafür gehen dein Ikigai, deine Interessen und Werte, deine Richtungen, deine Region, dein Arbeitsweg und die Namen der Firmen im Radar an Claude oder ChatGPT.</p>
       {view?.checked_at && <p className="dash-muted">Zuletzt geprüft: <span translate="no">{new Date(view.checked_at).toLocaleString("de-CH", { dateStyle: "medium", timeStyle: "short" })}</span></p>}
       {run && <RunStatus key={run.id} runId={run.id} label={run.label} onCancel={() => void apiRequest(`/assistant/runs/${run.id}/cancel`, json("POST", {})).catch(() => undefined)}/>}
       {message && <p className="dash-notice" role="status">{message}</p>}{error && <p className="dash-error" role="alert">{error}</p>}

@@ -2,14 +2,15 @@ import json
 
 import pytest
 
+from app.models import CareerProfile
 from app.services import career_pages, radar, search_memory, website_import
 from test_claude_code import SUBSCRIPTION, TestingSession, clean, client, fake_cli, override_get_db, profile  # noqa: F401
 
 FEED = [{"title": "Projektleiterin Bildung", "url": "https://jobs.lever.co/b/1", "location": "Zürich"},
         {"title": "Koch", "url": "https://jobs.lever.co/b/2", "location": "Zürich"},
         {"title": "Projektleiterin", "url": "https://jobs.lever.co/b/3", "location": "Genf"}]
-FOUND = {"employers": [{"name": "B AG", "career_url": "https://jobs.lever.co/b", "blick": "handwerk", "grund": "Beispielpreis 2026, Gold", "ort": "Zürich"},
-                       {"name": "C AG", "career_url": "https://c.example/jobs", "blick": "wirkung"}, {"name": "D AG"}], "rankings": ["Beispielpreis 2026"]}
+FOUND = {"employers": [{"name": "B AG", "career_url": "https://jobs.lever.co/b", "thema": "Kursentwicklung", "grund": "Beispielpreis 2026, Gold", "ort": "Zürich"},
+                       {"name": "C AG", "career_url": "https://c.example/jobs"}, {"name": "D AG"}], "rankings": ["Beispielpreis 2026"]}
 
 
 @pytest.fixture(autouse=True)
@@ -27,19 +28,24 @@ def discover(monkeypatch, calls=None):
 
 def test_radar_finds_reads_and_remembers_companies(monkeypatch):
     profile()
+    with TestingSession() as db:
+        row = db.query(CareerProfile).one()
+        result = {**row.ikigai["synthesis"]["result"], "four_perspectives": {"love": "Lernangebote gestalten"}}
+        row.ikigai = {**row.ikigai, "synthesis": {"result": result}}
+        db.commit()
     client.put("/api/assistant/wish-companies", json={"companies": [{"name": "Wunsch AG"}]})
     calls = []
     answer, digest = discover(monkeypatch, calls)
     assert answer.status_code == 200 and answer.json()["added"] == 3
     sent = calls[-1][1]["input"]
-    # Nur Richtungen, Region und Firmennamen gehen an die KI, kein Lebenslauf.
-    assert "Projektleiterin" in sent and "Wunsch AG" in sent and "leitet Projekte" not in sent and "Erika" not in sent and "PRIVAT" not in sent
+    # Das Ikigai bestimmt die Themen, der Lebenslauf geht nicht mit.
+    assert "Projektleiterin" in sent and "Lernangebote gestalten" in sent and "Wunsch AG" in sent and "leitet Projekte" not in sent and "Erika" not in sent and "PRIVAT" not in sent
     monkeypatch.setattr(career_pages, "fetch_public_jobs", lambda url: ("lever", FEED, 200))
     ai_calls = len(calls)
     rows = {row["name"]: row for row in client.post("/api/radar/check", json={}).json()["companies"]}
     assert len(calls) == ai_calls
     assert [(job["title"], job["new"]) for job in rows["B AG"]["jobs"]] == [("Projektleiterin Bildung", True)] and rows["B AG"]["elsewhere"] == 1
-    assert rows["B AG"]["grund"] == "Beispielpreis 2026, Gold" and rows["C AG"]["state"] == "unreadable" and rows["D AG"]["state"] == ""
+    assert (rows["B AG"]["grund"], rows["B AG"]["thema"]) == ("Beispielpreis 2026, Gold", "Kursentwicklung") and rows["C AG"]["state"] == "unreadable" and rows["D AG"]["state"] == ""
     again = client.post("/api/radar/check", json={}).json()
     assert not any(job["new"] for row in again["companies"] for job in row["jobs"]) and again["checked_at"]
     # Ist die Liste einmal nicht lesbar, bleibt das letzte Ergebnis stehen.
@@ -73,4 +79,4 @@ def test_radar_needs_approval_and_a_profile(monkeypatch):
 def test_region_may_name_several_places():
     assert search_memory.near("Winterthur", "Zürich, Winterthur") and search_memory.near("8001 Zürich", "Zürich und Umgebung")
     assert not search_memory.near("Genf", "Zürich, Winterthur") and search_memory.near("", "Zürich") and search_memory.near("Genf", "")
-    assert "bezahlen" in radar.RADAR_PROMPT and all(view in radar.RADAR_PROMPT for view in ("handwerk", "innovation", "wirkung", "arbeitgeber"))
+    assert "Die Themen entscheiden" in radar.RADAR_PROMPT and "bezahlen" in radar.RADAR_PROMPT
