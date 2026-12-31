@@ -42,7 +42,7 @@ def test_plugin_is_complete():
 def test_downloads_contain_the_whole_skill(tmp_path):
     subprocess.run([sys.executable, str(ROOT / "scripts/build_skill.py"), str(tmp_path)], check=True)
     pages = {page.name for page in SKILL.iterdir() if page.is_file()}
-    assert {"karten.py", "word.py", "ikigai.png"} <= pages
+    assert {"word.py", "ikigai.png"} <= pages
     assert (tmp_path / "careeros-chatgpt.zip").read_bytes() == (tmp_path / "careeros.skill").read_bytes()
     with zipfile.ZipFile(tmp_path / "careeros.skill") as skill, zipfile.ZipFile(tmp_path / "careeros.plugin") as plugin:
         assert set(skill.namelist()) == {f"careeros/{name}" for name in pages}
@@ -55,20 +55,10 @@ def run(script, *args):
     subprocess.run([sys.executable, "-B", str(SKILL / script), *map(str, args)], check=True)
 
 
-def test_cards_offer_a_rating_and_escape_foreign_text(tmp_path):
-    example = json.loads(re.search(r"```json\n(.+?)\n```", read(SKILL / "karten.md"), re.S)[1])
-    example["treffer"][0].update(titel="<script>alert(1)</script>", link="https://example.com/a?b=1&c=2")
-    example["treffer"].append({"note": 5, "titel": "Beispielstelle", "link": "javascript:alert(1)", "fakten": [["Dauer", "6 Monate"]]})
-    (tmp_path / "treffer.json").write_text(json.dumps(example), encoding="utf-8")
-    run("karten.py", tmp_path / "treffer.json", tmp_path / "Stellen.html")
-    page = read(tmp_path / "Stellen.html")
-    assert "<script>alert" not in page and "javascript:" not in page and "https://example.com/a?b=1&amp;c=2" in page
-    assert page.count('type="radio"') == 10 and "Deine Bewertung" in page and "6 Monate" in page and "✓ Begeistert: ja" in page
-
-
 def test_search_asks_for_ratings_and_offers_to_widen():
     text = read(SKILL / "suche.md")
     assert "**Bewerte die Stellen**" in text and "weite die Suche aus" in text
+    assert "nie als HTML" in text and "Dein Türöffner" in text and "Auch einen Blick wert" in text
     assert "Wunschfirmen: Such jede einzeln" in text and "**Noch nicht durchsucht:**" in text
 
 
@@ -85,4 +75,4 @@ def test_word_document_is_valid(tmp_path):
             ElementTree.fromstring(data)
     text = "".join(ElementTree.fromstring(parts["word/document.xml"]).itertext())
     assert "word/media/ikigai.png" in parts and "Text & <Zeichen>" in text and "Regel" in text and "Lebenslauf anpassen" in text and "Stellen suchen" in text and "Gegenprobe" in text
-    assert "**" not in text and "name: x" not in text and "lies weiterbildung.md" not in text and "karten.md" not in text
+    assert "**" not in text and "name: x" not in text and "lies weiterbildung.md" not in text

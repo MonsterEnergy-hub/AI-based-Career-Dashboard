@@ -112,9 +112,6 @@ def inhalt(text: str, kacheln_moeglich=False) -> str:
                 teile += [absatz(lauf("•\t", farbe=ROT, fett=True) + laeufe(punkt), "Liste") for punkt in punkte]
             kacheln_moeglich = False
             continue
-        if "karten.md" in zeile:  # Die Kartenansicht braucht den Skill, im Word nützt der Verweis nichts.
-            i += 1
-            continue
         nummer = re.match(r"(\d+\.) (.+)", zeile)
         if zeile.startswith("#"):
             tiefe = len(zeile) - len(zeile.lstrip("#"))

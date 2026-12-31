@@ -80,7 +80,7 @@ Eine gute Stelle versteckt sich gern dort, wo man zuletzt nachschaut. Darum such
 
 ### So holst du am meisten heraus
 
-Ein Durchgang braucht höchstens 12 Suchen: 6 für die Runde und je eine für bis zu 6 Wunschfirmen. Du bekommst bis zu 8 Stellen, die beste zuerst. Der Skill zeigt darunter bis zu 10 weitere unter «Auch möglich» und hängt bei weniger als 5 guten Treffern von selbst eine Runde an, dann sind es höchstens 18 Suchen. Im Programm können Treffer direkt von Firmenseiten dazukommen.
+Ein Durchgang braucht höchstens 12 Suchen: 6 für die Runde und je eine für bis zu 6 Wunschfirmen. Im Programm bekommst du bis zu 8 Stellen, im Skill bis zu 18, die beste zuerst. Der Skill hängt bei weniger als 5 guten Treffern von selbst eine Runde an, dann sind es höchstens 18 Suchen. Im Programm können Treffer direkt von Firmenseiten dazukommen.
 
 - **Nenn zuerst die Firmen, die dir am meisten bedeuten.** Hast du mehr als 6, kommen die übrigen im nächsten Durchgang dran. Ohne Wunschfirmen nimmt der Skill gleich die nächste Runde dazu.
 - **Sag, wie du zur Arbeit kommst.** Mit ÖV oder Auto, und wie viele Minuten pro Weg für dich stimmen. CareerOS sucht dann auch in gut erreichbaren Orten und schätzt den Weg. Prüf ihn vor der Bewerbung im Fahrplan oder auf der Karte.
@@ -181,7 +181,20 @@ Die Installation in Codex ist getestet, ein ganzes Gespräch damit noch nicht.
 
 **So läuft es ab:** Du entscheidest, ob du kurz oder ausführlich erzählen magst. Danach siehst du, was sich durch deine Antworten zieht und welche Richtungen dazu passen könnten. Stimmt etwas nicht, sag es, du kennst dich am besten. Aus dem Ergebnis wird dein Karriere-Kompass, auch als Word-Dokument. Gespeichert wird er erst nach deinem Ja.
 
-**Bei der Stellensuche** bekommst du Karten wie oben im Bild, sofern dein Chat Dateien erstellen kann, sonst dieselben Angaben als Text. Deine Wunschfirmen sucht der Skill einzeln, bis zu 6 pro Suche, und am Schluss sagt er dir, was er noch nicht durchsucht hat. Bewerte die Stellen von 1 bis 5, daraus schärfst du deine Suchregeln. Oder du weitest die Suche aus: mehr Stellen, längerer Arbeitsweg, andere Jobtitel.
+**Bei der Stellensuche** steht alles direkt im Chat, ohne Datei dazu. Die besten drei bekommen Platz, bis zu 15 weitere stehen in einer Tabelle. So sieht ein Treffer aus, mit Beispieldaten:
+
+> ### 1 · Programmleitung Weiterbildung
+> **9** ●●●●●●●●●○ · Beispiel Akademie, Zürich · 80–100 % · ÖV ca. 25 Min. (geschätzt)
+>
+> *Du hilfst anderen gern weiter. Hier entwickelst du Kurse, die Berufsleute wirklich brauchen.*
+>
+> **Ikigai:** ✓ Begeistert · ~ Können · ✓ Welt · ? Bezahlt
+>
+> **Haken:** Budgetverantwortung verlangt, in deinem Profil noch nicht belegt.
+>
+> **Dein Türöffner:** «Welcher Kurs hat bei Ihnen zuletzt am meisten bewegt?»
+
+Die Bilder weiter oben zeigen das Programm. Deine Wunschfirmen sucht der Skill einzeln, bis zu 6 pro Suche, und am Schluss sagt er dir, was er noch nicht durchsucht hat. Bewerte die Stellen von 1 bis 5, daraus schärfst du deine Suchregeln. Oder du weitest die Suche aus: mehr Stellen, längerer Arbeitsweg, andere Jobtitel.
 
 **Beim nächsten Mal:** In Claude Code oder Codex auf deinem Computer genügt «Such mir Stellen». Im Web und in der App hängst du das Word-Dokument an.
 

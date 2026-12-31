@@ -35,7 +35,7 @@ HOW = (
     "Finde die Fachportale, Berufsverbände, Branchenmedien und Hochschul-Stellenbörsen, auf denen genau diese Berufe ausgeschrieben werden, und such dort. "
     "Auch Trainee-Programme mit Frist zählen.",
     "Prüf zuerst passende Firmen aus bekannte_arbeitgeber auf ihrer eigenen Karriereseite. Such danach mit Domainfilter: einmal myworkdayjobs.com, einmal zusammen "
-    "greenhouse.io, lever.co, ashbyhq.com, personio.de, personio.com, recruitee.com, teamtailor.com, workable.com, smartrecruiters.com und successfactors.eu.",
+    "greenhouse.io, lever.co, ashbyhq.com, personio.de, personio.com, recruitee.com, teamtailor.com, workable.com, smartrecruiters.com und successfactors.eu, in der Schweiz auch refline.ch, dualoo.com und umantis.com.",
     "Finde Arbeitgeber, die dasselbe tun wie die wunschfirmen und die richtungen, vor allem kleine und wenig bekannte: Preisträger, Verbandsmitglieder, Aussteller, "
     "Agentur- und Firmenverzeichnisse, Rankings, die noch nicht unter bekannte_rankings stehen. Schliess dabei einmal die grossen Jobplattformen aus. "
     "Prüf danach die Karriereseiten der passenden Firmen. Nenne in note Verzeichnis oder Ranking mit Jahr.",

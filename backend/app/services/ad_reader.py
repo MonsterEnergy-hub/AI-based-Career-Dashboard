@@ -158,7 +158,7 @@ REVIEW_PROMPT = (
     f"{COMMUTE_RULE}"
     "Gib ausschliesslich JSON zurück: {\"jobs\": [je Inserat ein Objekt mit nr, offen (false nur, wenn der Text sagt, dass die Stelle nicht mehr offen ist, oder Bewerbungsfrist oder fester Start vor heute liegen), "
     f"score (Ganzzahl 1-10), {CIRCLES_RULE}, "
-    "reason (1-2 Sätze: was passt, was fehlt), job_summary (2-3 Sätze), location, employment_percent, work_model]}. "
+    "reason (1-2 Sätze: was passt, was fehlt; ist das Inserat über 6 Wochen alt oder mehrmals neu ausgeschrieben, sag es), job_summary (2-3 Sätze), location, employment_percent, work_model]}. "
     "Schreibe Schweizer Hochdeutsch."
 )
 

@@ -9,6 +9,7 @@ CAP = 6
 RULE = (
     "kreise (Objekt mit begeistert, koennen, welt, bezahlt; je ja, teils, nein oder unklar: Machen die Aufgaben Freude, passen Stärken und Voraussetzungen, "
     "stiftet die Wirkung Sinn, stimmen Lohn und Bedingungen? nein nur bei klarem Widerspruch, unklar, wenn das Inserat nichts dazu sagt; "
+    "verlangt das Inserat zwingend etwas, das laut Angaben klar fehlt, ist koennen nein, ist es bald erfüllt wie ein laufender Abschluss, teils; "
     f"mit einem nein höchstens score {CAP}; ohne Ikigai in den Angaben weglassen)"
 )
 

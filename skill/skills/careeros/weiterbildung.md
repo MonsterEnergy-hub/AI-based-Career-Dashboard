@@ -13,6 +13,6 @@ Das Gremium sind simulierte Blickwinkel: Fachvorgesetzte, Berufspsychologie, Kar
 
 Höchstens 6 Suchen und 6 Angebote. Je Angebot: Bewertung von 10, Titel mit Link, Anbieter, Abschluss, Dauer, Aufwand, Kosten, Start, Ort, welche Lücke es schliesst. Preise, Termine und Zulassung nur, wenn sie auf der Seite stehen; sonst «unbekannt».
 
-Liegt karten.md neben dieser Datei und kannst du Dateien erstellen, folge ihr für die Darstellung.
+Alles steht direkt im Chat, nie als HTML oder andere Datei. Zeig das beste Angebot gross, mit Titel als Überschrift, einem Zitatblock, was es mir für meine Zielstellen bringt, und einem ehrlichen Haken. Die übrigen kommen in eine Tabelle: Nr., Score, Angebot mit Link und Anbieter, Dauer und Aufwand, Kosten und Start, Lücke. Schreib so, dass mein Nutzen zuerst kommt, ohne Floskeln und ohne Druck.
 
 Frag am Schluss nach meiner Bewertung von 1 bis 5 und ob du die Suche ausweiten sollst.

@@ -80,7 +80,7 @@ A good job likes to hide where people look last. That is why CareerOS searches i
 
 ### How to get the most out of it
 
-One run takes at most 12 searches: 6 for the round and one each for up to 6 favourite companies. You get up to 8 jobs, the best one first. Below them, the skill shows up to 10 more under “Also possible” and adds a round by itself if there are fewer than 5 good results, which makes at most 18 searches. In the program, results straight from company websites can be added.
+One run takes at most 12 searches: 6 for the round and one each for up to 6 favourite companies. You get up to 8 jobs in the program and up to 18 in the skill, the best one first. The skill adds a round by itself if there are fewer than 5 good results, which makes at most 18 searches. In the program, results straight from company websites can be added.
 
 - **Name the companies that mean the most to you first.** If you have more than 6, the others follow in the next run. Without favourite companies, the skill adds the next round straight away.
 - **Say how you get to work.** By public transport or by car, and how many minutes each way suit you. CareerOS then also searches in places that are easy to reach and estimates the journey. Check it in the timetable or on a map before you apply.
@@ -181,7 +181,20 @@ The installation in Codex has been tested, a whole conversation with it not yet.
 
 **How it works:** You decide whether you want to share a little or a lot. Then you see what runs through your answers and which directions might suit you. If something is off, say so, you know yourself best. The result becomes your career compass, also as a Word document. It is only saved once you say yes.
 
-**When you search for jobs**, you get cards like in the picture above if your chat can create files, otherwise the same details as text. The skill searches for your favourite companies individually, up to 6 per search, and tells you at the end what it has not covered yet. Rate the jobs from 1 to 5 to sharpen your search rules. Or widen the search: more jobs, a longer commute, other job titles.
+**When you search for jobs**, everything appears right in the chat, with no extra file. The best three get plenty of room, up to 15 more are in a table. This is what a result looks like, with sample data:
+
+> ### 1 · Head of Training Programmes
+> **9** ●●●●●●●●●○ · Example Academy, Zurich · 80–100% · public transport approx. 25 min (estimated)
+>
+> *You like helping others move forward. Here you develop courses that working people really need.*
+>
+> **Ikigai:** ✓ Love · ~ Good at · ✓ World · ? Paid
+>
+> **The catch:** Budget responsibility is required and not yet shown in your profile.
+>
+> **Your door opener:** “Which course has made the biggest difference for you lately?”
+
+The pictures further up show the program. The skill searches for your favourite companies individually, up to 6 per search, and tells you at the end what it has not covered yet. Rate the jobs from 1 to 5 to sharpen your search rules. Or widen the search: more jobs, a longer commute, other job titles.
 
 **Next time:** In Claude Code or Codex on your computer, “find me jobs” is enough. On the web and in the app, attach the Word document.
 
