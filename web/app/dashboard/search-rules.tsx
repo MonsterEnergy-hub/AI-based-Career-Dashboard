@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { Search } from "lucide-react";
 import { apiRequest } from "../../lib/api";
 import { errorText, json, type Range } from "./types";
@@ -36,6 +37,7 @@ export default function SearchRules({ range, nextStep, onStart }: { range: Range
     </fieldset>)}
     <button type="submit" className="dash-primary"><Search size={16}/> Suche im Chat starten</button>
     <p className="next-step" role="status">{nextStep}</p>
+    <p className="dash-muted">Oder direkt bei den Firmen schauen: <Link href="/radar">Firmen-Radar</Link></p>
     {error && <p className="dash-error" role="alert">{error}</p>}
   </form>;
 }

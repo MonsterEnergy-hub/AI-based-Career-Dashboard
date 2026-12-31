@@ -9,14 +9,13 @@ import ProfilePreview from "./profile-preview";
 import RichText from "./rich-text";
 import RunStatus from "./run-status";
 import TrainingCard from "./training-card";
-import { errorText, json, type Application, type Job, type ChatStatus, type Range, type Training } from "./types";
+import { APPROVAL, errorText, json, type Application, type Job, type ChatStatus, type Range, type Training } from "./types";
 
 type Line = { role: "user" | "assistant"; content: string; ids?: string[]; hidden?: string[]; trainings?: string[] };
 const DEFAULT_QUERY = "Passende Stellen gemäss meinem Profil und Master-Prompt";
 const DEFAULT_TRAINING_QUERY = "Passende Weiterbildungen gemäss meinem Ikigai, meinem Profil und meinen Zielstellen";
 const JOBS = "Stellensuche: ";
 const TRAININGS = "Weiterbildungen: ";
-const APPROVAL = "careeros-profile-approval";
 const BASIS = "careeros-search-basis";
 type Basis = "profile" | "ikigai" | "none";
 const LINK = /(?:https?:\/\/|www\.)\S+/i;

@@ -74,7 +74,10 @@ def open_jobs(career_url: str, wanted) -> list[dict]:
         pass
     else:
         _, jobs, status = fetch_public_jobs(career_url)
-        return [job for job in jobs if wanted(str(job.get("title") or ""))] if status == 200 else []
+        if status != 200:
+            raise ValueError("Die Stellenliste ist gerade nicht lesbar.")
+        return [job for job in jobs if wanted(str(job.get("title") or ""))]
+
     def fitting(links: list[dict]) -> list[dict]:
         return [link for link in links if len(link["title"]) <= 120 and not _ARTICLE.search(link["url"]) and wanted(link["title"])]
 

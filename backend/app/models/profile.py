@@ -12,7 +12,7 @@ def utc_now() -> datetime:
 
 
 # Stand und Einstellungen der Suche in preferences: gehören weder in ein Formular noch in den allgemeinen KI-Kontext.
-SEARCH_STATE_KEYS = ("search_memory", "search_range", "related_terms", "wish_companies")
+SEARCH_STATE_KEYS = ("search_memory", "search_range", "related_terms", "wish_companies", "radar")
 
 
 class CareerProfile(Base):

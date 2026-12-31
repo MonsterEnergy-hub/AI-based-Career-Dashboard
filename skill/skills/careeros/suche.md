@@ -10,7 +10,7 @@ Finde aktuell offene Stellen, die wirklich zu mir passen.
    - Runde 1, Jobplattformen: Frag sie einzeln ab, mit Domainfilter der Websuche oder `site:`, zuerst linkedin.com, dann Indeed, dann die grossen Portale des Landes, in der Schweiz jobs.ch, jobup.ch und jobscout24.ch. Filtere nie auf xing.com, das lehnt die Websuche ab.
    - Runde 2, Fachportale und Verbände: Finde Fachportale, Berufsverbände, Branchenmedien und Hochschul-Stellenbörsen für genau diese Berufe und such dort, auch nach Trainee-Programmen mit Frist.
    - Runde 3, Karriereseiten und Bewerbersysteme: Prüf passende Firmen direkt. Such danach mit Domainfilter: einmal myworkdayjobs.com, einmal zusammen greenhouse.io, lever.co, ashbyhq.com, personio.de, personio.com, recruitee.com, teamtailor.com, workable.com, smartrecruiters.com und successfactors.eu. In der Schweiz auch einmal zusammen refline.ch, dualoo.com und umantis.com.
-   - Runde 4, Weniger bekannte und neue Arbeitgeber: Finde Firmen, die dasselbe tun wie die Wunschfirmen, über Preisträger, Verbandsmitglieder, Aussteller, Verzeichnisse und Rankings. Schliess einmal die grossen Jobplattformen aus. Mindestens ein Drittel ist klein oder wenig bekannt. Prüf danach ihre Karriereseiten.
+   - Runde 4, Weniger bekannte und neue Arbeitgeber: Gibt es einen Firmen-Radar, prüf zuerst dessen Karriereseiten. Finde Firmen, die dasselbe tun wie die Wunschfirmen, über Preisträger, Verbandsmitglieder, Aussteller, Verzeichnisse und Rankings. Schliess einmal die grossen Jobplattformen aus. Mindestens ein Drittel ist klein oder wenig bekannt. Prüf danach ihre Karriereseiten.
    - Such pro Anfrage nur eine Richtung mit wenigen Begriffen und einem Teil der erreichbaren Orte, verteil die Richtungen aus dem Kompass auf die Suchen, in den Sprachen der Region und auf Englisch, und wiederhol keine. Auch breite Titel zählen, zum Beispiel Coordinator, Specialist, Account Manager, Projektleitung oder Business Development, soweit sie zu den Aufgaben passen.
    - Öffne Trefferlisten der Portale, zum Beispiel «53 Event-Jobs in Winterthur», und hol die einzelnen Inserate heraus. Das zählt nicht als Suche. Geht eine Liste nicht auf, nenn sie am Schluss mit Link.
    - Die letzte Suche jeder Runde ist eine Gegenprobe ohne Jobtitel und ohne Domainfilter, nur mit Aufgabe und Region.
@@ -83,7 +83,7 @@ Zeichen im Ikigai: ✓ ja, ~ teils, ✗ nein, ? unklar. Sind es zusammen weniger
 
 Je ein bis zwei Zeilen, nicht mehr:
 
-**Neue Firmen:** Passende Arbeitgeber, die du entdeckt hast, auch ohne offene Stelle, höchstens 5 mit Link. Frag, welche davon Wunschfirmen werden.
+**Neue Firmen:** Passende Arbeitgeber, die du entdeckt hast, auch ohne offene Stelle, höchstens 5 mit Link. Frag, welche in den Firmen-Radar oder zu den Wunschfirmen kommen.
 
 **Gesucht mit:** Die verwendeten Begriffe und Orte. Frag, ob welche fehlen.
 

@@ -148,7 +148,7 @@ def dokument(kompass: str) -> str:
     # Verweise auf Dateien nützen im Word nichts, die Anleitungen stehen am Schluss.
     abschnitte = [teil for teil in abschnitte if "weiterbildung.md" not in teil]
     koerper = kopf(titel, stand) + "".join(inhalt(teil, nr == 0) for nr, teil in enumerate(abschnitte))
-    anleitungen = [HIER / name for name in ("suche.md", "weiterbildung.md", "lebenslauf.md") if (HIER / name).is_file()]
+    anleitungen = [HIER / name for name in ("suche.md", "radar.md", "weiterbildung.md", "lebenslauf.md") if (HIER / name).is_file()]
     koerper += "".join(inhalt(datei.read_text(encoding="utf-8")) for datei in anleitungen)
     seite = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1133" w:bottom="1000" w:left="1133" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr>'
     return f"<w:document {W}><w:body>{koerper}{seite}</w:body></w:document>"

@@ -37,13 +37,13 @@ HOW = (
     "Prüf zuerst passende Firmen aus bekannte_arbeitgeber auf ihrer eigenen Karriereseite. Such danach mit Domainfilter: einmal myworkdayjobs.com, einmal zusammen "
     "greenhouse.io, lever.co, ashbyhq.com, personio.de, personio.com, recruitee.com, teamtailor.com, workable.com, smartrecruiters.com und successfactors.eu, in der Schweiz auch refline.ch, dualoo.com und umantis.com.",
     "Finde Arbeitgeber, die dasselbe tun wie die wunschfirmen und die richtungen, vor allem kleine und wenig bekannte: Preisträger, Verbandsmitglieder, Aussteller, "
-    "Agentur- und Firmenverzeichnisse, Rankings, die noch nicht unter bekannte_rankings stehen. Schliess dabei einmal die grossen Jobplattformen aus. "
+    "Agentur- und Firmenverzeichnisse, Rankings zu Fachqualität, Innovation und Wirkung, die noch nicht unter bekannte_rankings stehen. Schliess dabei einmal die grossen Jobplattformen aus. "
     "Prüf danach die Karriereseiten der passenden Firmen. Nenne in note Verzeichnis oder Ranking mit Jahr.",
 )
 # Sagen allein nichts über das Fachgebiet.
 _GENERIC = re.compile(r"(?:junior|senior|manag|leit|projekt|project|assist|spe[cz]ial|[ck]oordinat|prakti|trainee|intern|consult|berat|executive|officer|account|fach|mitarbeit|verantwort|support|director)")
 _LEGAL = {"ag", "gmbh", "sa", "sarl", "sàrl", "ltd", "inc", "se", "kg", "co", "group", "gruppe", "schweiz", "switzerland"}
-MAX_EMPLOYERS = 40
+MAX_EMPLOYERS = 60
 MAX_RANKINGS = 8
 FEEDS_PER_SEARCH = 8
 HITS_PER_SEARCH = 6
@@ -132,14 +132,15 @@ def update(memory: dict, raw: str) -> dict:
         if isinstance(row, dict) and isinstance(row.get("name"), str) and row["name"].strip():
             url = row.get("career_url")
             url = url.strip()[:300] if isinstance(url, str) and url.startswith("https://") else ""
-            employers.append({"name": row["name"].strip()[:120], "career_url": url})
+            more = {key: " ".join(row[key].split())[:limit] for key, limit in (("grund", 160), ("blick", 20), ("ort", 80)) if isinstance(row.get(key), str) and row[key].strip()}
+            employers.append({"name": row["name"].strip()[:120], "career_url": url, **more})
     merged: dict[str, dict] = {}
     for row in employers + memory["employers"]:
         key = row["name"].casefold()
         if key not in merged:
             merged[key] = dict(row)
-        elif not merged[key]["career_url"]:
-            merged[key]["career_url"] = row["career_url"]
+        else:
+            merged[key].update({field: value for field, value in row.items() if value and not merged[key].get(field)})
     return {**memory, "rankings": list(dict.fromkeys(rankings + memory["rankings"]))[:MAX_RANKINGS],
             "employers": list(merged.values())[:MAX_EMPLOYERS]}
 
@@ -176,6 +177,12 @@ def match(title: str, terms: list[str]) -> int:
     return int(any(_has(words, topic) for topic in topics))
 
 
+def near(place: object, region: str) -> bool:
+    """Ohne Ort oder Region offen lassen; «Zürich, Winterthur» meint beide Orte."""
+    parts = [part for part in re.split(r"\s*[,;/()+]\s*|\s+(?:und|oder|and|or)\s+", _ascii(region)) if len(part) > 2]
+    return not place or not parts or any(part in _ascii(str(place)) for part in parts)
+
+
 def employer_jobs(db: Session, memory: dict, terms: list[str], region: str, companies: list[dict]) -> list[dict]:
     """Passende Stellen direkt von Karriereseiten: Titel passt zu einem Suchbegriff, Ort zur Region."""
     feeds = _feeds(db, memory, companies)
@@ -194,7 +201,7 @@ def employer_jobs(db: Session, memory: dict, terms: list[str], region: str, comp
     for (company, _), jobs in zip(feeds, pages):
         for job in jobs:
             title, url, place = str(job.get("title") or ""), str(job.get("url") or ""), job.get("location")
-            if not url.startswith("https://") or region and place and region.casefold() not in str(place).casefold():
+            if not url.startswith("https://") or not near(place, region):
                 continue
             hits.append({"title": title[:300], "company": company, "url": url, "host": urlparse(url).hostname, "direct": True, "sure": match(title, terms) == 2,
                          "location": str(place)[:250] if place else None, "score": None, "reason": None,

@@ -30,6 +30,8 @@ export type Application = {
   contact_name: string | null; contact_role: string | null; contact_email: string | null; job: Job;
 };
 export type Range = { score_min: number; score_max: number; rating_min: number; rating_max: number };
+/** Hier merkt sich der Browser, welche Kurzfassung geprüft ist. */
+export const APPROVAL = "careeros-profile-approval";
 export type ChatStatus = { connected: boolean; approved: boolean };
 export type Prompt = { id: string; platform: string; version: number; prompt_text: string; created_at: string };
 

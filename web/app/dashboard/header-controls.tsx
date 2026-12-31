@@ -24,6 +24,7 @@ export default function HeaderControls() {
       <Link href="/einstellungen/wissen">Deine Unterlagen</Link>
       <Link href="/lebenslauf">Lebenslauf</Link>
       <Link href="/jobs">Deine Stellen</Link>
+      <Link href="/radar">Firmen-Radar</Link>
       <Link href="/einstellungen/suche">Deine Suchregeln</Link>
       <Link href="/einstellungen">KI verbinden und Einstellungen</Link>
       <LanguageSwitch/>

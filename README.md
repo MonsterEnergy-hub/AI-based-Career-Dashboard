@@ -78,6 +78,12 @@ Eine gute Stelle versteckt sich gern dort, wo man zuletzt nachschaut. Darum such
 
 **Die Gegenprobe:** Die letzte Suche jeder Runde läuft ohne Jobtitel, nur mit Aufgabe und Region. So findest du auch Stellen, deren Titel du nie eingegeben hättest. Auch die übrigen Suchen nehmen verwandte Berufe und englische Begriffe dazu.
 
+### Der Firmen-Radar: direkt zur Quelle
+
+Die meisten Stellen entstehen bei den Firmen, nicht auf den Portalen. Der Radar sammelt Arbeitgeber, die zu dir passen, und schaut direkt auf ihren Karriereseiten nach. Er findet sie aus vier Blickwinkeln: **ausgezeichnete Arbeit**, **Innovation**, **Wirkung** und **guter Arbeitgeber**. Du entscheidest, wer auf der Liste bleibt.
+
+Im Programm liest ein Klick alle Karriereseiten und zeigt, was neu ist, ohne KI und ohne dein Nutzungslimit. Im Skill und im Plugin sagst du «Firmen-Radar». Seiten, die sich nicht lesen lassen, nennt er dir offen.
+
 ### So holst du am meisten heraus
 
 Ein Durchgang braucht höchstens 12 Suchen: 6 für die Runde und je eine für bis zu 6 Wunschfirmen. Im Programm bekommst du bis zu 8 Stellen, im Skill bis zu 18, die beste zuerst. Der Skill hängt bei weniger als 5 guten Treffern von selbst eine Runde an, dann sind es höchstens 18 Suchen. Im Programm können Treffer direkt von Firmenseiten dazukommen.

@@ -78,6 +78,12 @@ A good job likes to hide where people look last. That is why CareerOS searches i
 
 **The cross-check:** The last search of each round runs without a job title, only with task and region. That way you also find jobs whose title you would never have typed in. The other searches also include related occupations and English terms.
 
+### The company radar: straight to the source
+
+Most jobs start with the companies, not on the portals. The radar collects employers that suit you and looks directly at their careers pages. It finds them from four angles: **award-winning work**, **innovation**, **impact** and **good employer**. You decide who stays on the list.
+
+In the program, one click reads all careers pages and shows what is new, without AI and without touching your usage limit. In the skill and the plugin you say “company radar”. It openly names pages it cannot read.
+
 ### How to get the most out of it
 
 One run takes at most 12 searches: 6 for the round and one each for up to 6 favourite companies. You get up to 8 jobs in the program and up to 18 in the skill, the best one first. The skill adds a round by itself if there are fewer than 5 good results, which makes at most 18 searches. In the program, results straight from company websites can be added.
